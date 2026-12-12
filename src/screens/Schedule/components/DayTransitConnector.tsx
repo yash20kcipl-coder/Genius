@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Car } from 'lucide-react-native';
 import { VisitItem } from '../../../types/schedule';
-import { Colors, Fonts } from '../../../theme';
+import { Colors, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface DayTransitConnectorProps {
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   travelText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#475569',
     fontFamily: Fonts.medium,
   },
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: 2.5,
   },
   trafficText: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
 });

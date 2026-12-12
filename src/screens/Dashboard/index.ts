@@ -1,5 +1,5 @@
-export { default } from './DashboardScreen';
-export * from './DashboardScreen';
-export * from './mockData';
 export * from './styles';
+export * from './mockData';
 export * from './components';
+export * from './DashboardScreen';
+export { default } from './DashboardScreen';

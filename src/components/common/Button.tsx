@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, ActivityIndicator, StyleSheet, StyleProp, ViewStyle, TextStyle, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Fonts } from '../../theme';
+import { Colors, Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
 interface ButtonProps {
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     letterSpacing: 0.3,
   },

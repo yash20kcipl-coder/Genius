@@ -10,7 +10,7 @@ import {
 import { ExpenseDraftEntry } from '../../../types/expense';
 import { getCategoryMeta } from './ExpenseCategoryIcons';
 import { SafeImage } from '../../../components/common/SafeImage';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface ExpenseBatchItemCardProps {
@@ -166,18 +166,18 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   indexBadgeText: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#475569',
     letterSpacing: 0.5,
   },
   categoryTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   descriptionText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     lineHeight: 16,
   },
@@ -185,13 +185,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   amountLabel: {
-    fontSize: 9,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#64748B',
     letterSpacing: 0.5,
   },
   amountValue: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
     marginTop: 2,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     borderColor: '#BAE6FD',
   },
   mileagePillText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#0284C7',
   },
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   receiptProofText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#16A34A',
   },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
   },
   editBtnText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
   },
   deleteBtnText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#EF4444',
   },

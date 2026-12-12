@@ -22,6 +22,7 @@ export const ScrollView = forwardRef<RNScrollView, ScrollViewProps>(({
   bottomOffset = 20,
   useFlex = true,
   showsVerticalScrollIndicator = false,
+  keyboardShouldPersistTaps = "handled",
   refreshApi,
   progressViewOffset,
   children,
@@ -71,6 +72,7 @@ export const ScrollView = forwardRef<RNScrollView, ScrollViewProps>(({
         contentContainerStyle={commonContentContainerStyle}
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
         refreshControl={refreshControlElement}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       >
         {children}
       </KeyboardAwareScrollView>
@@ -82,6 +84,7 @@ export const ScrollView = forwardRef<RNScrollView, ScrollViewProps>(({
       {...props}
       ref={ref as any}
       style={commonStyle}
+      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       contentContainerStyle={commonContentContainerStyle}
       showsVerticalScrollIndicator={showsVerticalScrollIndicator}
       refreshControl={refreshControlElement}

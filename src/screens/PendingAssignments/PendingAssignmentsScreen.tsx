@@ -2,16 +2,22 @@ import { View, TouchableOpacity, Modal, useWindowDimensions } from 'react-native
 import dayjs from 'dayjs';
 import { pendingStyles } from './styles';
 import { TabView, Route } from 'react-native-tab-view';
-import { useToastStore } from '../../store/toastStore';
+import { showToast } from '../../store/toastStore';
 import { TabBar } from '../../components/common/TabBar';
 import { Header } from '../../components/common/Header';
 import { Clock, CheckCircle2 } from 'lucide-react-native';
 import { SafeView } from '../../components/common/SafeView';
-import { getSurveyRequests } from '../../services/apiService';
-import { useAuthStore, useAssignmentStore } from '../../store';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../../store/store';
+import {
+  fetchProjectSettingsAction,
+  fetchSurveyRequestsAction,
+  acceptAssignmentAction,
+  rejectAssignmentAction,
+} from '../../store/actions/assignment';
 import { MdFlatList } from '../../components/common/MdFlatList';
-import React, { useState, useEffect, useCallback } from 'react';
-import { RootStackParamList, AssignmentStatus } from '../../types';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { RootStackParamList } from '../../types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PendingAssignmentCard } from './components/PendingAssignmentCard';
 import { PendingAssignmentCardSkeleton } from './components/PendingAssignmentCardSkeleton';
@@ -45,18 +51,10 @@ const TAB_ROUTES: Route[] = [
 
 export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
   const layout = useWindowDimensions();
-  const {
-    statusEnumMap,
-    fetchStatusEnums,
-    fetchProjectSettings,
-    acceptAssignment,
-    rejectAssignment,
-  } = useAssignmentStore();
-  const userId = useAuthStore((s) => s.userId);
+  const dispatch = useDispatch<AppDispatch>();
+  const userId = useSelector((state: RootState) => state.auth.userDetail?.userId);
+  const { assignments, statusEnumMap } = useSelector((state: RootState) => state.assignment);
   const [loading, setLoading] = useState(true);
-  const showToast = useToastStore((s) => s.show);
-  const [awaitingItems, setAwaitingItems] = useState<PendingItem[]>([]);
-  const [acceptedItems, setAcceptedItems] = useState<PendingItem[]>([]);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [routes] = useState<Route[]>(TAB_ROUTES);
@@ -73,68 +71,54 @@ export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     setLoading(true);
-
     try {
-      await fetchProjectSettings(userId);
-      let enumMap = statusEnumMap;
-      if (Object.keys(enumMap).length === 0) {
-        await fetchStatusEnums();
-        enumMap = useAssignmentStore.getState().statusEnumMap;
-      }
-
-      const pendingId = enumMap['Appoinment Sent'] || 1;
-      const acceptedId = enumMap['Accepted'] || 5;
-
-      const [pendingRes, acceptedRes] = await Promise.all([
-        getSurveyRequests(userId, pendingId),
-        getSurveyRequests(userId, acceptedId),
-      ]);
-
-      const mapResponse = (raw: any[], status: 'pending' | 'accepted'): PendingItem[] => {
-        if (!Array.isArray(raw)) return [];
-        return raw.map((item: any, idx: number) => {
-          const assignedTime = item.assignedDate ? dayjs(item.assignedDate) : dayjs();
-          const deadline = assignedTime.add(2, 'day').format('D MMM YYYY, h:mm A');
-
-          return {
-            id: String(item.claimSurveyorInvestigatorId || item.claimId || idx),
-            claimSurveyorInvestigatorId: item.claimSurveyorInvestigatorId || item.claimId,
-            claimNo: item.grno || `IN98-CLM-${item.claimId || idx}`,
-            lob: item.lobName || 'General',
-            insurer: item.customerOfficeName || 'Insurance Company',
-            insuredName: item.insuredOfficeName || item.claimSitePersonName || 'Insured Client',
-            deadlineText: `Accept / Decline by ${deadline}`,
-            status,
-          };
-        });
-      };
-
-      const pendingList = (pendingRes && pendingRes.status && Array.isArray(pendingRes.data))
-        ? mapResponse(pendingRes.data, 'pending')
-        : [];
-
-      const acceptedList = (acceptedRes && acceptedRes.status && Array.isArray(acceptedRes.data))
-        ? mapResponse(acceptedRes.data, 'accepted')
-        : [];
-
-      setAwaitingItems(pendingList);
-      setAcceptedItems(acceptedList);
+      await dispatch(fetchProjectSettingsAction(userId));
+      const pendingId = statusEnumMap['Appoinment Sent'] || 1;
+      const acceptedId = statusEnumMap.Accepted || 5;
+      await dispatch(fetchSurveyRequestsAction(userId, [pendingId, acceptedId]));
     } catch (err) {
       console.error('Failed to load pending assignments from API:', err);
     } finally {
       setLoading(false);
     }
-  }, [userId, statusEnumMap, fetchStatusEnums, fetchProjectSettings]);
+  }, [userId, dispatch, statusEnumMap]);
 
   useEffect(() => {
     loadApiAssignments();
   }, [loadApiAssignments]);
 
+  const { awaitingItems, acceptedItems } = useMemo(() => {
+    const mapItem = (item: typeof assignments[number], status: 'pending' | 'accepted'): PendingItem => {
+      const assignedTime = item.rawAssignedDate ? dayjs(item.rawAssignedDate) : dayjs();
+      const deadline = assignedTime.add(2, 'day').format('D MMM YYYY, h:mm A');
+
+      return {
+        id: item.id,
+        claimSurveyorInvestigatorId: Number(item.id) || item.claimId || 0,
+        claimNo: item.grNo || `IN98-CLM-${item.claimId || item.id}`,
+        lob: item.type || 'General',
+        insurer: item.description?.replace(/^Customer:\s*/i, '') || 'Insurance Company',
+        insuredName: item.insuredName || item.contactName || 'Insured Client',
+        deadlineText: `Accept / Decline by ${deadline}`,
+        status,
+      };
+    };
+
+    return {
+      awaitingItems: assignments
+        .filter((a) => a.status === 'pending')
+        .map((a) => mapItem(a, 'pending')),
+      acceptedItems: assignments
+        .filter((a) => a.status === 'accepted')
+        .map((a) => mapItem(a, 'accepted')),
+    };
+  }, [assignments]);
+
   const handleAccept = async (item: PendingItem) => {
     if (!userId) return;
     setActionLoadingId(item.id);
     try {
-      const ok = await acceptAssignment(userId, item.claimSurveyorInvestigatorId);
+      const ok = await dispatch(acceptAssignmentAction(userId, item.claimSurveyorInvestigatorId));
       if (ok) {
         showToast('Assignment accepted successfully!');
         await loadApiAssignments();
@@ -160,10 +144,12 @@ export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
     setActionLoadingId(selectedDeclineItem.id);
     setDeclineModalVisible(false);
     try {
-      const ok = await rejectAssignment(
-        userId,
-        selectedDeclineItem.claimSurveyorInvestigatorId,
-        selectedReason
+      const ok = await dispatch(
+        rejectAssignmentAction(
+          userId,
+          selectedDeclineItem.claimSurveyorInvestigatorId,
+          selectedReason
+        )
       );
       if (ok) {
         showToast('Assignment declined.');

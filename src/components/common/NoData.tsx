@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { Inbox, RefreshCw } from 'lucide-react-native';
-import { Colors, Fonts } from '../../theme';
+import { Colors, Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
 export interface NoDataProps {
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   title: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.text,
     textAlign: 'center',
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   message: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.regular,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   actionButtonText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#FFFFFF',
   },

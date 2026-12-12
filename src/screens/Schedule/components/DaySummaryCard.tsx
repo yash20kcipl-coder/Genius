@@ -2,7 +2,7 @@ import { View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import React, { useMemo } from 'react';
 import { VisitItem } from '../../../types/schedule';
 import { Calendar, CheckCircle2 } from 'lucide-react-native';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface DaySummaryCardProps {
@@ -174,13 +174,13 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   summaryMainTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   summarySubTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     borderColor: '#86EFAC',
   },
   progressCapsuleText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#15803D',
   },
@@ -217,12 +217,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metricValue: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   metricLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   miniChipText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
 });

@@ -12,7 +12,7 @@ import {
 import { getCategoryMeta } from './ExpenseCategoryIcons';
 import { ExpenseItem, ExpenseStatus } from '../../../types/expense';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Colors, Radius, Shadow, getAccentBorder, Fonts } from '../../../theme';
+import { Colors, Radius, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface ExpenseCardProps {
@@ -182,13 +182,13 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   categoryLabel: {
-    fontSize: 14.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   dateText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusPillText: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   middleRow: {
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   descriptionText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     color: '#334155',
     lineHeight: 17,
     fontFamily: Fonts.medium,
@@ -227,13 +227,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   claimIdLabel: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#94A3B8',
     letterSpacing: 0.5,
   },
   claimIdValue: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   microChipText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   overrideChipText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#B45309',
   },
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   amountText: {
-    fontSize: 16.5,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.4,

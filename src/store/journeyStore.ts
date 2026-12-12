@@ -1,28 +1,20 @@
-import { create } from 'zustand';
+import { useSelector } from 'react-redux';
+import { store, RootState } from './store';
 import {
-  calculateDistanceKm,
   JourneyLocationPoint,
   TravelVehicleMode,
 } from '../utils/locationHelper';
+import { JourneyItem, JourneyState, JourneyStatus } from './reducers/journey';
+import {
+  initJourneysAction,
+  startJourneyAction,
+  stopJourneyAction,
+  deleteJourneyAction,
+} from './actions/journey';
 
-export type JourneyStatus = 'in_progress' | 'completed';
+export type { JourneyStatus, JourneyItem };
 
-export interface JourneyItem {
-  id: string;
-  grNo: string;
-  title: string;
-  status: JourneyStatus;
-  vehicleMode: TravelVehicleMode;
-  startTime: string;
-  endTime?: string;
-  startLocation: JourneyLocationPoint;
-  endLocation?: JourneyLocationPoint;
-  distanceKm?: number;
-  routeSummary?: string;
-}
-
-interface JourneyStoreState {
-  journeysByGr: Record<string, JourneyItem[]>;
+export interface JourneyStoreHook extends JourneyState {
   initJourneys: (grNo: string) => void;
   startJourney: (
     grNo: string,
@@ -40,76 +32,39 @@ interface JourneyStoreState {
   deleteJourney: (grNo: string, journeyId: string) => void;
 }
 
-export const useJourneyStore = create<JourneyStoreState>((set, get) => ({
-  journeysByGr: {},
+const journeyActions = {
+  initJourneys: (grNo: string) => store.dispatch(initJourneysAction(grNo)),
+  startJourney: (
+    grNo: string,
+    startLocation: JourneyLocationPoint,
+    title?: string,
+    vehicleMode: TravelVehicleMode = 'driving'
+  ) => store.dispatch(startJourneyAction(grNo, startLocation, title, vehicleMode) as any),
+  stopJourney: (
+    grNo: string,
+    journeyId: string,
+    endLocation: JourneyLocationPoint,
+    distanceKm?: number,
+    routeSummary?: string
+  ) =>
+    store.dispatch(
+      stopJourneyAction(grNo, journeyId, endLocation, distanceKm, routeSummary)
+    ),
+  deleteJourney: (grNo: string, journeyId: string) =>
+    store.dispatch(deleteJourneyAction(grNo, journeyId)),
+};
 
-  initJourneys: (grNo) => {
-    if (!get().journeysByGr[grNo]) {
-      set((state) => ({
-        journeysByGr: {
-          ...state.journeysByGr,
-          [grNo]: [],
-        },
-      }));
-    }
-  },
+export function useJourneyStore(): JourneyStoreHook;
+export function useJourneyStore<T>(selector: (state: JourneyStoreHook) => T): T;
+export function useJourneyStore<T>(
+  selector?: (state: JourneyStoreHook) => T
+): T | JourneyStoreHook {
+  const journey = useSelector((state: RootState) => state.journey);
+  const combined: JourneyStoreHook = { ...journey, ...journeyActions };
+  return selector ? selector(combined) : combined;
+}
 
-  startJourney: (grNo, startLocation, title, vehicleMode = 'driving') => {
-    const existing = get().journeysByGr[grNo] ?? [];
-    const journeyNumber = existing.length + 1;
-    const newJourney: JourneyItem = {
-      id: `journey-${Date.now()}`,
-      grNo,
-      title: title?.trim() || `Surveyor Journey #${journeyNumber}`,
-      status: 'in_progress',
-      vehicleMode,
-      startTime: new Date().toISOString(),
-      startLocation,
-    };
-
-    set((state) => ({
-      journeysByGr: {
-        ...state.journeysByGr,
-        [grNo]: [newJourney, ...(state.journeysByGr[grNo] ?? [])],
-      },
-    }));
-
-    return newJourney;
-  },
-
-  stopJourney: (grNo, journeyId, endLocation, distanceKm, routeSummary) => {
-    set((state) => {
-      const list = state.journeysByGr[grNo] ?? [];
-      const updated = list.map((item) => {
-        if (item.id !== journeyId) {
-          return item;
-        }
-        const computedDistance =
-          distanceKm ?? calculateDistanceKm(item.startLocation, endLocation);
-        return {
-          ...item,
-          status: 'completed' as const,
-          endTime: new Date().toISOString(),
-          endLocation,
-          distanceKm: computedDistance,
-          routeSummary,
-        };
-      });
-      return {
-        journeysByGr: {
-          ...state.journeysByGr,
-          [grNo]: updated,
-        },
-      };
-    });
-  },
-
-  deleteJourney: (grNo, journeyId) => {
-    set((state) => ({
-      journeysByGr: {
-        ...state.journeysByGr,
-        [grNo]: (state.journeysByGr[grNo] ?? []).filter((j) => j.id !== journeyId),
-      },
-    }));
-  },
-}));
+useJourneyStore.getState = (): JourneyStoreHook => ({
+  ...store.getState().journey,
+  ...journeyActions,
+});

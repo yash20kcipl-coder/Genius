@@ -9,7 +9,7 @@ import {
 import { getStatusDotColor } from '../styles';
 import { NoData } from '../../../components/common/NoData';
 import React, { useState, useMemo, useCallback } from 'react';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { VisitItem, VisitStatus } from '../../../types/schedule';
 import { ScrollView } from '../../../components/common/ScrollView';
 import { VisitStatusLegend } from '../components/VisitStatusLegend';
@@ -475,13 +475,13 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   summaryMainTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   summarySubTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     borderColor: '#86EFAC',
   },
   progressCapsuleText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#15803D',
   },
@@ -517,12 +517,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metricValue: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   metricLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
   },
   dayHeaderText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
     textTransform: 'uppercase',
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   dayNumberText: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginTop: 1,
@@ -622,7 +622,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   timeLabelText: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#94A3B8',
   },
@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   visitPillText: {
-    fontSize: 9,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     letterSpacing: -0.2,
   },
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0.5,
   },
   multiCountText: {
-    fontSize: 7.5,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
     color: '#FFFFFF',
   },
@@ -708,7 +708,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   inspectorTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   inspectorCountChipText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   openTimelineButtonText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },

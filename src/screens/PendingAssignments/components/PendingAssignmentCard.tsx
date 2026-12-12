@@ -8,7 +8,7 @@ import {
   ShieldAlert,
 } from 'lucide-react-native';
 import { PendingItem } from '../PendingAssignmentsScreen';
-import { Radius, Fonts } from '../../../theme';
+import { Radius, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface PendingAssignmentCardProps {
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   claimIdText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E3A8A',
     letterSpacing: -0.2,
@@ -165,16 +165,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   lobBadgeText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
   },
   insurerText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     marginBottom: 3,
   },
   insuredNameText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     marginBottom: 10,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   deadlineText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     fontFamily: Fonts.regular,
   },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   acceptButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
   },
   declineButton: {
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   },
   declineButtonText: {
     color: '#DC2626',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
   },
   viewDetailButton: {
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   },
   viewDetailButtonText: {
     color: '#2563EB',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
   },
 });

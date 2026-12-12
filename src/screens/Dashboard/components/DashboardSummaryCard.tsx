@@ -1,5 +1,4 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import {
   ChevronRight,
   AlertTriangle,
@@ -9,32 +8,34 @@ import {
   Clock,
   CheckCircle2,
 } from 'lucide-react-native';
-import { Radius, Shadow, getAccentBorder, Fonts } from '../../../theme';
-import { DashboardTaskAlertsData, DashboardPendingAssignmentsData } from '../mockData';
 import { AppText } from '../../../components/common';
+import { Radius, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
+import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { DashboardTaskAlertsData, DashboardPendingAssignmentsData } from '../mockData';
 
 // ── 1. COMMAND CENTER HERO: TODAY'S SCHEDULE ─────────────────
 interface TodayScheduleHeroCardProps {
-  count: number;
+  count: number | '';
   onPress?: () => void;
   nextVisitTime?: string;
-  completedCount?: number;
+  completedCount?: number | '';
   nextVisitLocation?: string;
 }
 
 export const TodayScheduleHeroCard: React.FC<TodayScheduleHeroCardProps> = ({
-  count = 0,
-  completedCount = 1,
-  nextVisitTime = '11:30 AM',
-  nextVisitLocation = 'Katargam Site',
+  count = '',
+  completedCount = '',
+  nextVisitTime = '',
+  nextVisitLocation = '',
   onPress,
 }) => {
-  const total = Math.max(count, 1);
-  const safeCompleted = Math.min(completedCount, total);
-  const progressPercent = Math.min(
-    100,
-    Math.round((safeCompleted / total) * 100)
-  );
+  const isNA = count === '';
+  const numericCount = isNA ? 0 : count;
+  const total = Math.max(numericCount, 1);
+  const safeCompleted = completedCount === '' ? 0 : Math.min(completedCount, total);
+  const progressPercent = isNA
+    ? 0
+    : Math.min(100, Math.round((safeCompleted / total) * 100));
 
   return (
     <TouchableOpacity
@@ -51,13 +52,15 @@ export const TodayScheduleHeroCard: React.FC<TodayScheduleHeroCardProps> = ({
           </View>
 
           <View style={heroStyles.progressPill}>
-            {count > 0 && safeCompleted > 0 && (
+            {!isNA && numericCount > 0 && safeCompleted > 0 && (
               <CheckCircle2 size={11} color="#059669" strokeWidth={2.4} />
             )}
             <AppText style={heroStyles.progressPillText}>
-              {count > 0
-                ? `${safeCompleted} of ${count} Completed`
-                : 'No Scheduled Visits'}
+              {isNA
+                ? 'NA'
+                : numericCount > 0
+                  ? `${safeCompleted} of ${numericCount} Completed`
+                  : 'No Scheduled Visits'}
             </AppText>
           </View>
         </View>
@@ -68,11 +71,11 @@ export const TodayScheduleHeroCard: React.FC<TodayScheduleHeroCardProps> = ({
             <View style={heroStyles.countRow}>
               <AppText style={heroStyles.countNumber}>{count}</AppText>
               <AppText style={heroStyles.countLabel}>
-                {count === 1 ? 'Site Visit' : 'Site Visits'}
+                {numericCount === 1 ? 'Site Visit' : 'Site Visits'}
               </AppText>
             </View>
 
-            {count > 0 && (
+            {(isNA || numericCount > 0) && (
               <View style={heroStyles.nextVisitStrip}>
                 <Clock size={12} color="#2563EB" strokeWidth={2.2} />
                 <AppText style={heroStyles.nextVisitText} numberOfLines={1}>
@@ -92,7 +95,7 @@ export const TodayScheduleHeroCard: React.FC<TodayScheduleHeroCardProps> = ({
         </View>
 
         {/* Slim Linear Progress Bar */}
-        {count > 0 && (
+        {(isNA || numericCount > 0) && (
           <View style={heroStyles.progressTrack}>
             <View
               style={[
@@ -116,100 +119,34 @@ interface DashboardActionDuoProps {
 }
 
 export const DashboardActionDuo: React.FC<DashboardActionDuoProps> = ({
-  taskAlerts,
   pendingAssignments,
-  onAlertsPress,
   onPendingPress,
 }) => {
-  const alertTotal = taskAlerts?.totalCount ?? 0;
-  const overdueCount = taskAlerts?.overdueCount ?? 0;
-  const atRiskCount = taskAlerts?.atRiskCount ?? 0;
   const pendingCount = pendingAssignments?.count ?? 0;
 
   return (
-    <View style={duoStyles.containerRow}>
-      {/* ── A. Overdue & At-Risk Card ──────────────────────── */}
-      <TouchableOpacity
-        activeOpacity={0.82}
-        onPress={onAlertsPress}
-        style={[duoStyles.card, duoStyles.alertCard]}
-      >
-        <View style={duoStyles.cardContent}>
-          {/* Top Bar: Icon Squircle + Sleek Subtle Chevron */}
-          <View style={duoStyles.headerBar}>
-            <View style={[duoStyles.iconSquircle, duoStyles.iconSquircleAlert]}>
-              <AlertTriangle size={15} color="#DC2626" strokeWidth={2.4} />
-            </View>
-            <ChevronRight size={14} color="#94A3B8" strokeWidth={2.2} />
-          </View>
+    <View style={duoStyles.sectionWrapper}>
+      <AppText style={duoStyles.sectionTitle}>Needs attention</AppText>
 
-          {/* Metric & Title */}
-          <View style={duoStyles.metricBlock}>
-            <AppText style={[duoStyles.metricCount, duoStyles.metricCountRed]}>
-              {alertTotal}
-            </AppText>
-            <AppText style={duoStyles.cardTitle}>Task Alerts</AppText>
-          </View>
-
-          {/* Clean Subtext */}
-          <View style={duoStyles.subtextContainer}>
-            {alertTotal === 0 ? (
-              <AppText style={duoStyles.statusSuccess}>All caught up</AppText>
-            ) : (
-              <AppText style={duoStyles.statusText} numberOfLines={1}>
-                {overdueCount > 0 && (
-                  <AppText style={duoStyles.statusRed}>
-                    {overdueCount} overdue
-                  </AppText>
-                )}
-                {overdueCount > 0 && atRiskCount > 0 && ' • '}
-                {atRiskCount > 0 && (
-                  <AppText style={duoStyles.statusAmber}>
-                    {atRiskCount} at risk
-                  </AppText>
-                )}
-                {overdueCount === 0 && atRiskCount === 0 && (
-                  <AppText style={duoStyles.statusMuted}>{alertTotal} active</AppText>
-                )}
-              </AppText>
-            )}
-          </View>
-        </View>
-      </TouchableOpacity>
-
-      {/* ── B. Pending Assignments Card ─────────────────────── */}
       <TouchableOpacity
         activeOpacity={0.82}
         onPress={onPendingPress}
-        style={[duoStyles.card, duoStyles.pendingCard]}
+        style={duoStyles.pendingRowCard}
       >
-        <View style={duoStyles.cardContent}>
-          {/* Top Bar: Icon Squircle + Sleek Subtle Chevron */}
-          <View style={duoStyles.headerBar}>
-            <View style={[duoStyles.iconSquircle, duoStyles.iconSquirclePending]}>
-              <ClipboardList size={15} color="#D97706" strokeWidth={2.4} />
-            </View>
-            <ChevronRight size={14} color="#94A3B8" strokeWidth={2.2} />
-          </View>
+        <View style={duoStyles.iconSquircle}>
+          <ClipboardList size={20} color="#B45309" strokeWidth={2.2} />
+        </View>
 
-          {/* Metric & Title */}
-          <View style={duoStyles.metricBlock}>
-            <AppText style={[duoStyles.metricCount, duoStyles.metricCountAmber]}>
-              {pendingCount}
-            </AppText>
-            <AppText style={duoStyles.cardTitle}>Pending Survery</AppText>
-          </View>
+        <View style={duoStyles.textCol}>
+          <AppText style={duoStyles.cardTitle}>Pending surveys</AppText>
+          <AppText style={duoStyles.subtitleText} numberOfLines={1}>
+            {pendingCount === 0 ? 'No pending items' : 'Awaiting your review'}
+          </AppText>
+        </View>
 
-          {/* Clean Subtext */}
-          <View style={duoStyles.subtextContainer}>
-            {pendingCount === 0 ? (
-              <AppText style={duoStyles.statusSuccess}>No pending items</AppText>
-            ) : (
-              <AppText style={duoStyles.statusAmber} numberOfLines={1}>
-                Awaiting your review
-              </AppText>
-            )}
-          </View>
+        <View style={duoStyles.rightCol}>
+          <AppText style={duoStyles.metricCount}>{pendingCount}</AppText>
+          <ChevronRight size={16} color="#94A3B8" strokeWidth={2.2} />
         </View>
       </TouchableOpacity>
     </View>
@@ -262,7 +199,7 @@ const heroStyles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   badgePillText: {
-    fontSize: 10.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: '#1D4ED8',
     letterSpacing: 0.5,
@@ -279,7 +216,7 @@ const heroStyles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   progressPillText: {
-    fontSize: 11,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -300,14 +237,14 @@ const heroStyles = StyleSheet.create({
     marginBottom: 4,
   },
   countNumber: {
-    fontSize: 26,
+    fontSize: FontSizes.s26,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.5,
     lineHeight: 30,
   },
   countLabel: {
-    fontSize: 15,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.bold,
     color: '#1E40AF',
   },
@@ -324,7 +261,7 @@ const heroStyles = StyleSheet.create({
     borderColor: '#E0F2FE',
   },
   nextVisitText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.md,
     color: '#0369A1',
     fontFamily: Fonts.medium,
   },
@@ -346,7 +283,7 @@ const heroStyles = StyleSheet.create({
     ...Shadow.button,
   },
   ctaButtonText: {
-    fontSize: 12,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -365,114 +302,58 @@ const heroStyles = StyleSheet.create({
 });
 
 const duoStyles = StyleSheet.create({
-  containerRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 12,
+  sectionWrapper: {
+    marginBottom: 16,
   },
-  card: {
-    flex: 1,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderTopWidth: 3.5,
-    padding: 10,
-    minHeight: 104,
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#1E3A8A',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+  sectionTitle: {
+    color: '#0F172A',
+    marginBottom: 10,
+    letterSpacing: -0.2,
+    fontFamily: Fonts.bold,
+    fontSize: FontSizes.md,
   },
-  alertCard: {
-    ...getAccentBorder('#EF4444', { side: 'top', baseColor: '#FEE2E2' }),
-    backgroundColor: '#FFFFFF',
-  },
-  pendingCard: {
-    ...getAccentBorder('#F59E0B', { side: 'top', baseColor: '#FEF3C7' }),
-    backgroundColor: '#FFFFFF',
-  },
-  cardContent: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  headerBar: {
+  pendingRowCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 14,
+    ...Shadow.card,
   },
   iconSquircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconSquircleAlert: {
-    backgroundColor: '#FEE2E2',
-  },
-  iconSquirclePending: {
-    backgroundColor: '#FEF3C7',
-  },
-  metricBlock: {
-    marginVertical: 2,
-  },
-  metricCount: {
-    fontSize: 22,
-    fontFamily: Fonts.extraBold,
-    letterSpacing: -0.4,
-    lineHeight: 26,
-    marginBottom: 1,
-  },
-  metricCountRed: {
-    color: '#DC2626',
-  },
-  metricCountAmber: {
-    color: '#D97706',
+  textCol: {
+    flex: 1,
   },
   cardTitle: {
-    fontSize: 12.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
-    color: '#1E293B',
+    color: '#0F172A',
     letterSpacing: -0.2,
   },
-  subtextContainer: {
-    marginTop: 2,
-    minHeight: 16,
-    justifyContent: 'center',
-  },
-  statusText: {
-    fontSize: 11,
+  subtitleText: {
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.medium,
     color: '#64748B',
   },
-  statusRed: {
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    color: '#DC2626',
+  rightCol: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  statusAmber: {
-    fontSize: 11,
-    fontFamily: Fonts.bold,
-    color: '#B45309',
-  },
-  statusSuccess: {
-    fontSize: 11,
-    fontFamily: Fonts.semiBold,
-    color: '#059669',
-  },
-  statusMuted: {
-    fontSize: 11,
-    fontFamily: Fonts.medium,
-    color: '#64748B',
+  metricCount: {
+    fontSize: FontSizes.xl,
+    fontFamily: Fonts.extraBold,
+    color: '#0F172A',
+    letterSpacing: -0.3,
   },
 });
 

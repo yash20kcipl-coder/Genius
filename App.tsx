@@ -1,8 +1,12 @@
+import { Provider } from 'react-redux';
 import React, { useEffect } from 'react';
 import Toast from 'react-native-toast-message';
+import { store, persistor } from './src/store/store';
 import { toastConfig } from './src/components/common';
 import AppNavigator from './src/navigation/AppNavigator';
+import { PersistGate } from 'redux-persist/integration/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { processOfflineQueue } from './src/services/offlineSyncService';
 
 export default function App() {
@@ -23,9 +27,15 @@ export default function App() {
   }, []);
 
   return (
-    <SafeAreaProvider>
-      <AppNavigator />
-      <Toast config={toastConfig} topOffset={55} />
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <KeyboardProvider>
+          <SafeAreaProvider>
+            <AppNavigator />
+            <Toast config={toastConfig} topOffset={55} />
+          </SafeAreaProvider>
+        </KeyboardProvider>
+      </PersistGate>
+    </Provider>
   );
 }

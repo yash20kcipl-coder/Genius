@@ -1,13 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, Dimensions, FlatList, Image } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootStackParamList } from '../../types';
-import { Colors, Typography, Fonts } from '../../theme';
-import BUTTON from '../../assets/svg/arrow-right.svg'
-
-type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
+import BUTTON from '../../assets/svg/arrow-right.svg';
+import { Colors, Typography, Fonts, FontSizes } from '../../theme';
+import { replace } from '../../navigation/navigationUtils';
 import { AppText, SafeView } from '../../components/common';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { View, StyleSheet, TouchableOpacity, Dimensions, FlatList, Image } from 'react-native';
+type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
 const { width, height } = Dimensions.get('window');
 
@@ -39,11 +39,11 @@ export default function OnboardingScreen({ navigation }: Props) {
       flatListRef.current?.scrollToIndex({ index: currentIndex + 1 });
       setCurrentIndex(currentIndex + 1);
     } else {
-      navigation.replace('Login');
+      replace('Login');
     }
   };
 
-  const handleSkip = () => navigation.replace('Login');
+  const handleSkip = () => replace('Login');
 
   return (
     <SafeView hideTop style={styles.container}>
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...Typography.h1,
-    fontSize: 32,
+    fontSize: FontSizes.display,
     marginBottom: 10,
     textAlign: 'center',
     color: '#2D3142',
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   skipText: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     color: Colors.textSecondary,
     fontFamily: Fonts.medium,
   },
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   nextArrow: {
     color: Colors.white,
-    fontSize: 20,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.semiBold,
   },
 });

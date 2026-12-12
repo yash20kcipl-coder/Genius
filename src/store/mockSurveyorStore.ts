@@ -1,111 +1,47 @@
-import { create } from 'zustand';
+import { useSelector } from 'react-redux';
+import { store, RootState } from './store';
+import {
+  MockDocument,
+  INITIAL_MOCK_DOCUMENTS,
+  MockSurveyorState,
+} from './reducers/mockSurveyor';
+import {
+  addMockDocumentAction,
+  removeMockDocumentAction,
+  resetMockDocumentsAction,
+} from './actions/mockSurveyor';
 
-export interface MockDocument {
-  documentId: number;
-  surveyId: number;
-  name: string;
-  type: 'image' | 'pdf' | 'video' | 'excel';
-  size: string;
-  uri: string;
-  uploadedDateTime: string;
-  status: 'Approved' | 'Pending Review';
-}
+export type { MockDocument };
+export { INITIAL_MOCK_DOCUMENTS };
 
-export const INITIAL_MOCK_DOCUMENTS: MockDocument[] = [
-  {
-    documentId: 1,
-    surveyId: 101,
-    name: 'Front_Bumper_Impact_Crush.jpg',
-    type: 'image',
-    size: '2.4 MB',
-    uri: 'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800',
-    uploadedDateTime: '2026-10-20T11:45:00Z',
-    status: 'Approved',
-  },
-  {
-    documentId: 2,
-    surveyId: 101,
-    name: 'Subframe_Engine_Bay_Scan.mp4',
-    type: 'video',
-    size: '14.8 MB',
-    uri: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    uploadedDateTime: '2026-10-20T11:52:00Z',
-    status: 'Pending Review',
-  },
-  {
-    documentId: 3,
-    surveyId: 101,
-    name: 'Crawford_Preliminary_Estimate.pdf',
-    type: 'pdf',
-    size: '640 KB',
-    uri: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    uploadedDateTime: '2026-10-20T12:05:00Z',
-    status: 'Approved',
-  },
-  {
-    documentId: 4,
-    surveyId: 101,
-    name: 'OEM_Replacement_Parts_BOM.xlsx',
-    type: 'excel',
-    size: '185 KB',
-    uri: 'https://example.com/parts.xlsx',
-    uploadedDateTime: '2026-10-20T12:15:00Z',
-    status: 'Approved',
-  },
-  {
-    documentId: 5,
-    surveyId: 101,
-    name: 'Chassis_VIN_Punch_Plate.jpg',
-    type: 'image',
-    size: '1.9 MB',
-    uri: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800',
-    uploadedDateTime: '2026-10-20T12:20:00Z',
-    status: 'Pending Review',
-  },
-  {
-    documentId: 6,
-    surveyId: 102,
-    name: 'Towing_Service_Bill_And_FIR.pdf',
-    type: 'pdf',
-    size: '1.1 MB',
-    uri: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-    uploadedDateTime: '2026-10-18T16:00:00Z',
-    status: 'Approved',
-  },
-  {
-    documentId: 7,
-    surveyId: 102,
-    name: 'Dismantled_Coolant_Radiator.jpg',
-    type: 'image',
-    size: '3.1 MB',
-    uri: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800',
-    uploadedDateTime: '2026-10-18T16:20:00Z',
-    status: 'Approved',
-  },
-];
-
-interface MockSurveyorStore {
-  documents: MockDocument[];
+export interface MockSurveyorStoreHook extends MockSurveyorState {
   addDocument: (doc: Omit<MockDocument, 'documentId'>) => MockDocument;
   removeDocument: (documentId: number) => void;
   resetDocuments: () => void;
 }
 
-export const useMockSurveyorStore = create<MockSurveyorStore>((set) => ({
-  documents: INITIAL_MOCK_DOCUMENTS,
-  addDocument: (doc) => {
-    const newDoc: MockDocument = {
-      ...doc,
-      documentId: Date.now(),
-    };
-    set((state) => ({
-      documents: [newDoc, ...state.documents],
-    }));
-    return newDoc;
+const mockSurveyorActions = {
+  addDocument: (doc: Omit<MockDocument, 'documentId'>) => {
+    const action = addMockDocumentAction(doc);
+    store.dispatch(action);
+    return action.payload;
   },
-  removeDocument: (documentId) =>
-    set((state) => ({
-      documents: state.documents.filter((d) => d.documentId !== documentId),
-    })),
-  resetDocuments: () => set({ documents: INITIAL_MOCK_DOCUMENTS }),
-}));
+  removeDocument: (documentId: number) =>
+    store.dispatch(removeMockDocumentAction(documentId)),
+  resetDocuments: () => store.dispatch(resetMockDocumentsAction()),
+};
+
+export function useMockSurveyorStore(): MockSurveyorStoreHook;
+export function useMockSurveyorStore<T>(selector: (state: MockSurveyorStoreHook) => T): T;
+export function useMockSurveyorStore<T>(
+  selector?: (state: MockSurveyorStoreHook) => T
+): T | MockSurveyorStoreHook {
+  const mockSurveyor = useSelector((state: RootState) => state.mockSurveyor);
+  const combined: MockSurveyorStoreHook = { ...mockSurveyor, ...mockSurveyorActions };
+  return selector ? selector(combined) : combined;
+}
+
+useMockSurveyorStore.getState = (): MockSurveyorStoreHook => ({
+  ...store.getState().mockSurveyor,
+  ...mockSurveyorActions,
+});

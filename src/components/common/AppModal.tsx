@@ -18,7 +18,7 @@ import { AppText } from './AppText';
 import { X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Fonts, Radius, Shadow, Spacing } from '../../theme';
+import { Colors, Fonts, Radius, Shadow, Spacing, FontSizes } from '../../theme';
 
 export type AppModalType = 'bottom' | 'center';
 
@@ -281,12 +281,12 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.sm,
   },
   title: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.bold,
     color: Colors.text,
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.regular,
     color: Colors.textSecondary,
     marginTop: 2,

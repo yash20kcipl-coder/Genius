@@ -7,7 +7,7 @@ import {
   Clock,
 } from 'lucide-react-native';
 import { TaskAlertItem } from '../OverdueTasksScreen';
-import { Fonts } from '../../../theme';
+import { Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 interface TaskAlertCardProps {
@@ -103,23 +103,23 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   badgeTextOverdue: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#EF4444',
   },
   badgeTextAtRisk: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#D97706',
   },
   slaDurationOverdue: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#EF4444',
     marginLeft: 2,
   },
   slaDurationAtRisk: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#D97706',
     marginLeft: 2,
@@ -131,13 +131,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   claimNumber: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E3A8A',
     letterSpacing: -0.2,
   },
   metaText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     marginBottom: 10,
     fontFamily: Fonts.regular,
@@ -148,12 +148,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   timeTextOverdue: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#DC2626',
   },
   timeTextAtRisk: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#B45309',
   },

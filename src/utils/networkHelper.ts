@@ -131,6 +131,20 @@ export const getNetworkStatusLabel = (
 };
 
 /**
+ * Checks whether the device currently has an active internet connection via NetInfo.
+ */
+export const checkInternetConnection = async (): Promise<boolean> => {
+  try {
+    const state = await NetInfo.fetch();
+    if (!state.isConnected) return false;
+    if (state.isInternetReachable === false) return false;
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Quick ping / latency check utility (optional active test).
  * Can be used to test roundtrip time to any endpoint.
  */

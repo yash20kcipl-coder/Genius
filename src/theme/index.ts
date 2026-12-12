@@ -64,16 +64,39 @@ export const Colors = {
   overlayDark: 'rgba(0,0,0,0.5)',
 };
 
+export const FontSizes = {
+  s8: 8,
+  s9: 9,
+  xs: 10,
+  sm: 11,
+  md: 12,
+  base: 13,
+  lg: 14,
+  xl: 15,
+  xxl: 16,
+  h4: 17,
+  h3: 18,
+  h2: 20,
+  s21: 21,
+  h1: 22,
+  display: 24,
+  s26: 26,
+  hero: 28,
+  jumbo: 32,
+  giant: 36,
+  mega: 42,
+} as const;
+
 export const Typography = {
-  h1: { fontSize: 28, fontFamily: Fonts.bold, color: Colors.text },
-  h2: { fontSize: 22, fontFamily: Fonts.bold, color: Colors.text },
-  h3: { fontSize: 18, fontFamily: Fonts.semiBold, color: Colors.text },
-  h4: { fontSize: 16, fontFamily: Fonts.semiBold, color: Colors.text },
-  body: { fontSize: 14, fontFamily: Fonts.regular, color: Colors.text },
-  bodyMd: { fontSize: 15, fontFamily: Fonts.regular, color: Colors.text },
-  small: { fontSize: 12, fontFamily: Fonts.regular, color: Colors.textSecondary },
-  caption: { fontSize: 11, fontFamily: Fonts.regular, color: Colors.textMuted },
-  label: { fontSize: 13, fontFamily: Fonts.medium, color: Colors.textSecondary },
+  h1: { fontSize: FontSizes.hero, fontFamily: Fonts.bold, color: Colors.text },
+  h2: { fontSize: FontSizes.h1, fontFamily: Fonts.bold, color: Colors.text },
+  h3: { fontSize: FontSizes.h3, fontFamily: Fonts.semiBold, color: Colors.text },
+  h4: { fontSize: FontSizes.xxl, fontFamily: Fonts.semiBold, color: Colors.text },
+  body: { fontSize: FontSizes.lg, fontFamily: Fonts.regular, color: Colors.text },
+  bodyMd: { fontSize: FontSizes.xl, fontFamily: Fonts.regular, color: Colors.text },
+  small: { fontSize: FontSizes.md, fontFamily: Fonts.regular, color: Colors.textSecondary },
+  caption: { fontSize: FontSizes.sm, fontFamily: Fonts.regular, color: Colors.textMuted },
+  label: { fontSize: FontSizes.base, fontFamily: Fonts.medium, color: Colors.textSecondary },
 };
 
 export const Spacing = {
@@ -109,6 +132,18 @@ export const Shadow = {
     shadowRadius: 12,
     elevation: 6,
   },
+  header: Platform.select({
+    ios: {
+      shadowColor: '#0F2460',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 2,
+    },
+    android: {
+      elevation: 6,
+    },
+    default: {},
+  }),
 };
 
 export interface AccentBorderOptions {

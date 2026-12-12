@@ -27,7 +27,7 @@ import { ExpenseBatchItemCard } from './components/ExpenseBatchItemCard';
 import { CreateExpenseModal } from './components/CreateExpenseModal';
 import { Step4ExpenseSuccess } from './components/Step4ExpenseSuccess';
 import { ClaimOption } from './components/Step1ExpenseEntry';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../theme';
 import { AppText } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LogExpense'>;
@@ -533,13 +533,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardMiniLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#64748B',
     letterSpacing: 0.6,
   },
   verifiedTagText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#16A34A',
   },
@@ -571,12 +571,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   claimIdText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   claimSubText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 1,
   },
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   claimItemTitle: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
   claimItemSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
   },
   gpsAddressText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#15803D',
     fontFamily: Fonts.semiBold,
     flex: 1,
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   gpsTagText: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#16A34A',
   },
@@ -687,17 +687,17 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   batchCountText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   liveBatchTotal: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
@@ -727,12 +727,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   addAnotherTitle: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
   addAnotherSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },
@@ -760,13 +760,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomTotalLabel: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#64748B',
     letterSpacing: 0.5,
   },
   bottomTotalAmount: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
     marginTop: 1,
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
   submitAllBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   addMiniBtnText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -843,12 +843,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   emptyTitle: {
-    fontSize: 14.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   emptySub: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 18,
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   emptyAddBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },

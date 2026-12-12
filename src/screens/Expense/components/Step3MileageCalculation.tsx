@@ -7,7 +7,7 @@ import {
   ArrowRight,
   Calculator,
 } from 'lucide-react-native';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText, AppTextInput } from '../../../components/common';
 
 interface Step3MileageCalculationProps {
@@ -198,13 +198,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#1E293B',
     letterSpacing: 0.6,
   },
   sectionSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#94A3B8',
     fontFamily: Fonts.medium,
   },
@@ -223,13 +223,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metricBoxLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#64748B',
     letterSpacing: 0.5,
   },
   metricBoxValue: {
-    fontSize: 20,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.3,
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   viewRouteBtnText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   rateUnitBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -285,13 +285,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   claimableHeroLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#1E40AF',
     letterSpacing: 0.7,
   },
   claimableHeroValue: {
-    fontSize: 32,
+    fontSize: FontSizes.display,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
     letterSpacing: -0.5,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   formulaPillText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },
@@ -332,12 +332,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   overrideToggleTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   overrideToggleSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   fieldLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
     letterSpacing: 0.5,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     padding: 10,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#0F172A',
     minHeight: 58,
     textAlignVertical: 'top',
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   overrideWarningText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#92400E',
     fontFamily: Fonts.semiBold,
     flex: 1,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   primaryActionButtonText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },

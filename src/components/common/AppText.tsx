@@ -16,7 +16,13 @@ export const AppText: React.FC<AppTextProps> = ({
   style,
   ...rest
 }) => {
-  return <Text style={[{ fontFamily: Fonts[weight] }, style]} {...rest} />;
+  return (
+    <Text
+      style={[{ fontFamily: Fonts[weight] }, style]}
+      {...rest}
+      allowFontScaling={false}
+    />
+  );
 };
 
 export default AppText;

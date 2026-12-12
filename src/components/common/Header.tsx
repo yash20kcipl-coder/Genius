@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet, StyleProp, ViewStyle, TextStyle, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ChevronLeft } from 'lucide-react-native';
-import { Colors, Fonts } from '../../theme';
+import { Colors, Fonts, FontSizes } from '../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from './AppText';
 
@@ -221,13 +221,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titleText: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   subtitleText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.regular,
     color: Colors.textSecondary,
   },

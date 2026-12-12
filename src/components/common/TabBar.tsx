@@ -1,7 +1,7 @@
 import { View, TouchableOpacity, StyleSheet, Platform, StyleProp, ViewStyle, TextStyle, LayoutChangeEvent } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { Colors, Spacing, Radius, Fonts } from '../../theme';
+import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
 export type TabTheme = 'danger' | 'warning' | 'primary' | 'success' | 'neutral';
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     }),
   },
   segmentText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     letterSpacing: -0.2,
   },
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E2E8F0',
   },
   countBadgeText: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
   },
   countBadgeTextActive: {

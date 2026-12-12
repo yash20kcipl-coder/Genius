@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DeviceInfo from 'react-native-device-info';
+import { get } from '../utils/storage';
 
 export const FLAVORS = {
   GENIUS: 'genius',
@@ -51,7 +52,7 @@ export const setBaseUrl = (url: string) => {
 
 export const initBaseUrl = async (): Promise<string> => {
   try {
-    const saved = await AsyncStorage.getItem('@app_base_url');
+    const saved = await get('@app_base_url');
     if (saved) {
       activeBaseUrl = saved;
     } else {

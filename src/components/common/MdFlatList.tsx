@@ -1,5 +1,5 @@
 import { StyleSheet, RefreshControl, FlatListProps, StyleProp, ViewStyle, ListRenderItem, ActivityIndicator, FlatList } from 'react-native';
-import { Colors, Fonts } from '../../theme';
+import { Colors, Fonts, FontSizes } from '../../theme';
 import Animated from 'react-native-reanimated';
 import NoData, { NoDataProps } from './NoData';
 import React, { memo, useCallback, useState } from 'react';
@@ -149,7 +149,7 @@ export default MdFlatList;
 
 const styles = StyleSheet.create({
   nodata: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     marginTop: 10,
     fontFamily: Fonts.medium,
     color: Colors.textSecondary,

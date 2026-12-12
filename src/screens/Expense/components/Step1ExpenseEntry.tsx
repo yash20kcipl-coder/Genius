@@ -12,7 +12,7 @@ import {
 import React, { useState, useMemo } from 'react';
 import { ExpenseDraftEntry } from '../../../types/expense';
 import { EXPENSE_CATEGORIES } from './ExpenseCategoryIcons';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { AppText, AppTextInput } from '../../../components/common';
 
 export interface ClaimOption {
@@ -467,13 +467,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   batchHeaderTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   batchHeaderSubtitle: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: Colors.primary,
   },
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   addAnotherBtnText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   itemTabText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
   },
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   itemTabAmount: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#0284C7',
   },
@@ -555,13 +555,13 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#1E293B',
     letterSpacing: 0.6,
   },
   sectionSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#94A3B8',
     fontFamily: Fonts.medium,
   },
@@ -595,13 +595,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   categoryTriggerTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   categoryTriggerHint: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -626,12 +626,12 @@ const styles = StyleSheet.create({
   },
   categorySearchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#0F172A',
     paddingVertical: 0,
   },
   categoryClearSearchText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyCategoriesText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#94A3B8',
     fontFamily: Fonts.medium,
   },
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   categoryOptionTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -708,14 +708,14 @@ const styles = StyleSheet.create({
     height: 54,
   },
   currencyPrefix: {
-    fontSize: 22,
+    fontSize: FontSizes.xxl,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
     marginRight: 8,
   },
   amountTextInput: {
     flex: 1,
-    fontSize: 22,
+    fontSize: FontSizes.xxl,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   quickAmountPillText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   quickAmountClearText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   fieldLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
     letterSpacing: 0.5,
@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     padding: 11,
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     color: '#0F172A',
     minHeight: 62,
     textAlignVertical: 'top',
@@ -793,12 +793,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   claimDropdownText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   claimDropdownSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -823,12 +823,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
   },
   claimItemClaimId: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   claimItemInsured: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },
@@ -844,7 +844,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   primaryActionButtonText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },

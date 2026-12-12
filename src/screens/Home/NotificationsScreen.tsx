@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { RootStackParamList } from '../../types';
-import { Colors, Spacing, Radius, Fonts } from '../../theme';
+import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   unreadHeaderBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -192,12 +192,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   titleText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#1F2937',
   },
   timeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#6B7280',
     marginTop: 2,
     fontFamily: Fonts.medium,
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0059DF',
   },
   messageText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#4B5563',
     lineHeight: 18,
     fontFamily: Fonts.medium,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     paddingTop: 80,
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#9CA3AF',
     fontFamily: Fonts.medium,
   },

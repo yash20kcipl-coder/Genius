@@ -1,29 +1,28 @@
-import { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Image, ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../../store/store';
 import { RootStackParamList } from '../../types';
-import { Colors, Typography, Radius, Fonts } from '../../theme';
-import { useAuthStore } from '../../store';
-import { useToastStore, showToast } from '../../store/toastStore';
+import { showToast } from '../../store/toastStore';
 import Button from '../../components/common/Button';
-import { verifyOTP, requestOTP } from '../../services/apiService';
-import { registerInitialLogin } from '../../services/biometricService';
-import { AppText, AppTextInput, SafeView } from '../../components/common';
+import { useState, useEffect, useRef } from 'react';
+import { OtpInput, OtpInputRef } from 'react-native-otp-entry';
+import { Colors, Typography, Radius, Fonts, FontSizes } from '../../theme';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { AppText, SafeView, ScrollView } from '../../components/common';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { sendOtpAction, verifyOtpAction } from '../../store/actions/auth';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OTPVerification'>;
 
 const OTP_LENGTH = 6;
 const TIMER_SECONDS = 120; // 2:00
 
-export default function OTPVerificationScreen({ navigation, route }: Props) {
-  const insets = useSafeAreaInsets();
+export default function OTPVerificationScreen({ route }: Props) {
   const { mobile } = route.params;
-  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
-  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
+  const [otp, setOtp] = useState('');
+  const otpRef = useRef<OtpInputRef>(null);
+  const dispatch = useDispatch<AppDispatch>();
   const [loading, setLoading] = useState(false);
-  const inputs = useRef<(TextInput | null)[]>([]);
-  const setAuthData = useAuthStore((s) => s.setAuthData);
+  const [secondsLeft, setSecondsLeft] = useState(TIMER_SECONDS);
 
   // Countdown timer
   useEffect(() => {
@@ -38,180 +37,90 @@ export default function OTPVerificationScreen({ navigation, route }: Props) {
     return `${m}:${s}`;
   };
 
-  const handleChange = (value: string, index: number) => {
-    if (value.length > 1) {
-      // Handle paste
-      const digits = value.replace(/\D/g, '').slice(0, OTP_LENGTH).split('');
-      const newOtp = [...otp];
-      digits.forEach((d, i) => { if (index + i < OTP_LENGTH) newOtp[index + i] = d; });
-      setOtp(newOtp);
-      const nextIndex = Math.min(index + digits.length, OTP_LENGTH - 1);
-      inputs.current[nextIndex]?.focus();
-      return;
-    }
-    const newOtp = [...otp];
-    newOtp[index] = value;
-    setOtp(newOtp);
-    if (value && index < OTP_LENGTH - 1) {
-      inputs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyPress = (e: any, index: number) => {
-    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
-      inputs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleSubmit = async () => {
-    const code = otp.join('');
+  const handleSubmit = (codeOverride?: string) => {
+    const code = typeof codeOverride === 'string' ? codeOverride : otp;
     if (code.length < OTP_LENGTH) {
       showToast('Incomplete OTP', 'Please enter all 6 digits.', 'error');
       return;
     }
-    setLoading(true);
-    try {
-      const res = await verifyOTP(mobile, code);
-
-      console.log('Mobile Login API Response:', res);
-
-      if (res && res.status === false) {
-        showToast('Verification Failed', res.message || 'Failed to verify OTP.', 'error');
-        return;
-      }
-
-      const token = res?.data?.tokens?.accessToken || res?.token || res?.data?.token || 'mock-mobile-token-xyz';
-
-      let name = 'Sandeep Kumar';
-      if (res?.data?.userDetail) {
-        const first = res.data.userDetail.firstName || '';
-        const last = res.data.userDetail.lastName || '';
-        name = `${first} ${last}`.trim();
-      }
-
-      const userId = res?.data?.userDetail?.userId || res?.userId || res?.data?.userId || 0;
-
-      setAuthData({
-        accessToken: token,
-        refreshToken: res?.data?.tokens?.refreshToken || undefined,
-        userName: name,
-        userId: userId,
-        mobile: mobile,
-        employeeCode: res?.data?.userDetail?.employeeCode || undefined,
-        designation: res?.data?.userDetail?.designation || undefined,
-        email: res?.data?.userDetail?.officeEmail || undefined,
-        userDetail: res?.data?.userDetail || undefined,
-      });
-
-      // Register initial login so subsequent app opens prompt biometric authentication
-      await registerInitialLogin(name, mobile);
-
-      useToastStore.getState().show(`Welcome, ${name}!`);
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'MainTabs' }],
-      });
-    } catch (error: any) {
-      console.error('Mobile Login API Error:', error);
-      const errMsg = error?.response?.data?.message || error?.message || 'Failed to verify OTP. Please try again.';
-      showToast('Verification Failed', errMsg, 'error');
-    } finally {
-      setLoading(false);
-    }
+    dispatch(verifyOtpAction(mobile, code, setLoading));
   };
 
-  const handleResend = async () => {
-    try {
-      const res = await requestOTP(mobile);
-      if (res && res.status === false) {
-        showToast('Failed to Send OTP', res.message || 'Failed to resend OTP.', 'error');
-        return;
-      }
-
-      showToast('Success', res.message || 'OTP Sent Successfully', 'success');
-
+  const handleResend = () => {
+    dispatch(sendOtpAction(mobile, undefined, () => {
       setSecondsLeft(TIMER_SECONDS);
-      setOtp(Array(OTP_LENGTH).fill(''));
-      inputs.current[0]?.focus();
-    } catch (error: any) {
-      console.error('Resend OTP Error:', error);
-      const errMsg = error?.response?.data?.message || error?.message || 'Failed to resend OTP. Please try again.';
-      showToast('Error', errMsg, 'error');
-    }
+      setOtp('');
+      otpRef.current?.clear();
+      otpRef.current?.focus();
+    }));
   };
 
   return (
     <SafeView hideTop style={styles.container}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <Image
+        resizeMode="cover"
+        style={StyleSheet.absoluteFill}
+        source={require('../../assets/image/background.jpg')}
+      />
+
+      <ScrollView
+        isKeyboardAware
+        useThemeBackground={false}
+        contentContainerStyle={{ flexGrow: 1 }}
+        style={{ backgroundColor: 'transparent' }}
       >
-        <Image
-          source={require('../../assets/image/background.jpg')}
-          style={StyleSheet.absoluteFill}
-          resizeMode="cover"
-        />
+        <View style={styles.content}>
+          <AppText style={styles.heading}>OTP Verification</AppText>
+          <AppText style={styles.subheading}>
+            Enter the code send to{' '}
+            <AppText style={styles.mobileText}>{mobile}</AppText>
+          </AppText>
 
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.content}>
-            <AppText style={styles.heading}>OTP Verification</AppText>
-            <AppText style={styles.subheading}>
-              Enter the code send to{' '}
-              <AppText style={styles.mobileText}>{mobile}</AppText>
-            </AppText>
+          {/* Timer */}
+          <AppText style={styles.timer}>
+            {secondsLeft > 0 ? formatTime(secondsLeft) : '00:00'}
+          </AppText>
 
-            {/* Timer */}
-            <AppText style={styles.timer}>
-              {secondsLeft > 0 ? formatTime(secondsLeft) : '00:00'}
-            </AppText>
-
-            {/* OTP Boxes */}
-            <View style={styles.otpRow}>
-              {Array(OTP_LENGTH).fill(null).map((_, i) => (
-                <AppTextInput
-                  key={i}
-                  ref={(el) => { inputs.current[i] = el; }}
-                  style={[
-                    styles.otpBox,
-                    otp[i] ? styles.otpBoxFilled : null,
-                    i === otp.findIndex((v) => !v) ? styles.otpBoxActive : null,
-                  ]}
-                  keyboardType="numeric"
-                  maxLength={OTP_LENGTH}
-                  value={otp[i]}
-                  onChangeText={(v) => handleChange(v, i)}
-                  onKeyPress={(e) => handleKeyPress(e, i)}
-                  textAlign="center"
-                  selectionColor={Colors.primary}
-                />
-              ))}
-            </View>
-
-            {/* Resend */}
-            <View style={styles.resendRow}>
-              <AppText style={styles.resendText}>Don't received the OTP? </AppText>
-              <TouchableOpacity onPress={handleResend} disabled={secondsLeft > 0}>
-                <AppText style={[styles.resendLink, secondsLeft > 0 && styles.resendDisabled]}>
-                  Resend
-                </AppText>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Submit button */}
-          <View style={{ paddingVertical: 12, paddingBottom: insets.bottom > 0 ? insets.bottom + 12 : 20 }}>
-            <Button
-              title={loading ? 'Verifying...' : 'Submit'}
-              onPress={handleSubmit}
-              loading={loading}
+          {/* OTP Boxes */}
+          <View style={styles.otpWrapper}>
+            <OtpInput
+              ref={otpRef}
+              onTextChange={setOtp}
+              numberOfDigits={OTP_LENGTH}
+              focusColor={Colors.primary}
+              focusStickBlinkingDuration={500}
+              onFilled={(code) => handleSubmit(code)}
+              theme={{
+                containerStyle: styles.otpRow,
+                pinCodeContainerStyle: styles.otpBox,
+                pinCodeTextStyle: styles.otpBoxText,
+                filledPinCodeContainerStyle: styles.otpBoxFilled,
+                focusedPinCodeContainerStyle: styles.otpBoxActive,
+                focusStickStyle: styles.focusStick,
+              }}
             />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          {/* Resend */}
+          <View style={styles.resendRow}>
+            <AppText style={styles.resendText}>Don't received the OTP? </AppText>
+            <TouchableOpacity onPress={handleResend} disabled={secondsLeft > 0}>
+              <AppText style={[styles.resendLink, secondsLeft > 0 && styles.resendDisabled]}>
+                Resend
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Submit button */}
+        <View style={{ paddingVertical: 12, paddingBottom: 20 }}>
+          <Button
+            loading={loading}
+            onPress={() => handleSubmit()}
+            title={loading ? 'Verifying...' : 'Submit'}
+          />
+        </View>
+      </ScrollView>
     </SafeView >
   );
 }
@@ -239,7 +148,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...Typography.h1,
-    fontSize: 28,
+    fontSize: FontSizes.h1,
     textAlign: 'center',
     marginBottom: 12,
   },
@@ -254,15 +163,18 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
   },
   timer: {
-    fontSize: 20,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.bold,
     color: Colors.primary,
     marginBottom: 28,
   },
-  otpRow: {
-    flexDirection: 'row',
-    gap: 10,
+  otpWrapper: {
+    width: '100%',
     marginBottom: 24,
+  },
+  otpRow: {
+    gap: 10,
+    justifyContent: 'center',
   },
   otpBox: {
     width: 46,
@@ -270,11 +182,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.border,
     borderRadius: Radius.md,
-    fontSize: 22,
+    backgroundColor: Colors.white,
+  },
+  otpBoxText: {
+    fontSize: FontSizes.xxl,
     fontFamily: Fonts.bold,
     color: Colors.text,
-    backgroundColor: Colors.white,
-    textAlign: 'center',
   },
   otpBoxFilled: {
     borderColor: Colors.primary,
@@ -283,6 +196,10 @@ const styles = StyleSheet.create({
   otpBoxActive: {
     borderColor: Colors.primary,
     borderWidth: 2,
+  },
+  focusStick: {
+    backgroundColor: Colors.primary,
+    height: 22,
   },
   resendRow: {
     flexDirection: 'row',

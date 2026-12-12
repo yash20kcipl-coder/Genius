@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { JourneyItem } from '../../../store/journeyStore';
 import { MapPin, PlayCircle, StopCircle } from 'lucide-react-native';
 import { AppText, AppTextInput, Button } from '../../../components/common';
-import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing } from '../../../theme';
+import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing, FontSizes } from '../../../theme';
 
 export interface JourneyActionCardProps {
   activeJourney?: JourneyItem;
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   cardHeading: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     color: Colors.text,
     fontFamily: Fonts.bold,
     marginBottom: Spacing.md,
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: Colors.text,
     backgroundColor: Colors.surfaceSecondary,
     marginBottom: Spacing.md,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.danger,
   },
   ctaButtonText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.white,
   },
@@ -159,17 +159,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
   },
   liveBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#16A34A',
   },
   timerText: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#16A34A',
   },
   activeTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.text,
     marginBottom: Spacing.sm,
@@ -189,12 +189,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   coordLabel: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: Colors.primary,
   },
   addressText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.medium,
     color: Colors.text,
     lineHeight: 18,

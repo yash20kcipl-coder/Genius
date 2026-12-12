@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Animated } from 'react-native';
 import { useToastStore } from '../../store/toastStore';
-import { Fonts } from '../../theme';
+import { Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
 export default function GlobalToast() {
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   },
   text: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     textAlign: 'center',
   },

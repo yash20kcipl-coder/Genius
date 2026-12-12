@@ -11,11 +11,17 @@ const { assetExts, sourceExts } = defaultConfig.resolver;
 
 const config = {
     transformer: {
-        babelTransformerPath: require.resolve('react-native-svg-transformer'),
+        babelTransformerPath: require.resolve('react-native-svg-transformer/react-native'),
     },
     resolver: {
         assetExts: assetExts.filter((ext) => ext !== 'svg'),
         sourceExts: [...sourceExts, 'svg'],
+        resolveRequest: (context, moduleName, platform) => {
+            if (moduleName === 'event-target-shim/index') {
+                return context.resolveRequest(context, 'event-target-shim', platform);
+            }
+            return context.resolveRequest(context, moduleName, platform);
+        },
     },
 };
 

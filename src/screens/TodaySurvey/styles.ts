@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { Colors, Spacing, Fonts } from '../../theme';
+import { Colors, Spacing, Fonts, FontSizes } from '../../theme';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   dateText: {
-    fontSize: 20,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.extraBold,
     color: '#1E293B',
     letterSpacing: -0.3,

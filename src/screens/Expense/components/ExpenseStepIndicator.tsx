@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { Colors, Spacing, Fonts } from '../../../theme';
+import { Colors, Spacing, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 interface ExpenseStepIndicatorProps {
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     borderColor: '#16A34A',
   },
   stepNumberText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
   },
@@ -125,13 +125,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   stepCounterText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#94A3B8',
     letterSpacing: 0.8,
   },
   stepTitleText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     marginTop: 2,

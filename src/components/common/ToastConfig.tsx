@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Toast, { ToastConfig as RNToastConfig, ToastConfigParams } from 'react-native-toast-message';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react-native';
-import { Colors, Fonts, Radius, Shadow, Spacing } from '../../theme';
+import { Colors, Fonts, Radius, Shadow, Spacing, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
 type VariantKey = 'success' | 'error' | 'info' | 'warning';
@@ -121,13 +121,13 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   title: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.text,
     lineHeight: 18,
   },
   message: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: Colors.textSecondary,
     lineHeight: 17,

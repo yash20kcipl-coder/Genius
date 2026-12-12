@@ -9,7 +9,7 @@ import {
   ChevronRight,
   Sliders,
 } from 'lucide-react-native';
-import { Colors, Radius, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 interface Props {
@@ -222,13 +222,13 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 1,
   },
@@ -267,12 +267,12 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   actionTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   actionDesc: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 2,
     lineHeight: 16,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   cancelButtonText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#475569',
   },

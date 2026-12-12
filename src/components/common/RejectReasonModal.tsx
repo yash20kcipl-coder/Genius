@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard, Alert } from 'react-native';
-import { Colors, Radius, Spacing, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 import { AppTextInput } from './AppTextInput';
 
@@ -118,14 +118,14 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   title: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginBottom: 8,
     textAlign: 'center',
   },
   description: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#4B5563',
     textAlign: 'center',
     marginBottom: 16,
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     borderColor: '#D1D5DB',
     borderRadius: Radius.md || 8,
     padding: 12,
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#1F2937',
     height: 80,
     textAlignVertical: 'top',
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: '#EF4444',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     marginTop: -16,
     marginBottom: 16,
   },
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   cancelText: {
     color: '#4B5563',
     fontFamily: Fonts.semiBold,
-    fontSize: 14,
+    fontSize: FontSizes.md,
   },
   submitButton: {
     backgroundColor: '#EF4444',
@@ -178,6 +178,6 @@ const styles = StyleSheet.create({
   submitText: {
     color: '#FFFFFF',
     fontFamily: Fonts.semiBold,
-    fontSize: 14,
+    fontSize: FontSizes.md,
   },
 });

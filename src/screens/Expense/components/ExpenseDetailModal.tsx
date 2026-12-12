@@ -17,7 +17,7 @@ import {
 import { ExpenseItem } from '../../../types/expense';
 import { getCategoryMeta } from './ExpenseCategoryIcons';
 import { SafeImage } from '../../../components/common/SafeImage';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface ExpenseDetailModalProps {
@@ -287,12 +287,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   categoryTitle: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
   claimSubText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     fontFamily: Fonts.semiBold,
     marginTop: 1,
@@ -320,13 +320,13 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   amountLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#94A3B8',
     letterSpacing: 0.8,
   },
   amountValue: {
-    fontSize: 24,
+    fontSize: FontSizes.h3,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.5,
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     borderColor: '#BAE6FD',
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     letterSpacing: 0.4,
   },
@@ -370,12 +370,12 @@ const styles = StyleSheet.create({
     borderColor: '#FECDD3',
   },
   returnedCalloutTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#B91C1C',
   },
   returnedCalloutBody: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#991B1B',
     lineHeight: 17,
     marginTop: 2,
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     borderColor: '#BBF7D0',
   },
   approvedCalloutText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#15803D',
     fontFamily: Fonts.semiBold,
   },
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
     letterSpacing: 0.6,
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     borderColor: '#F1F5F9',
   },
   descriptionText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#334155',
     lineHeight: 18,
   },
@@ -430,11 +430,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   mileageLabel: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
   },
   mileageValue: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
@@ -444,12 +444,12 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   mileageTotalLabel: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   mileageTotalValue: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   overrideNoticeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#B45309',
     flex: 1,
   },
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   noReceiptText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#94A3B8',
     fontFamily: Fonts.medium,
   },
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   coordsBadge: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
   },
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
     borderColor: '#F1F5F9',
   },
   gpsAddressText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#334155',
     flex: 1,
   },
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   timestampText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#94A3B8',
   },
 });

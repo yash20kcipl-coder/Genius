@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { useNetworkStatus } from '../../hooks';
 import { NetworkQuality } from '../../utils';
-import { Radius, Fonts } from '../../theme';
+import { Radius, Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
 export interface NetworkStatusBadgeProps {
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   text: {
-    fontSize: 9,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
 });

@@ -13,7 +13,7 @@ import {
 import { ExpenseDraftEntry, ExpenseCategory } from '../../../types/expense';
 import { EXPENSE_CATEGORIES, getCategoryMeta } from './ExpenseCategoryIcons';
 import { SafeImage } from '../../../components/common/SafeImage';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText, AppTextInput } from '../../../components/common';
 
 interface ExpenseCardItemProps {
@@ -376,13 +376,13 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   itemNumberText: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
     letterSpacing: 0.5,
   },
   categoryTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   categoryPillText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#475569',
   },
@@ -443,12 +443,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   mileageTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#0369A1',
   },
   mileageSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#0284C7',
     marginTop: 1,
   },
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   applyAutoBtnText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   overrideToggleText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#0369A1',
     fontFamily: Fonts.medium,
     flex: 1,
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   overrideInputLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#0369A1',
   },
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
     borderColor: '#BAE6FD',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#0F172A',
   },
   overrideReasonInput: {
@@ -533,13 +533,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inputLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
     letterSpacing: 0.5,
   },
   amountPreview: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -560,13 +560,13 @@ const styles = StyleSheet.create({
     borderRightColor: '#DBEAFE',
   },
   currencyPrefixText: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
   amountInput: {
     flex: 1,
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     paddingHorizontal: 12,
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   quickChipText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#334155',
   },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   quickChipClearText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#EF4444',
   },
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     paddingHorizontal: 12,
     paddingVertical: 9,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#0F172A',
     minHeight: 46,
   },
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   attachReceiptBtnText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: Colors.primary,
   },
@@ -655,12 +655,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   verifiedTagText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#16A34A',
   },
   receiptAttachedSub: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },

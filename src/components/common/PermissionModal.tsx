@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Settings, ShieldAlert } from 'lucide-react-native';
-import { Colors, Fonts, Radius, Spacing } from '../../theme';
+import { Colors, Fonts, Radius, Spacing, FontSizes } from '../../theme';
 import { AppModal } from './AppModal';
 import { AppText } from './AppText';
 import Button from './Button';
@@ -85,14 +85,14 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   title: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.bold,
     color: Colors.text,
     textAlign: 'center',
     marginBottom: Spacing.xs,
   },
   description: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.regular,
     color: Colors.textSecondary,
     textAlign: 'center',
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   primaryBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.white,
   },
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   cancelBtnText: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: Colors.textSecondary,
   },

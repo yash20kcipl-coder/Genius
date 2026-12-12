@@ -1,28 +1,26 @@
-import { create } from 'zustand';
+import dayjs from 'dayjs';
+import { useSelector } from 'react-redux';
+import { store, RootState } from './store';
+import { ScheduleState } from './reducers/schedule';
 import {
   VisitItem,
   CalendarViewMode,
-  AvailabilitySetting,
-  ScheduleSyncState,
   VisitStatus,
   ProposeDateRequest,
 } from '../types/schedule';
+import { generateMockVisitsForDate } from '../screens/Schedule/mockData';
 import {
-  getInitialMockVisits,
-  generateMockVisitsForDate,
-  INITIAL_AVAILABILITY,
-  INITIAL_SYNC_STATE,
-} from '../screens/Schedule/mockData';
-import dayjs from 'dayjs';
+  setScheduleViewAction,
+  setSelectedDateAction,
+  addScheduleVisitsAction,
+  updateVisitStatusAction,
+  toggleAvailabilityAction,
+  setAvailabilityDatesAction,
+  proposeVisitDateAction,
+  triggerScheduleSyncAction,
+} from './actions/schedule';
 
-interface ScheduleStoreState {
-  visits: VisitItem[];
-  currentView: CalendarViewMode;
-  selectedDate: string; // 'YYYY-MM-DD'
-  availability: AvailabilitySetting;
-  syncState: ScheduleSyncState;
-  
-  // Actions
+export interface ScheduleStoreHook extends ScheduleState {
   setCurrentView: (view: CalendarViewMode) => void;
   setSelectedDate: (date: string) => void;
   getVisitById: (id: string) => VisitItem | undefined;
@@ -35,104 +33,67 @@ interface ScheduleStoreState {
   triggerSync: () => Promise<void>;
 }
 
-export const useScheduleStore = create<ScheduleStoreState>((set, get) => ({
-  visits: getInitialMockVisits(),
-  currentView: 'week',
-  selectedDate: dayjs().format('YYYY-MM-DD'),
-  availability: INITIAL_AVAILABILITY,
-  syncState: INITIAL_SYNC_STATE,
-
-  setCurrentView: (view) => set({ currentView: view }),
-
-  setSelectedDate: (date) => set({ selectedDate: date }),
-
-  getVisitById: (id) => {
-    return get().visits.find((v) => v.id === id || v.claimId === id);
-  },
-
-  getVisitsForDate: (date) => {
-    const existing = get().visits.filter((v) => v.date === date);
+const scheduleActions = {
+  setCurrentView: (view: CalendarViewMode) => store.dispatch(setScheduleViewAction(view)),
+  setSelectedDate: (date: string) => store.dispatch(setSelectedDateAction(date)),
+  getVisitById: (id: string) =>
+    store.getState().schedule.visits.find((v) => v.id === id || v.claimId === id),
+  getVisitsForDate: (date: string) => {
+    const existing = store.getState().schedule.visits.filter((v) => v.date === date);
     if (existing.length === 0) {
       const generated = generateMockVisitsForDate(date);
-      set((state) => ({ visits: [...state.visits, ...generated] }));
+      store.dispatch(addScheduleVisitsAction(generated));
       return generated;
     }
     return existing;
   },
-
-  getVisitsForWeek: (startDate) => {
+  getVisitsForWeek: (startDate: string) => {
     const start = dayjs(startDate);
     const end = start.add(6, 'day');
+    let allVisits = [...store.getState().schedule.visits];
+    const toAdd: VisitItem[] = [];
 
-    let allVisits = [...get().visits];
-    let hasNew = false;
     for (let i = 0; i < 7; i++) {
       const dStr = start.add(i, 'day').format('YYYY-MM-DD');
       if (!allVisits.some((v) => v.date === dStr)) {
         const added = generateMockVisitsForDate(dStr);
         allVisits.push(...added);
-        hasNew = true;
+        toAdd.push(...added);
       }
     }
-    if (hasNew) {
-      set({ visits: allVisits });
+    if (toAdd.length > 0) {
+      store.dispatch(addScheduleVisitsAction(toAdd));
     }
 
     return allVisits.filter((v) => {
       const vDate = dayjs(v.date);
-      return (vDate.isSame(start, 'day') || vDate.isAfter(start, 'day')) &&
-             (vDate.isSame(end, 'day') || vDate.isBefore(end, 'day'));
+      return (
+        (vDate.isSame(start, 'day') || vDate.isAfter(start, 'day')) &&
+        (vDate.isSame(end, 'day') || vDate.isBefore(end, 'day'))
+      );
     });
   },
+  updateVisitStatus: (visitId: string, status: VisitStatus) =>
+    store.dispatch(updateVisitStatusAction(visitId, status)),
+  toggleAvailability: (val?: boolean) => store.dispatch(toggleAvailabilityAction(val)),
+  setAvailabilityDates: (startDate: string, endDate: string) =>
+    store.dispatch(setAvailabilityDatesAction(startDate, endDate)),
+  proposeVisitDate: (req: ProposeDateRequest) =>
+    store.dispatch(proposeVisitDateAction(req) as any),
+  triggerSync: () => store.dispatch(triggerScheduleSyncAction() as any),
+};
 
-  updateVisitStatus: (visitId, status) => {
-    set((state) => ({
-      visits: state.visits.map((v) => (v.id === visitId ? { ...v, status } : v)),
-    }));
-  },
+export function useScheduleStore(): ScheduleStoreHook;
+export function useScheduleStore<T>(selector: (state: ScheduleStoreHook) => T): T;
+export function useScheduleStore<T>(
+  selector?: (state: ScheduleStoreHook) => T
+): T | ScheduleStoreHook {
+  const schedule = useSelector((state: RootState) => state.schedule);
+  const combined: ScheduleStoreHook = { ...schedule, ...scheduleActions };
+  return selector ? selector(combined) : combined;
+}
 
-  toggleAvailability: (val) => {
-    set((state) => ({
-      availability: {
-        ...state.availability,
-        isUnavailable: val !== undefined ? val : !state.availability.isUnavailable,
-      },
-    }));
-  },
-
-  setAvailabilityDates: (startDate, endDate) => {
-    set((state) => ({
-      availability: {
-        ...state.availability,
-        startDate,
-        endDate,
-      },
-    }));
-  },
-
-  proposeVisitDate: async (req) => {
-    // In production this POSTs to the branch admin proposal endpoint
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    return true;
-  },
-
-  triggerSync: async () => {
-    set((state) => ({
-      syncState: { ...state.syncState, isSyncing: true },
-    }));
-
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    set((state) => ({
-      syncState: {
-        ...state.syncState,
-        isSyncing: false,
-        lastSyncTime: dayjs().format('hh:mm A'),
-        scheduleUpdated: true,
-        newAssignments: true,
-        statusSynced: true,
-        messagesSynced: true,
-      },
-    }));
-  },
-}));
+useScheduleStore.getState = (): ScheduleStoreHook => ({
+  ...store.getState().schedule,
+  ...scheduleActions,
+});

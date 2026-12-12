@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList, UploadFile } from '../../types';
-import { Colors, Typography, Spacing, Radius, Shadow, Fonts } from '../../theme';
+import { Colors, Typography, Spacing, Radius, Shadow, Fonts, FontSizes } from '../../theme';
 import { useAssignmentStore, useAuthStore } from '../../store';
 import { showToast } from '../../store/toastStore';
 import { getBaseUrl } from '../../config/apiConfig';
@@ -692,19 +692,19 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
                           )
                         ) : isPdf ? (
                           <View style={[styles.miniThumbnailImg, { backgroundColor: '#FEE2E2', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#EF4444', fontSize: 9, fontFamily: Fonts.bold }}>PDF</AppText>
+                            <AppText style={{ color: '#EF4444', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>PDF</AppText>
                           </View>
                         ) : isVideo ? (
                           <View style={[styles.miniThumbnailImg, { backgroundColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#4B5563', fontSize: 9, fontFamily: Fonts.bold }}>VID</AppText>
+                            <AppText style={{ color: '#4B5563', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>VID</AppText>
                           </View>
                         ) : isExcel ? (
                           <View style={[styles.miniThumbnailImg, { backgroundColor: '#D1FAE5', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#10B981', fontSize: 9, fontFamily: Fonts.bold }}>XLS</AppText>
+                            <AppText style={{ color: '#10B981', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>XLS</AppText>
                           </View>
                         ) : (
                           <View style={[styles.miniThumbnailImg, { backgroundColor: '#E0F2FE', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#0284C7', fontSize: 9, fontFamily: Fonts.bold }}>DOC</AppText>
+                            <AppText style={{ color: '#0284C7', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>DOC</AppText>
                           </View>
                         )}
                       </View>
@@ -890,7 +890,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginBottom: 4,
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   filePickerPlaceholder: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#9CA3AF',
   },
   selectBtn: {
@@ -932,7 +932,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     gap: 6,
   },
-  selectBtnText: { color: Colors.white, fontSize: 14, fontFamily: Fonts.semiBold },
+  selectBtnText: { color: Colors.white, fontSize: FontSizes.md, fontFamily: Fonts.semiBold },
   thumbnailRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -967,7 +967,7 @@ const styles = StyleSheet.create({
   pdfLabelText: {
     position: 'absolute',
     color: '#FFFFFF',
-    fontSize: 8,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
     bottom: 8,
   },
@@ -1008,7 +1008,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   thumbnailLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#4B5563',
     marginTop: 4,
     textAlign: 'center',
@@ -1019,7 +1019,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     padding: Spacing.md,
     height: 110,
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#1F2937',
     backgroundColor: Colors.white,
     marginTop: 8,
@@ -1043,7 +1043,7 @@ const styles = StyleSheet.create({
   },
   submitButtonText: {
     color: Colors.white,
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
   },
   // Modal
@@ -1068,13 +1068,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   modalTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginBottom: 4,
   },
   modalSubtitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#4B5563',
   },
   cancelBtn: {
@@ -1122,7 +1122,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   previewTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     flex: 1,
@@ -1150,13 +1150,13 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   pdfPreviewText: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginTop: 16,
   },
   pdfPreviewSub: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#6B7280',
     textAlign: 'center',
     marginTop: 8,
@@ -1171,7 +1171,7 @@ const styles = StyleSheet.create({
   },
   openExternalText: {
     color: Colors.white,
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
   },
   tableContainer: {
@@ -1191,7 +1191,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerCell: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#374151',
   },
@@ -1220,13 +1220,13 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   fileNameText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#1F2937',
     flex: 1,
   },
   dateText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#4B5563',
     textAlign: 'center',
   },
@@ -1237,7 +1237,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
 });

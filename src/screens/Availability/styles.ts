@@ -1,5 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -32,7 +32,7 @@ export const styles = StyleSheet.create({
     ...Shadow.button,
   },
   segmentBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#64748B',
   },
@@ -83,12 +83,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statusHeroTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
   statusHeroSubtitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 2,
   },
@@ -103,7 +103,7 @@ export const styles = StyleSheet.create({
     marginTop: 12,
   },
   activeLeaveNoticeText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#DC2626',
     fontFamily: Fonts.medium,
   },
@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   dateBlockLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#94A3B8',
     letterSpacing: 0.8,
@@ -166,13 +166,13 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   datePickerBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#1E293B',
   },
 
   sectionMiniLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
     letterSpacing: 0.5,
@@ -193,7 +193,7 @@ export const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   quickPresetChipText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -210,7 +210,7 @@ export const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   presetReasonChipText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },
@@ -224,7 +224,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#F8FAFC',
     padding: 12,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#1E293B',
     minHeight: 64,
     textAlignVertical: 'top',
@@ -241,7 +241,7 @@ export const styles = StyleSheet.create({
     ...Shadow.button,
   },
   saveAvailabilityBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -262,12 +262,12 @@ export const styles = StyleSheet.create({
     gap: 3,
   },
   infoCalloutTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1D4ED8',
   },
   infoCalloutBody: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#334155',
     lineHeight: 17,
   },
@@ -293,13 +293,13 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   claimContextLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#94A3B8',
     letterSpacing: 0.8,
   },
   claimContextId: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
@@ -310,7 +310,7 @@ export const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   claimContextBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#0284C7',
   },
@@ -323,7 +323,7 @@ export const styles = StyleSheet.create({
     borderTopColor: '#F1F5F9',
   },
   claimMetaText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
   },
   claimMetaHighlight: {
@@ -356,7 +356,7 @@ export const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   quickDateBoxLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -364,7 +364,7 @@ export const styles = StyleSheet.create({
     color: Colors.primary,
   },
   quickDateBoxDate: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     marginTop: 2,
@@ -390,12 +390,12 @@ export const styles = StyleSheet.create({
     gap: 10,
   },
   selectedDateBannerTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   selectedDateBannerSubtitle: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -422,7 +422,7 @@ export const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   timeSlotTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#334155',
   },
@@ -430,7 +430,7 @@ export const styles = StyleSheet.create({
     color: Colors.primary,
   },
   timeSlotTime: {
-    fontSize: 9,
+    fontSize: FontSizes.s9,
     color: '#64748B',
   },
 
@@ -441,7 +441,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#F8FAFC',
     padding: 12,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#1E293B',
     minHeight: 70,
     textAlignVertical: 'top',
@@ -459,7 +459,7 @@ export const styles = StyleSheet.create({
     borderColor: '#DCFCE7',
   },
   auditNoticeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#15803D',
     lineHeight: 15,
     flex: 1,
@@ -475,7 +475,7 @@ export const styles = StyleSheet.create({
     ...Shadow.button,
   },
   submitProposalPrimaryBtnText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -503,12 +503,12 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
   modalSubtitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 2,
   },
@@ -540,12 +540,12 @@ export const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
   },
   modalDateItemDay: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
   modalDateItemDate: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginTop: 2,

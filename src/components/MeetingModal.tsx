@@ -40,7 +40,7 @@ import {
   AlertTriangle,
   CheckCircle,
 } from 'lucide-react-native';
-import { Fonts } from '../theme';
+import { Fonts, FontSizes } from '../theme';
 import { AppText } from './common';
 
 // Register VideoSDK services
@@ -1064,16 +1064,16 @@ const MeetingRoomView = ({
                     <View>
                       <AppText style={styles.panelSectionTitle}>CAPTURED DOCUMENTS & PHOTO LOG</AppText>
                       {capturedDocs.length === 0 ? (
-                        <AppText style={{ color: '#9CA3AF', fontSize: 12, marginTop: 8 }}>
+                        <AppText style={{ color: '#9CA3AF', fontSize: FontSizes.xs, marginTop: 8 }}>
                           No photos captured during this call yet. Use 'Capture Photo' above to log inspection documents.
                         </AppText>
                       ) : (
                         capturedDocs.map((doc, i) => (
                           <View key={i} style={styles.docItemRow}>
-                            <AppText style={{ color: '#FFFFFF', fontSize: 12, fontFamily: Fonts.semiBold, width: '75%' }}>
+                            <AppText style={{ color: '#FFFFFF', fontSize: FontSizes.xs, fontFamily: Fonts.semiBold, width: '75%' }}>
                               📄 {doc.name}
                             </AppText>
-                            <AppText style={{ color: '#9CA3AF', fontSize: 10 }}>{doc.time}</AppText>
+                            <AppText style={{ color: '#9CA3AF', fontSize: FontSizes.s9 }}>{doc.time}</AppText>
                           </View>
                         ))
                       )}
@@ -1100,10 +1100,10 @@ const MeetingRoomView = ({
                               <AppText style={styles.peopleAvatarText}>{initials}</AppText>
                             </View>
                             <View style={{ flex: 1 }}>
-                              <AppText style={{ color: '#FFFFFF', fontSize: 13, fontFamily: Fonts.semiBold }}>
+                              <AppText style={{ color: '#FFFFFF', fontSize: FontSizes.sm, fontFamily: Fonts.semiBold }}>
                                 {pName} {isLoc ? '(You)' : ''}
                               </AppText>
-                              <AppText style={{ color: isLoc ? '#10B981' : '#38BDF8', fontSize: 11 }}>
+                              <AppText style={{ color: isLoc ? '#10B981' : '#38BDF8', fontSize: FontSizes.s9 }}>
                                 {isLoc ? 'Connected (Host)' : 'Connected'}
                               </AppText>
                             </View>
@@ -1122,7 +1122,7 @@ const MeetingRoomView = ({
                         </View>
                       </View>
                       {captionList.length === 0 ? (
-                        <AppText style={{ color: '#9CA3AF', fontSize: 12, marginTop: 8 }}>
+                        <AppText style={{ color: '#9CA3AF', fontSize: FontSizes.xs, marginTop: 8 }}>
                           No captions generated yet. Start speaking to see live transcriptions.
                         </AppText>
                       ) : (
@@ -1496,12 +1496,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   preCallTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#111827',
   },
   preCallSubTitle: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#6B7280',
   },
   encryptedTag: {
@@ -1511,7 +1511,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   encryptedTagText: {
-    fontSize: 9,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#2563EB',
   },
@@ -1536,13 +1536,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   preCallAvatarText: {
-    fontSize: 28,
+    fontSize: FontSizes.h1,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
   preCallCamStatus: {
     color: '#9CA3AF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
   },
   preCallTogglesRow: {
     position: 'absolute',
@@ -1569,12 +1569,12 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   readyTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#111827',
   },
   readyDesc: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#6B7280',
     marginTop: 4,
   },
@@ -1593,11 +1593,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   prefLabel: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#374151',
   },
   prefStatusTag: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#059669',
     backgroundColor: '#D1FAE5',
@@ -1613,11 +1613,11 @@ const styles = StyleSheet.create({
   },
   joinMeetingNowBtnText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
   adjustNote: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#9CA3AF',
     textAlign: 'center',
     marginTop: 8,
@@ -1638,7 +1638,7 @@ const styles = StyleSheet.create({
   },
   roomTitle: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
   },
   participantCountBadge: {
@@ -1649,7 +1649,7 @@ const styles = StyleSheet.create({
   },
   participantCountText: {
     color: '#38BDF8',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   capturePhotoHeaderBtn: {
@@ -1660,7 +1660,7 @@ const styles = StyleSheet.create({
   },
   capturePhotoText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   leaveBtn: {
@@ -1671,7 +1671,7 @@ const styles = StyleSheet.create({
   },
   leaveBtnText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   participantContainer: {
@@ -1700,7 +1700,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.bold,
   },
   participantNameBadge: {
@@ -1714,7 +1714,7 @@ const styles = StyleSheet.create({
   },
   participantNameText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
   },
   participantCaptureBtn: {
     position: 'absolute',
@@ -1730,7 +1730,7 @@ const styles = StyleSheet.create({
   },
   participantCaptureBtnText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
   waitingContainer: {
@@ -1747,19 +1747,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bigAvatarText: {
-    fontSize: 36,
+    fontSize: FontSizes.hero,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
   waitingText: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     marginTop: 12,
   },
   waitingSubText: {
     color: '#9CA3AF',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     marginTop: 4,
   },
   localPipContainer: {
@@ -1789,7 +1789,7 @@ const styles = StyleSheet.create({
   },
   pipFlipCamText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
   controlsBarContainer: {
@@ -1822,7 +1822,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#475569',
   },
   controlIcon: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
   },
   workspaceToggleBtn: {
     backgroundColor: '#2563EB',
@@ -1835,7 +1835,7 @@ const styles = StyleSheet.create({
   },
   workspaceToggleText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   endCallCircleBtn: {
@@ -1878,7 +1878,7 @@ const styles = StyleSheet.create({
   },
   workspaceTitle: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
   workspaceTabsRow: {
@@ -1899,7 +1899,7 @@ const styles = StyleSheet.create({
   },
   workspaceTabText: {
     color: '#9CA3AF',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
   workspaceTabTextActive: {
@@ -1907,7 +1907,7 @@ const styles = StyleSheet.create({
   },
   panelSectionTitle: {
     color: '#9CA3AF',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     letterSpacing: 0.5,
     marginBottom: 8,
@@ -1920,18 +1920,18 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     color: '#64748B',
-    fontSize: 9,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     marginTop: 4,
   },
   infoValHighlight: {
     color: '#38BDF8',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   infoVal: {
     color: '#E2E8F0',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
   },
   docItemRow: {
     backgroundColor: '#1E293B',
@@ -1961,7 +1961,7 @@ const styles = StyleSheet.create({
   },
   peopleAvatarText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   captionOverlayWrapper: {
@@ -1988,7 +1988,7 @@ const styles = StyleSheet.create({
   },
   captionText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     lineHeight: 16,
     flexShrink: 1,
   },
@@ -2009,13 +2009,13 @@ const styles = StyleSheet.create({
   },
   captionBlockSpeaker: {
     color: '#3B82F6',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     marginBottom: 4,
   },
   captionBlockText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     lineHeight: 18,
   },
   langPill: {
@@ -2026,7 +2026,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   customAlertBackdrop: {
@@ -2062,14 +2062,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   customAlertTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
     textAlign: 'center',
     marginBottom: 8,
   },
   customAlertMessage: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#94A3B8',
     textAlign: 'center',
     lineHeight: 18,
@@ -2090,7 +2090,7 @@ const styles = StyleSheet.create({
   },
   customAlertCancelText: {
     color: '#E2E8F0',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
   },
   customAlertDestructiveBtn: {
@@ -2103,7 +2103,7 @@ const styles = StyleSheet.create({
   },
   customAlertDestructiveText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
   customAlertPrimaryBtn: {
@@ -2116,7 +2116,7 @@ const styles = StyleSheet.create({
   },
   customAlertPrimaryText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
 });

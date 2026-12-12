@@ -1,5 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Colors, Spacing, Radius, Fonts } from '../../theme';
+import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
 
 export const overdueStyles = StyleSheet.create({
   container: {
@@ -24,7 +24,7 @@ export const overdueStyles = StyleSheet.create({
     marginRight: 8,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.3,
@@ -88,7 +88,7 @@ export const overdueStyles = StyleSheet.create({
     }),
   },
   tabLabel: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     letterSpacing: -0.2,
   },
@@ -122,7 +122,7 @@ export const overdueStyles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   countText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   countTextInactive: {
@@ -161,7 +161,7 @@ export const overdueStyles = StyleSheet.create({
     borderWidth: 2,
   },
   overduePillText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#EF4444',
   },
@@ -175,7 +175,7 @@ export const overdueStyles = StyleSheet.create({
     borderWidth: 2,
   },
   atRiskPillText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#D97706',
   },
@@ -229,23 +229,23 @@ export const overdueStyles = StyleSheet.create({
     marginBottom: 6,
   },
   badgeTextOverdue: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#EF4444',
   },
   badgeTextAtRisk: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#D97706',
   },
   slaDurationOverdue: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#EF4444',
     marginLeft: 2,
   },
   slaDurationAtRisk: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#D97706',
     marginLeft: 2,
@@ -257,13 +257,13 @@ export const overdueStyles = StyleSheet.create({
     marginBottom: 4,
   },
   claimNumber: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E3A8A',
     letterSpacing: -0.2,
   },
   metaText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     marginBottom: 10,
     fontFamily: Fonts.regular,
@@ -274,12 +274,12 @@ export const overdueStyles = StyleSheet.create({
     gap: 6,
   },
   timeTextOverdue: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#DC2626',
   },
   timeTextAtRisk: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#B45309',
   },
@@ -290,14 +290,14 @@ export const overdueStyles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#334155',
     marginTop: 12,
     marginBottom: 4,
   },
   emptySubtitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 18,

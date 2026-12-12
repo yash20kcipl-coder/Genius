@@ -12,7 +12,7 @@ import { SafeView } from '../../components/common/SafeView';
 import { ExpenseItem, ExpenseStatus } from '../../types/expense';
 import { ExpenseDetailModal } from './components/ExpenseDetailModal';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
 import { AppText } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExpenseHistory'>;
@@ -240,13 +240,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   summaryColLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#94A3B8',
     letterSpacing: 0.4,
   },
   summaryColValue: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.3,
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   filterTabLabel: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
   filterTabCountText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
   },

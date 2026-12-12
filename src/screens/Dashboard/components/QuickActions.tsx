@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadow, Fonts } from '../../../theme';
+import { Spacing, Radius, Shadow, Fonts, FontSizes } from '../../../theme';
 import { DashboardQuickActionItem } from '../mockData';
 import {
   CheckCircle2,
@@ -105,12 +105,11 @@ export const QuickActions: React.FC<Props> = ({ actions, onActionPress }) => {
       {/* Header */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
-          <Zap size={16} color="#2563EB" strokeWidth={2.4} />
           <AppText style={styles.sectionHeader}>Quick Actions</AppText>
         </View>
-        <View style={styles.countBadge}>
+        {/* <View style={styles.countBadge}>
           <AppText style={styles.countBadgeText}>{actions.length} Shortcuts</AppText>
-        </View>
+        </View> */}
       </View>
 
       {/* 2x2 Bento Unified Card */}
@@ -118,9 +117,10 @@ export const QuickActions: React.FC<Props> = ({ actions, onActionPress }) => {
         {/* Row 1 */}
         <View style={styles.tilesRow}>
           {row1[0] && renderTile(row1[0])}
-          {row1.length > 1 && <View style={styles.verticalDivider} />}
-          {row1[1] && renderTile(row1[1])}
+          {/* {row1.length > 1 && <View style={styles.verticalDivider} />} */}
         </View>
+        {row2.length > 0 && <View style={styles.horizontalDivider} />}
+        {row1[1] && renderTile(row1[1])}
 
         {/* Horizontal Divider */}
         {row2.length > 0 && <View style={styles.horizontalDivider} />}
@@ -140,7 +140,7 @@ export const QuickActions: React.FC<Props> = ({ actions, onActionPress }) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.md,
   },
   headerRow: {
     flexDirection: 'row',
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sectionHeader: {
-    fontSize: 15,
-    fontFamily: Fonts.extraBold,
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
@@ -168,13 +168,13 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   countBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#64748B',
   },
   cardContainer: {
     backgroundColor: '#FFFFFF',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
     overflow: 'hidden',
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   badgePillText: {
-    fontSize: 8.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#FFFFFF',
     lineHeight: 10,
@@ -253,14 +253,14 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   tileTitle: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginBottom: 1,
     letterSpacing: -0.2,
   },
   tileSubtitle: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.medium,
     color: '#64748B',
   },

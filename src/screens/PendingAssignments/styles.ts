@@ -1,5 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Colors, Spacing, Radius, Fonts } from '../../theme';
+import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
 
 export const pendingStyles = StyleSheet.create({
   container: {
@@ -24,7 +24,7 @@ export const pendingStyles = StyleSheet.create({
     marginRight: 8,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.3,
@@ -53,7 +53,7 @@ export const pendingStyles = StyleSheet.create({
     borderColor: '#2563EB',
   },
   tabText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -92,7 +92,7 @@ export const pendingStyles = StyleSheet.create({
     marginBottom: 8,
   },
   claimIdText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E3A8A',
     letterSpacing: -0.2,
@@ -108,16 +108,16 @@ export const pendingStyles = StyleSheet.create({
     marginBottom: 8,
   },
   lobBadgeText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
   },
   insurerText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     marginBottom: 3,
   },
   insuredNameText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     marginBottom: 10,
@@ -126,7 +126,7 @@ export const pendingStyles = StyleSheet.create({
     marginBottom: 14,
   },
   deadlineText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     fontFamily: Fonts.regular,
   },
@@ -150,7 +150,7 @@ export const pendingStyles = StyleSheet.create({
   },
   acceptButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
   },
   declineButton: {
@@ -165,7 +165,7 @@ export const pendingStyles = StyleSheet.create({
   },
   declineButtonText: {
     color: '#DC2626',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
   },
   viewDetailButton: {
@@ -180,7 +180,7 @@ export const pendingStyles = StyleSheet.create({
   },
   viewDetailButtonText: {
     color: '#2563EB',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
   },
   emptyContainer: {
@@ -190,14 +190,14 @@ export const pendingStyles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#334155',
     marginTop: 12,
     marginBottom: 4,
   },
   emptySubtitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     textAlign: 'center',
     lineHeight: 18,
@@ -222,13 +222,13 @@ export const pendingStyles = StyleSheet.create({
     paddingBottom: Spacing.xxxl,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginBottom: 6,
   },
   modalSubtitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     marginBottom: 16,
   },
@@ -248,7 +248,7 @@ export const pendingStyles = StyleSheet.create({
     backgroundColor: '#FFF1F2',
   },
   reasonOptionText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#334155',
     fontFamily: Fonts.medium,
   },
@@ -273,7 +273,7 @@ export const pendingStyles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   modalCancelText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -286,7 +286,7 @@ export const pendingStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalConfirmDeclineText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },

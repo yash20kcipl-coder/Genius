@@ -1,16 +1,18 @@
 import { AppText } from '../../components/common';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
-import { Colors, Spacing, Radius, Fonts } from '../../theme';
-import { getSurveyRequests } from '../../services/apiService';
-import { useAuthStore, useAssignmentStore } from '../../store';
+import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
+import { RootState, AppDispatch } from '../../store/store';
+import {
+  fetchProjectSettingsAction,
+  fetchSurveyRequestsAction,
+} from '../../store/actions/assignment';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AssignmentCard from '../../components/common/AssignmentCard';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { checkInternetConnection } from '../../services/offlineSyncService';
 import { AssignmentCardSkeleton } from '../../components/common/ShimmerLoader';
 import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
 import { RootStackParamList, MainTabParamList, AssignmentStatus } from '../../types';
@@ -25,20 +27,14 @@ type TabStatus = 'in_progress' | 'pending' | 'completed';
 
 export default function MyAssignmentScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const userId = useAuthStore((s) => s.userId);
-  const {
-    assignments,
-    fetchSurveyRequests,
-    statusEnumMap,
-    fetchStatusEnums,
-    fetchProjectSettings,
-  } = useAssignmentStore();
+  const dispatch = useDispatch<AppDispatch>();
+  const userId = useSelector((state: RootState) => state.auth.userDetail?.userId);
+  const { assignments, statusEnumMap } = useSelector((state: RootState) => state.assignment);
   const [activeTab, setActiveTab] = useState<TabStatus>('in_progress');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [counts, setCounts] = useState({ in_progress: 0, pending: 0, completed: 0 });
 
-  const loadAssignments = useCallback(async (tab: TabStatus, isPullRefresh = false) => {
+  const loadAssignments = useCallback(async (isPullRefresh = false) => {
     if (!userId) return;
     if (isPullRefresh) {
       setRefreshing(true);
@@ -46,99 +42,53 @@ export default function MyAssignmentScreen({ navigation }: Props) {
       setLoading(true);
     }
 
-    await fetchProjectSettings(userId);
-
-    let enumMap = statusEnumMap;
-    if (Object.keys(enumMap).length === 0) {
-      await fetchStatusEnums();
-      enumMap = useAssignmentStore.getState().statusEnumMap;
-    }
-
-    const pendingId = enumMap["Appoinment Sent"] || 1;
-    const completedId = enumMap["Completed"] || 2;
-    const inProgressId = enumMap["InProgress"] || 3;
-    const acceptedId = enumMap["Accepted"] || 5;
-
-    let apiStatus: number | number[] = pendingId;
-    if (tab === 'in_progress') {
-      apiStatus = [acceptedId, inProgressId];
-    } else if (tab === 'completed') {
-      apiStatus = completedId;
-    } else if (tab === 'pending') {
-      apiStatus = pendingId;
-    }
-
-    await fetchSurveyRequests(userId, apiStatus);
-
-    const isOnline = await checkInternetConnection();
-    if (!isOnline) {
-      try {
-        const cachedPending = await AsyncStorage.getItem(`@cached_assignments_${pendingId}`);
-        const cachedInProgress = await AsyncStorage.getItem(`@cached_assignments_${acceptedId}_${inProgressId}`);
-        const cachedCompleted = await AsyncStorage.getItem(`@cached_assignments_${completedId}`);
-
-        const pendingLen = cachedPending ? JSON.parse(cachedPending).length : 0;
-        const inProgressLen = cachedInProgress ? JSON.parse(cachedInProgress).length : 0;
-        const completedLen = cachedCompleted ? JSON.parse(cachedCompleted).length : 0;
-
-        setCounts({
-          pending: pendingLen,
-          in_progress: inProgressLen,
-          completed: completedLen,
-        });
-      } catch (err) {
-        console.error('Failed to get offline cached tab counts:', err);
-      }
-      setLoading(false);
-      return;
-    }
-
-    // Fetch counts for all tabs dynamically
     try {
-      const [pendingRes, inProgressRes, acceptedRes, completedRes] = await Promise.all([
-        getSurveyRequests(userId, pendingId),
-        getSurveyRequests(userId, inProgressId),
-        getSurveyRequests(userId, acceptedId),
-        getSurveyRequests(userId, completedId),
-      ]);
+      await dispatch(fetchProjectSettingsAction(userId));
+      const pendingId = statusEnumMap['Appoinment Sent'] || 1;
+      const completedId = statusEnumMap.Completed || 2;
+      const inProgressId = statusEnumMap.InProgress || 3;
+      const acceptedId = statusEnumMap.Accepted || 5;
 
-      const pendingLen = (pendingRes && pendingRes.status && Array.isArray(pendingRes.data)) ? pendingRes.data.length : 0;
-      const inProgressLen = (inProgressRes && inProgressRes.status && Array.isArray(inProgressRes.data)) ? inProgressRes.data.length : 0;
-      const acceptedLen = (acceptedRes && acceptedRes.status && Array.isArray(acceptedRes.data)) ? acceptedRes.data.length : 0;
-      const completedLen = (completedRes && completedRes.status && Array.isArray(completedRes.data)) ? completedRes.data.length : 0;
-
-      setCounts({
-        pending: pendingLen,
-        in_progress: inProgressLen + acceptedLen,
-        completed: completedLen,
-      });
+      await dispatch(
+        fetchSurveyRequestsAction(userId, [acceptedId, inProgressId, pendingId, completedId])
+      );
     } catch (err) {
-      console.error('Failed to get tab counts:', err);
+      console.error('Failed to load assignments:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
+  }, [userId, dispatch, statusEnumMap]);
 
-    setLoading(false);
-    setRefreshing(false);
-  }, [userId, fetchSurveyRequests, statusEnumMap, fetchStatusEnums, fetchProjectSettings]);
-
-  // Load assignments for active tab
   useFocusEffect(
     useCallback(() => {
-      loadAssignments(activeTab);
-    }, [activeTab, loadAssignments])
+      loadAssignments(false);
+    }, [loadAssignments])
   );
 
-  const filteredAssignments = assignments.filter((item) => {
-    if (activeTab === 'pending') {
-      return item.status === 'pending';
-    }
-    if (activeTab === 'in_progress') {
-      return item.status === 'accepted' || item.status === 'in_progress';
-    }
-    if (activeTab === 'completed') {
-      return item.status === 'completed';
-    }
-    return true;
-  });
+  const counts = useMemo(
+    () => ({
+      pending: assignments.filter((a) => a.status === 'pending').length,
+      in_progress: assignments.filter(
+        (a) => a.status === 'accepted' || a.status === 'in_progress'
+      ).length,
+      completed: assignments.filter((a) => a.status === 'completed').length,
+    }),
+    [assignments]
+  );
+
+  const filteredAssignments = useMemo(
+    () =>
+      assignments.filter((item) => {
+        if (activeTab === 'pending') return item.status === 'pending';
+        if (activeTab === 'in_progress') {
+          return item.status === 'accepted' || item.status === 'in_progress';
+        }
+        if (activeTab === 'completed') return item.status === 'completed';
+        return true;
+      }),
+    [assignments, activeTab]
+  );
 
   const handleCardPress = (grNo: string, status: AssignmentStatus) => {
     navigation.navigate('SurveyorDetail', { grNo, status });
@@ -236,7 +186,7 @@ export default function MyAssignmentScreen({ navigation }: Props) {
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
-              onRefresh={() => loadAssignments(activeTab, true)}
+              onRefresh={() => loadAssignments(true)}
               colors={[Colors.primary]}
             />
           }
@@ -269,7 +219,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#1F2937',
   },
@@ -283,7 +233,7 @@ const styles = StyleSheet.create({
   },
   totalBadgeText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     letterSpacing: 0.2,
   },
@@ -304,7 +254,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#0059DF',
   },
   tabText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: '#6B7280',
   },
@@ -326,7 +276,7 @@ const styles = StyleSheet.create({
   },
   badgeCountText: {
     color: Colors.white,
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
   },
   listContent: {
@@ -338,7 +288,7 @@ const styles = StyleSheet.create({
     paddingTop: 60,
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#9CA3AF',
     fontFamily: Fonts.medium,
   },

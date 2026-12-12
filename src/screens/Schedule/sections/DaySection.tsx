@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import { getStatusDotColor } from '../styles';
-import { Colors, Radius, Fonts } from '../../../theme';
+import { Colors, Radius, Fonts, FontSizes } from '../../../theme';
 import { Clock, Layers } from 'lucide-react-native';
 import { VisitItem } from '../../../types/schedule';
 import { DaySummaryCard } from '../components/DaySummaryCard';
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   timeText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     letterSpacing: -0.2,
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   concurrentText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#B45309',
   },
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
   },
   activeTagText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#15803D',
     letterSpacing: 0.3,

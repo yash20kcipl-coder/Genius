@@ -10,7 +10,7 @@ import React, { useMemo, useCallback } from 'react';
 import { VisitItem } from '../../../types/schedule';
 import { NoData } from '../../../components/common/NoData';
 import { makePhoneCall, startNavigation } from '../../../utils';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { ScrollView } from '../../../components/common/ScrollView';
 import { VisitStatusLegend } from '../components/VisitStatusLegend';
 import { ScheduleVisitCard } from '../components/ScheduleVisitCard';
@@ -385,13 +385,13 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   summaryMainTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   summarySubTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     borderColor: '#86EFAC',
   },
   progressCapsuleText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#15803D',
   },
@@ -427,12 +427,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metricValue: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   metricLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F1F5F9',
   },
   weekdayText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#64748B',
     textAlign: 'center',
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
   },
   dayNumberText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   countBadgeText: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   inspectorTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   inspectorCountChipText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   openTimelineButtonText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },

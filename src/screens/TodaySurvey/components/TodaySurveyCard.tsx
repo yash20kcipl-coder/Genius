@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { MapPin, ChevronRight, Car, House, HeartPulse, CheckCircle2, Clock } from 'lucide-react-native';
 import { TodaySurveyItem } from '../mockData';
-import { Fonts } from '../../../theme';
+import { Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 interface Props {
@@ -122,17 +122,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   timeText: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#1E3A8A',
   },
   timeDivider: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#CBD5E1',
     fontFamily: Fonts.regular,
   },
   distanceText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.medium,
     color: '#64748B',
   },
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   companyName: {
-    fontSize: 15.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     flex: 1,
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   statusText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
   onTimeBadge: {
@@ -194,13 +194,13 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   contactPerson: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.medium,
     color: '#475569',
     marginBottom: 2,
   },
   claimId: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#64748B',
     marginBottom: 10,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     gap: 4.5,
   },
   categoryText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
   chevronWrap: {

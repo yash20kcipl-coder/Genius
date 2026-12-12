@@ -11,6 +11,7 @@ export * from './MdFlatList';
 export * from './GlobalToast';
 export * from './ToastConfig';
 export * from './AppTextInput';
+export * from './AppUpdateModal';
 export * from './ShimmerLoader';
 export * from './PermissionModal';
 export * from './NetworkStatusBadge';
@@ -24,5 +25,6 @@ export { default as SafeView } from './SafeView';
 export { default as SafeImage } from './SafeImage';
 export { default as MdFlatList } from './MdFlatList';
 export { default as AppTextInput } from './AppTextInput';
+export { default as AppUpdateModal } from './AppUpdateModal';
 export { default as PermissionModal } from './PermissionModal';
 

@@ -16,7 +16,7 @@ import {
 import { ExpenseCategory, ExpenseDraftEntry } from '../../../types/expense';
 import { EXPENSE_CATEGORIES, getCategoryMeta } from './ExpenseCategoryIcons';
 import { SafeImage } from '../../../components/common/SafeImage';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText, AppTextInput } from '../../../components/common';
 
 export interface CreateExpenseModalProps {
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   sheetTitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   sheetSubtitle: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     color: '#64748B',
   },
   closeBtn: {
@@ -538,13 +538,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   fieldLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#64748B',
     letterSpacing: 0.6,
   },
   amountPreview: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   categoryPillText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },
@@ -593,12 +593,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   mileageTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#0369A1',
   },
   mileageSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#0284C7',
     marginTop: 1,
   },
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   applyAutoBtnText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     borderColor: '#0284C7',
   },
   overrideToggleText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     color: '#334155',
     fontFamily: Fonts.medium,
   },
@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   overrideInputLabel: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
   },
@@ -662,7 +662,7 @@ const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#0F172A',
   },
   overrideReasonInput: {
@@ -685,13 +685,13 @@ const styles = StyleSheet.create({
     borderRightColor: '#E2E8F0',
   },
   currencyPrefixText: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.extraBold,
     color: '#334155',
   },
   amountInput: {
     flex: 1,
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     paddingHorizontal: 12,
@@ -712,7 +712,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   quickChipText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   quickChipClearText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#DC2626',
   },
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     padding: 12,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#0F172A',
     minHeight: 70,
     textAlignVertical: 'top',
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   attachReceiptBtnText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: Colors.primary,
   },
@@ -777,12 +777,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   verifiedTagText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#16A34A',
   },
   receiptAttachedSub: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   saveBtnText: {
-    fontSize: 13.5,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },

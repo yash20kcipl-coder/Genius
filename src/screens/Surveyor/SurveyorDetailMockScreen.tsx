@@ -34,7 +34,7 @@ import {
 } from 'lucide-react-native';
 
 import { RootStackParamList, AssignmentStatus } from '../../types';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
 import { useToastStore } from '../../store/toastStore';
 import { useMockSurveyorStore } from '../../store/mockSurveyorStore';
 import { Header } from '../../components/common/Header';
@@ -937,13 +937,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   claimIdLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#94A3B8',
     letterSpacing: 0.8,
   },
   claimIdValue: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.3,
@@ -958,18 +958,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusBadgePillText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   heroDamageHeadline: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     marginBottom: 4,
     lineHeight: 20,
   },
   heroDamageDesc: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     lineHeight: 18,
     marginBottom: 14,
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   scheduleText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -1025,7 +1025,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
@@ -1053,12 +1053,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   liveTimerTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#1E40AF',
   },
   liveTimerDigits: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.extraBold,
     color: '#1D4ED8',
     letterSpacing: 0.5,
@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   completedNoticeText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#065F46',
   },
@@ -1094,7 +1094,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   meetingTitleText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     flex: 1,
@@ -1107,7 +1107,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   meetingStatusTagText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   meetingInfoList: {
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   meetingInfoRow: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
   },
   meetingInfoVal: {
@@ -1140,7 +1140,7 @@ const styles = StyleSheet.create({
   },
   joinMeetingBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
 
@@ -1155,17 +1155,17 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   insuredName: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   insuredPhone: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
   insuredEmail: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#0284C7',
     fontFamily: Fonts.medium,
   },
@@ -1186,7 +1186,7 @@ const styles = StyleSheet.create({
   },
   callActionButtonText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   smsActionButton: {
@@ -1202,7 +1202,7 @@ const styles = StyleSheet.create({
   },
   smsActionButtonText: {
     color: '#0284C7',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   insuredAddressRow: {
@@ -1215,7 +1215,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#F1F5F9',
   },
   insuredAddressText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#475569',
     flex: 1,
     lineHeight: 17,
@@ -1242,13 +1242,13 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   locationAddressText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#1E293B',
     fontFamily: Fonts.semiBold,
     lineHeight: 18,
   },
   locationDateText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 2,
   },
@@ -1271,7 +1271,7 @@ const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
   },
   openMapSecondaryBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
@@ -1287,7 +1287,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   navigatePrimaryBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -1297,7 +1297,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   subSectionTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#334155',
     marginBottom: 8,
@@ -1317,12 +1317,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   contactName: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   contactPhone: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
   },
   contactCallBtn: {
@@ -1336,13 +1336,13 @@ const styles = StyleSheet.create({
   },
   contactCallBtnText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
 
   // All Surveys Hub
   surveyHelperText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginBottom: 4,
   },
@@ -1368,7 +1368,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   surveyCardTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
@@ -1380,7 +1380,7 @@ const styles = StyleSheet.create({
   },
   currentSurveyTagText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   viewingSurveyTag: {
@@ -1391,7 +1391,7 @@ const styles = StyleSheet.create({
   },
   viewingSurveyTagText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   surveyStatusPill: {
@@ -1401,11 +1401,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   surveyStatusPillText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   surveySubtitleText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#475569',
     marginTop: 4,
     lineHeight: 16,
@@ -1420,11 +1420,11 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(0,0,0,0.05)',
   },
   surveyAssignedDate: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
   },
   surveyActionHint: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#0059DF',
     fontFamily: Fonts.semiBold,
   },
@@ -1443,7 +1443,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   docsCountBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
   },
@@ -1453,7 +1453,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   noDocsText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#94A3B8',
     textAlign: 'center',
   },
@@ -1492,7 +1492,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   docTypeBadgeText: {
-    fontSize: 8,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
   },
   docInfoGroup: {
@@ -1500,7 +1500,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   docFileName: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#0F172A',
   },
@@ -1510,11 +1510,11 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   docMetaText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
   },
   docMetaDivider: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     color: '#94A3B8',
   },
   docStatusPill: {
@@ -1524,7 +1524,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   docStatusText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
 
@@ -1558,7 +1558,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   acceptPrimaryDockBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -1575,7 +1575,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   rejectOutlineDockBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#DC2626',
   },
@@ -1591,7 +1591,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   startSurveyPrimaryDockBtnText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -1620,12 +1620,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   completeSurveyDockBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
   completeTimerDigits: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -1641,7 +1641,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   uploadReportDockBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -1657,7 +1657,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   completedDockTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#065F46',
   },
@@ -1673,7 +1673,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   addPhotosDockBtnText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#0284C7',
   },
@@ -1684,7 +1684,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   rejectedDockText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#DC2626',
   },
@@ -1700,7 +1700,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   reopenSurveyBtnText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#DC2626',
   },
@@ -1730,7 +1730,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E2E8F0',
   },
   previewTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     flex: 1,
@@ -1758,19 +1758,19 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   previewDocTypeLabel: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     marginTop: 16,
   },
   previewDocNameSub: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#475569',
     textAlign: 'center',
     marginTop: 6,
   },
   previewDocMetaSub: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#94A3B8',
     textAlign: 'center',
     marginTop: 4,
@@ -1788,7 +1788,7 @@ const styles = StyleSheet.create({
   },
   openExternalText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
 
@@ -1812,12 +1812,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalTitle: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
   modalSubtitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 2,
   },
@@ -1846,7 +1846,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   statusOptionText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
   menuItemBox: {
@@ -1867,12 +1867,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   menuItemTitle: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   menuItemDesc: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },

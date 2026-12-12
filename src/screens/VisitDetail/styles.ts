@@ -1,5 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -51,13 +51,13 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   claimIdLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#94A3B8',
     letterSpacing: 0.8,
   },
   claimIdValue: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.3,
@@ -72,7 +72,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
   },
   lobPillText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   insurerRow: {
@@ -90,7 +90,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   insurerText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#475569',
     fontFamily: Fonts.semiBold,
   },
@@ -111,7 +111,7 @@ export const styles = StyleSheet.create({
     gap: 5,
   },
   scheduleText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -145,7 +145,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     flex: 1,
@@ -162,12 +162,12 @@ export const styles = StyleSheet.create({
     gap: 3,
   },
   insuredName: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   insuredPhone: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -188,7 +188,7 @@ export const styles = StyleSheet.create({
   },
   callActionButtonText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   smsActionButton: {
@@ -204,7 +204,7 @@ export const styles = StyleSheet.create({
   },
   smsActionButtonText: {
     color: '#0284C7',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
 
@@ -216,12 +216,12 @@ export const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   distanceBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
   },
   addressText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#475569',
     lineHeight: 19,
     marginBottom: 12,
@@ -321,7 +321,7 @@ export const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   coordinatesText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     color: '#FFFFFF',
     fontFamily: Fonts.semiBold,
   },
@@ -344,7 +344,7 @@ export const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
   },
   openMapSecondaryBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
@@ -360,7 +360,7 @@ export const styles = StyleSheet.create({
     ...Shadow.button,
   },
   navigatePrimaryBtnText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -372,12 +372,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statusSubLabel: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   statusSubDesc: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -396,7 +396,7 @@ export const styles = StyleSheet.create({
     borderRadius: 4,
   },
   statusSelectorText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
   },
   slaNoticeCard: {
@@ -421,11 +421,11 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   slaNoticeTitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   slaNoticeBody: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#475569',
     lineHeight: 16,
   },
@@ -440,7 +440,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   counterChipText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
   },
@@ -466,7 +466,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   coSurveyorAvatarText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.extraBold,
     color: '#1D4ED8',
   },
@@ -474,12 +474,12 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   coSurveyorName: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   coSurveyorRole: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -500,7 +500,7 @@ export const styles = StyleSheet.create({
     ...getAccentBorder(Colors.primary, { accentWidth: 3.5, baseColor: '#F1F5F9' }),
   },
   instructionsText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#334155',
     lineHeight: 19,
     fontStyle: 'italic',
@@ -534,7 +534,7 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
   },
   rescheduleSecondaryBtnText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#334155',
   },
@@ -550,7 +550,7 @@ export const styles = StyleSheet.create({
     ...Shadow.button,
   },
   startSurveyPrimaryBtnText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -575,12 +575,12 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
   },
   modalSubtitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     marginTop: 2,
   },
@@ -621,12 +621,12 @@ export const styles = StyleSheet.create({
     borderRadius: 5,
   },
   statusOptionLabel: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   statusOptionDesc: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
@@ -648,7 +648,7 @@ export const styles = StyleSheet.create({
     ...Shadow.card,
   },
   menuModalTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     marginBottom: 12,
@@ -665,12 +665,12 @@ export const styles = StyleSheet.create({
     borderBottomColor: '#F1F5F9',
   },
   menuItemText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: '#1E293B',
   },
   menuItemCancelText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -684,7 +684,7 @@ export const styles = StyleSheet.create({
     padding: Spacing.xl,
   },
   errorText: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },

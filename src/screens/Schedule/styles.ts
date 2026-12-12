@@ -1,5 +1,5 @@
 import { StyleSheet, Platform } from 'react-native';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../theme';
 import { VisitStatus } from '../../types/schedule';
 
 export const getStatusDotColor = (status: VisitStatus | string): string => {
@@ -92,7 +92,7 @@ export const scheduleStyles = StyleSheet.create({
     gap: 12,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
     letterSpacing: -0.2,
@@ -130,7 +130,7 @@ export const scheduleStyles = StyleSheet.create({
     backgroundColor: '#34D399',
   },
   syncText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#A7F3D0',
   },
@@ -186,7 +186,7 @@ export const scheduleStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   navTitleText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     letterSpacing: -0.2,
@@ -200,7 +200,7 @@ export const scheduleStyles = StyleSheet.create({
     borderColor: 'rgba(26, 60, 143, 0.2)',
   },
   todayPillText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -236,7 +236,7 @@ export const scheduleStyles = StyleSheet.create({
     }),
   },
   segmentText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
@@ -265,7 +265,7 @@ export const scheduleStyles = StyleSheet.create({
     borderRadius: 3,
   },
   legendText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#475569',
   },

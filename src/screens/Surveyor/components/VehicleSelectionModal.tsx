@@ -10,7 +10,7 @@ import {
   TrainFront,
 } from 'lucide-react-native';
 import { AppModal, AppText, Button } from '../../../components/common';
-import { Colors, Fonts, Radius, Spacing } from '../../../theme';
+import { Colors, Fonts, Radius, Spacing, FontSizes } from '../../../theme';
 import { TravelVehicleMode } from '../../../utils/locationHelper';
 
 const VEHICLE_OPTIONS: Array<{
@@ -151,12 +151,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   vehicleOptionTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.text,
   },
   vehicleOptionSubtitle: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.regular,
     color: Colors.textSecondary,
     marginTop: 2,
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
   },
   ctaButtonText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.white,
   },

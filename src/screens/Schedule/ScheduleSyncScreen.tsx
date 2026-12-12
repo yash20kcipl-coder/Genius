@@ -4,7 +4,7 @@ import {
   RefreshCw,
   FileCheck,
 } from 'lucide-react-native';
-import { Colors, Spacing, Fonts } from '../../theme';
+import { Colors, Spacing, Fonts, FontSizes } from '../../theme';
 import React, { useRef, useState } from 'react';
 import { RootStackParamList } from '../../types';
 import { Header } from '../../components/common/Header';
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#153278',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
     letterSpacing: -0.2,
@@ -200,13 +200,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
   },
   connectedTitleText: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginBottom: 2,
   },
   lastSyncSubtitleText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checklistLabel: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
     color: '#1E293B',
   },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   geniusBannerText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#1E40AF',
     lineHeight: 18,

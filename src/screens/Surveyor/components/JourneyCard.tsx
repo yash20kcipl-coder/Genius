@@ -5,7 +5,7 @@ import { JourneyItem } from '../../../store/journeyStore';
 import { formatDistance } from '../../../utils/locationHelper';
 import { Clock, Navigation, Trash2 } from 'lucide-react-native';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing } from '../../../theme';
+import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing, FontSizes } from '../../../theme';
 
 export interface JourneyCardProps {
   journey: JourneyItem;
@@ -131,12 +131,12 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.sm,
   },
   journeyTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.text,
   },
   journeyDate: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: Colors.textSecondary,
     marginTop: 2,
   },
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   statusPillText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
   },
   pointRow: {
@@ -169,13 +169,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pointLabel: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.textSecondary,
     letterSpacing: 0.4,
   },
   pointAddress: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.medium,
     color: Colors.text,
     marginTop: 1,
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metricText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: Colors.textSecondary,
   },

@@ -82,7 +82,18 @@ export const useNetworkStatus = (
 
   const evaluateState = useCallback(
     async (state: NetInfoState) => {
-      setNetState(state);
+      setNetState((prev) => {
+        if (
+          prev &&
+          getNetworkQuality(prev) === getNetworkQuality(state) &&
+          prev.isConnected === state.isConnected &&
+          prev.isInternetReachable === state.isInternetReachable &&
+          prev.type === state.type
+        ) {
+          return prev;
+        }
+        return state;
+      });
 
       if (enablePingCheck && state.isConnected) {
         const pingResult = await checkNetworkPing(pingUrl);
@@ -96,18 +107,10 @@ export const useNetworkStatus = (
     [enablePingCheck, pingUrl]
   );
 
-  // Subscribe to NetInfo and fetch immediate initial state
+  // Subscribe to NetInfo (emits initial state immediately on subscribe)
   useEffect(() => {
     let isMounted = true;
 
-    // 1. Initial fetch for immediate status
-    NetInfo.fetch().then((initialState) => {
-      if (isMounted) {
-        evaluateState(initialState);
-      }
-    });
-
-    // 2. Listen to subsequent network changes
     const unsubscribe = NetInfo.addEventListener((state) => {
       if (isMounted) {
         evaluateState(state);

@@ -3,7 +3,7 @@ import { View, StyleSheet, TouchableOpacity, Animated, PanResponder, Platform } 
 import { showToast } from '../../store/toastStore';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { Assignment } from '../../types';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../theme';
 import { useAssignmentStore, useAuthStore } from '../../store';
 import RejectReasonModal from './RejectReasonModal';
 import { AppText } from './AppText';
@@ -318,12 +318,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   grLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
   grNo: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E3A8A',
     marginTop: 1,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   timerText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#B45309',
     fontFamily: Fonts.bold,
   },
@@ -357,18 +357,18 @@ const styles = StyleSheet.create({
     borderColor: '#F1F5F9',
   },
   dateText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
   type: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginBottom: 4,
   },
   description: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#475569',
     lineHeight: 18,
     marginBottom: 10,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   location: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     color: '#475569',
     fontFamily: Fonts.medium,
     flex: 1,
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
   },
   slideLabel: {
     color: '#2563EB',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     zIndex: 1,
   },
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   acceptedText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
   },
 
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   startButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
   },
 
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
   },
   completeButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
   },
 
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   completedDateText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#64748B',
   },
   completedPill: {
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
   },
   completedPillText: {
     color: '#059669',
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
 });

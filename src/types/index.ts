@@ -59,6 +59,8 @@ export interface Assignment {
   startDateTime?: string;
   completedDateTime?: string;
   rawStartDateTime?: string;
+  rawAssignedDate?: string;
+  rawSurveyDate?: string;
   surveyId?: number;
   claimId?: number;
   surveyStartDateTime?: string | null;

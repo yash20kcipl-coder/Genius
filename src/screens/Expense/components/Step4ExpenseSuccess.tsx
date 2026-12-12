@@ -8,7 +8,7 @@ import {
   History,
   Plus,
 } from 'lucide-react-native';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { CategoryMeta, EXPENSE_CATEGORIES } from './ExpenseCategoryIcons';
 import { ExpenseDraftEntry } from '../../../types/expense';
 import { AppText } from '../../../components/common';
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   successTitle: {
-    fontSize: 21,
+    fontSize: FontSizes.xl,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     marginBottom: 6,
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   },
   successSubtitle: {
     width: "75%",
-    fontSize: 14,
+    fontSize: FontSizes.md,
     lineHeight: 18,
     color: '#64748B',
     textAlign: 'center',
@@ -244,13 +244,13 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   summaryCardHeaderLabel: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#94A3B8',
     letterSpacing: 0.6,
   },
   summaryCardClaimId: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     marginTop: 2,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   statusBadgeText: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#B45309',
   },
@@ -282,12 +282,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   summaryRowLabel: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: '#64748B',
   },
   summaryRowAmount: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   categoryPillText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   locationPill: {
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     maxWidth: 180,
   },
   locationPillText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: '#334155',
   },
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   receiptProofText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   receiptProofTextAttached: {
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   multiItemsTitle: {
-    fontSize: 10.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#64748B',
     letterSpacing: 0.6,
@@ -383,17 +383,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   breakdownLabel: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#1E293B',
   },
   breakdownDesc: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     marginTop: 1,
   },
   breakdownAmount: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   primaryActionButtonText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   secondaryButtonText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },

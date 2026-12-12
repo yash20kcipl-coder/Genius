@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
-import { Colors, Typography, Spacing, Radius, Fonts } from '../../theme';
+import { Colors, Typography, Spacing, Radius, Fonts, FontSizes } from '../../theme';
 import { useAuthStore } from '../../store';
 import { showToast } from '../../store/toastStore';
 import { Header } from '../../components/common/Header';
@@ -133,8 +133,8 @@ export default function ProfileScreen({ navigation }: Props) {
       {
         text: 'Logout',
         style: 'destructive',
-        onPress: () => {
-          logout();
+        onPress: async () => {
+          await logout();
           navigation.reset({
             index: 0,
             routes: [{ name: 'Login' }],
@@ -295,13 +295,13 @@ const styles = StyleSheet.create({
     borderColor: Colors.white,
   },
   userName: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginBottom: 4,
   },
   userRole: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#6B7280',
     fontFamily: Fonts.medium,
   },
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginBottom: 14,
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   infoText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#4B5563',
     fontFamily: Fonts.medium,
     flex: 1,
@@ -356,12 +356,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   actionText: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     color: '#4B5563',
     fontFamily: Fonts.semiBold,
   },
   actionSubtext: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#9CA3AF',
     marginTop: 2,
   },
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   logoutBtnText: {
     color: '#EF4444',
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
   },
 });

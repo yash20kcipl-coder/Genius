@@ -1,7 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 import React, { useState, useCallback } from 'react';
 import { AppText, SafeView } from '../../components/common';
-import { Colors, Spacing, Radius, Fonts } from '../../theme';
+import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
 import { useAuthStore, useAssignmentStore } from '../../store';
 import { RootStackParamList, MainTabParamList } from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -242,12 +242,12 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   welcomeText: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#9CA3AF',
     fontFamily: Fonts.regular,
   },
   userName: {
-    fontSize: 17,
+    fontSize: FontSizes.base,
     fontFamily: Fonts.bold,
     color: '#111827',
     marginTop: 2,
@@ -289,13 +289,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statsTitle: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     color: '#374151',
     fontFamily: Fonts.semiBold,
     marginBottom: 6,
   },
   statsCount: {
-    fontSize: 42,
+    fontSize: FontSizes.jumbo,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     lineHeight: 50,
@@ -314,11 +314,11 @@ const styles = StyleSheet.create({
   },
   totalCountText: {
     color: '#EF4444',
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
   },
   totalLabel: {
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     color: '#4B5563',
     fontFamily: Fonts.medium,
   },
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
     color: '#1F2937',
     marginBottom: Spacing.md,
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: '#9CA3AF',
-    fontSize: 13,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.medium,
   },
 });

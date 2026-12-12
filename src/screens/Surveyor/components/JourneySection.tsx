@@ -12,7 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { JourneyActionCard } from './JourneyActionCard';
 import React, { useEffect, useMemo, useState } from 'react';
 import { VehicleSelectionModal } from './VehicleSelectionModal';
-import { Colors, Fonts, Radius, Spacing } from '../../../theme';
+import { Colors, Fonts, Radius, Spacing, FontSizes } from '../../../theme';
 import { Clock, MapPin, Navigation, Route } from 'lucide-react-native';
 import { showToast as showGlobalToast } from '../../../store/toastStore';
 import { JourneyItem, useJourneyStore } from '../../../store/journeyStore';
@@ -233,16 +233,16 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   summaryValue: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: Colors.text,
   },
   summaryLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: Colors.textSecondary,
   },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: Colors.text,
     marginTop: Spacing.xs,

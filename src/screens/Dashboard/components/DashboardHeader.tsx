@@ -1,27 +1,35 @@
-import React, { useRef, useEffect, useMemo } from 'react';
-import { View, TouchableOpacity, StyleSheet, Animated, Easing, Platform } from 'react-native';
 import dayjs from 'dayjs';
-import { Bell, RefreshCw, Calendar, Wifi } from 'lucide-react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DashboardUserData } from '../mockData';
 import { useNetworkStatus } from '../../../hooks';
-import { Spacing, Radius, Colors, Fonts } from '../../../theme';
-import { SafeImage } from '../../../components/common/SafeImage';
 import { AppText } from '../../../components/common';
+import React, { useRef, useEffect, useMemo } from 'react';
+import { navigate } from '../../../navigation/navigationUtils';
+import { Spacing, Radius, Colors, Fonts, Shadow, FontSizes } from '../../../theme';
+import { SafeImage } from '../../../components/common/SafeImage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bell, RefreshCw } from 'lucide-react-native';
+import {
+  DashboardHeroSection,
+  DashboardTodaySchedule,
+  HeroVariant,
+} from './DashboardHeroSection';
+import { View, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
 
 interface Props {
-  user: DashboardUserData;
-  onNotificationPress?: () => void;
-  onProfilePress?: () => void;
-  onRefreshPress?: () => void;
   isRefreshing?: boolean;
+  user: DashboardUserData;
+  onRefreshPress?: () => void;
+  todaySchedule?: DashboardTodaySchedule;
+  onPrimaryActionPress?: (variant: HeroVariant) => void;
+  onSecondaryActionPress?: (variant: HeroVariant) => void;
 }
 
 export const DashboardHeader: React.FC<Props> = ({
   user,
-  onNotificationPress,
-  onProfilePress,
+  todaySchedule,
   onRefreshPress,
+  onPrimaryActionPress,
+  onSecondaryActionPress,
   isRefreshing = false,
 }) => {
   const insets = useSafeAreaInsets();
@@ -32,17 +40,29 @@ export const DashboardHeader: React.FC<Props> = ({
   const greeting = useMemo(() => {
     const hour = dayjs().hour();
     if (hour < 12) {
-      return 'Good morning,';
+      return 'Good morning';
     }
     if (hour < 17) {
-      return 'Good afternoon,';
+      return 'Good afternoon';
     }
-    return 'Good evening,';
+    return 'Good evening';
   }, []);
 
   const formattedDate = useMemo(() => {
-    return dayjs().format('ddd, D MMM');
+    return `${dayjs().format('ddd, D MMM').toUpperCase()} · TODAY`;
   }, []);
+
+  const initials = useMemo(() => {
+    const parts = (user.userName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'U';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }, [user.userName]);
+
+  const formattedSyncTime = useMemo(() => {
+    if (!user.lastSync) return '';
+    return user.lastSync.toLowerCase();
+  }, [user.lastSync]);
 
   useEffect(() => {
     if (isRefreshing) {
@@ -77,18 +97,24 @@ export const DashboardHeader: React.FC<Props> = ({
         {/* Left: User Profile & Status */}
         <TouchableOpacity
           activeOpacity={0.85}
-          onPress={onProfilePress}
           style={styles.headerLeft}
+          onPress={() => navigate('Profile')}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
           <View style={styles.avatarWrapper}>
-            <SafeImage
-              iconColor="#FFFFFF"
-              uri={user.avatarUrl}
-              placeholderType="avatar"
-              style={styles.avatarImage}
-              containerStyles={styles.avatarContainer}
-            />
+            {user.userAvatar ? (
+              <SafeImage
+                iconColor="#FFFFFF"
+                uri={user.userAvatar}
+                placeholderType="avatar"
+                style={styles.avatarImage}
+                containerStyles={styles.avatarContainer}
+              />
+            ) : (
+              <View style={styles.avatarContainer}>
+                <AppText style={styles.avatarInitials}>{initials}</AppText>
+              </View>
+            )}
             <View
               style={[
                 styles.statusDotBadge,
@@ -101,114 +127,82 @@ export const DashboardHeader: React.FC<Props> = ({
               {greeting}
             </AppText>
             <AppText numberOfLines={1} style={styles.userNameText}>
-              {user.name}
+              {user.userName}
             </AppText>
           </View>
         </TouchableOpacity>
 
-        {/* Right: Sleek Sync Capsule + Frosted Bell */}
+        {/* Right: Frosted Notification Bell */}
         <View style={styles.headerRight}>
-          {/* Horizontal Sync Capsule */}
           <TouchableOpacity
-            style={[
-              styles.syncPill,
-              isRefreshing && styles.syncPillActive,
-            ]}
             activeOpacity={0.75}
-            onPress={onRefreshPress}
-            disabled={isRefreshing}
-            accessibilityLabel={
-              isRefreshing
-                ? 'Syncing data'
-                : `Last synced at ${user.lastSync}. Tap to sync.`
-            }
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          >
-            <Animated.View style={{ transform: [{ rotate: spin }] }}>
-              <RefreshCw
-                size={12}
-                color={isRefreshing ? '#93C5FD' : '#FFFFFF'}
-                strokeWidth={2.4}
-              />
-            </Animated.View>
-            <AppText
-              numberOfLines={1}
-              style={[
-                styles.syncPillText,
-                isRefreshing && styles.syncPillTextActive,
-              ]}
-            >
-              {isRefreshing ? 'Syncing...' : user.lastSync || 'Sync'}
-            </AppText>
-          </TouchableOpacity>
-
-          {/* Frosted Notification Bell */}
-          <TouchableOpacity
             style={styles.bellButton}
-            activeOpacity={0.75}
-            onPress={onNotificationPress}
             accessibilityLabel="Notifications"
+            onPress={() => navigate('Notifications')}
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <Bell size={18} color="#FFFFFF" strokeWidth={2.2} />
-            {user.unreadNotifications > 0 && (
-              <View style={styles.notificationBadge}>
-                <AppText style={styles.notificationBadgeText} numberOfLines={1}>
-                  {user.unreadNotifications > 99 ? '99+' : user.unreadNotifications}
-                </AppText>
-              </View>
+            <Bell size={19} color="#FFFFFF" strokeWidth={2} />
+            {(typeof user.unreadNotifications !== 'number' || user.unreadNotifications > 0) && (
+              <View style={styles.notificationDot} />
             )}
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Date & Network Status Sub-Strip */}
+      {/* Date & Online/Sync Sub-Strip */}
       <View style={styles.subHeaderStrip}>
-        <View style={styles.dateChip}>
-          <Calendar size={13} color="#93C5FD" strokeWidth={2.2} />
-          <AppText style={styles.dateChipText}>{formattedDate}</AppText>
-        </View>
+        <AppText style={styles.dateChipText}>{formattedDate}</AppText>
 
-        <View style={styles.networkStatusChip}>
-          <Wifi
-            size={12}
-            color={network.isConnected ? '#86EFAC' : '#FCA5A5'}
-            strokeWidth={2.2}
-          />
-          <AppText
-            style={[
-              styles.networkStatusText,
-              { color: network.isConnected ? '#BBF7D0' : '#FECDD3' },
-            ]}
-          >
-            {network.isConnected ? 'Online' : 'Offline'}
+        <TouchableOpacity
+          activeOpacity={0.75}
+          disabled={isRefreshing}
+          onPress={onRefreshPress}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          style={styles.networkSyncRow}
+          accessibilityLabel={
+            isRefreshing
+              ? 'Syncing data'
+              : `Online status ${network.isConnected ? 'Online' : 'Offline'}, synced ${formattedSyncTime}. Tap to sync.`
+          }
+        >
+          {isRefreshing ? (
+            <Animated.View style={{ transform: [{ rotate: spin }] }}>
+              <RefreshCw size={11} color="#93C5FD" strokeWidth={2.4} />
+            </Animated.View>
+          ) : (
+            <View
+              style={[
+                styles.onlineDot,
+                { backgroundColor: network.isConnected ? '#22C55E' : '#F87171' },
+              ]}
+            />
+          )}
+          <AppText style={styles.networkSyncText}>
+            {isRefreshing ? 'Syncing...' : `${network.isConnected ? 'Online' : 'Offline'}${formattedSyncTime ? ` · synced ${formattedSyncTime}` : ''}`}
           </AppText>
-        </View>
+        </TouchableOpacity>
       </View>
+
+      {/* Hero Survey / Next Stop Section */}
+      <DashboardHeroSection
+        todaySchedule={todaySchedule}
+        onPrimaryActionPress={onPrimaryActionPress}
+        onSecondaryActionPress={onSecondaryActionPress}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   headerContainer: {
-    backgroundColor: Colors.primary,
-    borderBottomLeftRadius: 22,
-    borderBottomRightRadius: 22,
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: 14,
     borderWidth: 1,
+    paddingBottom: 14,
     borderColor: '#153278',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#0F2460',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    paddingHorizontal: Spacing.lg,
+    backgroundColor: Colors.primary,
+    ...Shadow.header,
   },
   headerContentRow: {
     flexDirection: 'row',
@@ -229,13 +223,19 @@ const styles = StyleSheet.create({
   avatarContainer: {
     width: 44,
     height: 44,
+    borderWidth: 1,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.85)',
     overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  avatarInitials: {
+    color: '#FFFFFF',
+    letterSpacing: 0.4,
+    fontSize: FontSizes.lg,
+    fontFamily: Fonts.bold,
   },
   avatarImage: {
     height: '100%',
@@ -257,111 +257,67 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   welcomeText: {
-    fontSize: 12,
-    fontFamily: Fonts.medium,
     color: '#93C5FD',
-    marginBottom: 1,
-    letterSpacing: 0.2,
+    fontSize: FontSizes.s9,
+    fontFamily: Fonts.medium,
   },
   userNameText: {
-    fontSize: 17,
     color: '#FFFFFF',
+    fontSize: FontSizes.md,
     fontFamily: Fonts.extraBold,
-    letterSpacing: -0.3,
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  syncPill: {
-    height: 34,
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderRadius: Radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
-  },
-  syncPillActive: {
-    borderColor: '#93C5FD',
-    backgroundColor: 'rgba(37, 99, 235, 0.4)',
-  },
-  syncPillText: {
-    fontSize: 11.5,
-    fontFamily: Fonts.semiBold,
-    color: '#FFFFFF',
-    letterSpacing: -0.2,
-  },
-  syncPillTextActive: {
-    color: '#93C5FD',
   },
   bellButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
     position: 'relative',
   },
-  notificationBadge: {
+  notificationDot: {
     position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#EF4444',
+    top: 8,
+    right: 9,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     borderWidth: 1.5,
+    backgroundColor: '#F97316',
     borderColor: Colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 3,
-  },
-  notificationBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 9,
-    fontFamily: Fonts.extraBold,
-    textAlign: 'center',
-    includeFontPadding: false,
-    lineHeight: 11,
   },
   subHeaderStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    paddingTop: 4,
   },
-  dateChip: {
+  dateChipText: {
+    color: '#BFDBFE',
+    letterSpacing: 0.4,
+    fontSize: FontSizes.s9,
+    fontFamily: Fonts.medium,
+  },
+  networkSyncRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  dateChipText: {
-    fontSize: 12,
+  onlineDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  networkSyncText: {
     color: '#DBEAFE',
-    fontFamily: Fonts.semiBold,
-    letterSpacing: -0.1,
-  },
-  networkStatusChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Radius.full,
-  },
-  networkStatusText: {
-    fontSize: 11,
-    fontFamily: Fonts.semiBold,
+    fontSize: FontSizes.s9,
+    fontFamily: Fonts.medium,
   },
 });
 

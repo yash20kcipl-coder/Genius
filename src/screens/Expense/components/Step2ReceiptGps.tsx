@@ -9,7 +9,7 @@ import {
   RotateCcw,
 } from 'lucide-react-native';
 import { SafeImage } from '../../../components/common/SafeImage';
-import { Colors, Radius, Spacing, Shadow, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 interface Step2ReceiptGpsProps {
@@ -199,13 +199,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#1E293B',
     letterSpacing: 0.6,
   },
   sectionSub: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#94A3B8',
     fontFamily: Fonts.medium,
   },
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     ...Shadow.card,
   },
   receiptVerifiedText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#16A34A',
   },
@@ -285,12 +285,12 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   uploadPlaceholderTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   uploadPlaceholderSub: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     color: '#64748B',
     textAlign: 'center',
     maxWidth: 260,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
   },
   uploadTriggerBtnText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#16A34A',
   },
   liveGpsBadgeText: {
-    fontSize: 10,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#15803D',
   },
@@ -354,13 +354,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#E2E8F0',
   },
   coordLabel: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.extraBold,
     color: '#94A3B8',
     letterSpacing: 0.5,
   },
   coordValue: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1E293B',
     marginTop: 2,
@@ -432,13 +432,13 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   mapAddressPillText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
     color: '#334155',
     flex: 1,
   },
   helperSubText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     lineHeight: 15,
   },
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
     ...Shadow.button,
   },
   primaryActionButtonText: {
-    fontSize: 15,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReactNativeBiometrics, { BiometryTypes, BiometryType } from 'react-native-biometrics';
 
-const rnBiometrics = new ReactNativeBiometrics();
+const rnBiometrics = new ReactNativeBiometrics({ allowDeviceCredentials: true });
 
 const STORAGE_KEYS = {
   BIOMETRIC_ENABLED: 'app_biometric_enabled',
@@ -51,23 +51,53 @@ export function getBiometricLabel(biometryType: BiometryType | null): string {
   }
 }
 
+export interface BiometricPromptResult {
+  success: boolean;
+  cancelled: boolean;
+  error?: string;
+}
+
 /**
- * Prompts user for biometric authentication (Face ID / Fingerprint)
+ * Prompts user for biometric authentication and distinguishes cancel vs failure
  */
-export async function promptBiometricAuth(
-  promptMessage = 'Unlock Genius Crawford with your biometrics',
-  cancelButtonText = 'Use Credentials'
-): Promise<boolean> {
+export async function promptBiometricAuthResult(
+  promptMessage = 'Unlock Genius Crawford',
+  cancelButtonText = 'Cancel'
+): Promise<BiometricPromptResult> {
   try {
     const result = await rnBiometrics.simplePrompt({
       promptMessage,
       cancelButtonText,
     });
-    return result.success;
-  } catch (err) {
+    if (result.success) {
+      return { success: true, cancelled: false };
+    }
+    const errLower = String(result.error || '').toLowerCase();
+    const cancelled =
+      errLower.includes('cancel') ||
+      errLower.includes('user_cancel') ||
+      errLower.includes('negative');
+    return { success: false, cancelled, error: result.error };
+  } catch (err: any) {
+    const errLower = String(err?.message || err || '').toLowerCase();
+    const cancelled =
+      errLower.includes('cancel') ||
+      errLower.includes('user_cancel') ||
+      errLower.includes('negative');
     console.warn('Biometric prompt failed or was cancelled:', err);
-    return false;
+    return { success: false, cancelled, error: err?.message };
   }
+}
+
+/**
+ * Prompts user for biometric authentication (Face ID / Fingerprint)
+ */
+export async function promptBiometricAuth(
+  promptMessage = 'Unlock Genius Crawford',
+  cancelButtonText = 'Use Credentials'
+): Promise<boolean> {
+  const res = await promptBiometricAuthResult(promptMessage, cancelButtonText);
+  return res.success;
 }
 
 /**
@@ -106,19 +136,28 @@ export async function hasLoggedInOnce(): Promise<boolean> {
 }
 
 /**
- * Call after first successful login to enable biometric login for subsequent sessions
+ * Call after successful login to prompt and enable biometric login for subsequent sessions
  */
 export async function registerInitialLogin(userName?: string, mobile?: string): Promise<boolean> {
   try {
-    await AsyncStorage.setItem(STORAGE_KEYS.HAS_LOGGED_IN_ONCE, 'true');
     if (userName) await AsyncStorage.setItem(STORAGE_KEYS.SAVED_USER_NAME, userName);
     if (mobile) await AsyncStorage.setItem(STORAGE_KEYS.SAVED_USER_MOBILE, mobile);
 
-    // If device supports biometrics, enable it automatically for subsequent logins
-    const { available } = await checkBiometricAvailability();
+    // If device supports biometrics, prompt user to verify biometrics for subsequent logins
+    const { available, biometryType } = await checkBiometricAvailability();
     if (available) {
-      await setBiometricEnabled(true);
-      return true;
+      const label = getBiometricLabel(biometryType);
+      const verified = await promptBiometricAuth(
+        `Verify your ${label} to enable biometric login`,
+        'Skip'
+      );
+      if (verified) {
+        await AsyncStorage.setItem(STORAGE_KEYS.HAS_LOGGED_IN_ONCE, 'true');
+        await setBiometricEnabled(true);
+        return true;
+      }
+      await setBiometricEnabled(false);
+      return false;
     }
     return false;
   } catch (err) {
@@ -145,12 +184,12 @@ export async function getSavedBiometricUser(): Promise<{ userName: string; mobil
  */
 export async function clearBiometricState(): Promise<void> {
   try {
-      await AsyncStorage.removeMany([
-        STORAGE_KEYS.BIOMETRIC_ENABLED,
-        STORAGE_KEYS.HAS_LOGGED_IN_ONCE,
-        STORAGE_KEYS.SAVED_USER_NAME,
-        STORAGE_KEYS.SAVED_USER_MOBILE,
-      ]);
+    await AsyncStorage.removeMany([
+      STORAGE_KEYS.BIOMETRIC_ENABLED,
+      STORAGE_KEYS.HAS_LOGGED_IN_ONCE,
+      STORAGE_KEYS.SAVED_USER_NAME,
+      STORAGE_KEYS.SAVED_USER_MOBILE,
+    ]);
   } catch (err) {
     console.error('Failed to clear biometric state', err);
   }

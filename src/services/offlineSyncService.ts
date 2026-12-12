@@ -1,9 +1,8 @@
-import { Platform } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import RNFS from 'react-native-fs';
+import Storage, { STORAGE_KEYS } from '../utils/storage';
+import { checkInternetConnection } from '../utils/networkHelper';
 import { saveDocument, saveJIRMobile } from './apiService';
-import { STATIC_BASE_URL } from '../config/apiConfig';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface OfflineUploadItem {
   id: string; // Unique queue item ID
@@ -119,98 +118,77 @@ export const dequeueOfflineUpload = async (id: string) => {
   }
 };
 
-export const checkInternetConnection = async (): Promise<boolean> => {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const version = Platform.OS === 'android' ? DeviceInfo.getBuildNumber() : DeviceInfo.getBuildNumber();
-    let userId = 0;
-    try {
-      const { useAuthStore } = require('../store');
-      userId = useAuthStore.getState().userId || 0;
-    } catch (e) {}
-    const response = await fetch(`${STATIC_BASE_URL}api/mobile/App/ApkVersionCheck`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        req: { platform: Platform.OS === 'android' ? 1 : 2, version },
-        log: {
-          userId,
-          platform: Platform.OS === 'android' ? '1' : '2',
-          deviceName: Platform.OS === 'android' ? 'Android Device' : 'iOS Device',
-          deviceModel: Platform.OS === 'android' ? 'Android Model' : 'iOS Model',
-          devicePlatform: Platform.OS,
-        },
-      }),
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-    return response.status === 200 || response.ok;
-  } catch (error) {
-    return false;
-  }
-};
+export { checkInternetConnection };
+
+let isProcessingQueue = false;
 
 /**
  * Process all items currently in the offline queue.
  * Uploads them via API. Returns the count of successfully uploaded items.
  */
 export const processOfflineQueue = async (): Promise<number> => {
-  const isOnline = await checkInternetConnection();
-  if (!isOnline) {
+  if (isProcessingQueue) {
     return 0;
   }
+  isProcessingQueue = true;
 
-  // Bypass background sync completely if the user is not authenticated
-  const token = await AsyncStorage.getItem('auth_access_token') || await AsyncStorage.getItem('auth_token');
-  if (!token) {
-    return 0;
-  }
+  try {
+    const isOnline = await checkInternetConnection();
+    if (!isOnline) {
+      return 0;
+    }
 
-  const queue = await getOfflineQueue();
-  if (queue.length === 0) return 0;
+    // Bypass background sync completely if the user is not authenticated
+    const token =
+      (globalThis as any).token ||
+      (await Storage.get(STORAGE_KEYS.TOKEN));
+    if (!token) {
+      return 0;
+    }
 
-  console.log(`Processing offline queue with ${queue.length} items...`);
-  let successCount = 0;
+    const queue = await getOfflineQueue();
+    if (queue.length === 0) return 0;
 
-  for (const item of queue) {
-    try {
-      // Step 1: Upload via SaveDocument
-      const docRes = await saveDocument({
-        documentId: 0,
-        moduleType: 25,
-        documentFile: {
-          uri: item.file.uri,
-          name: item.file.name,
-          type: item.file.type,
-        },
-        userId: item.userId,
-      });
+    console.log(`Processing offline queue with ${queue.length} items...`);
+    let successCount = 0;
 
-      // Step 2: Link via SaveJIRMobile
-      const documentId = docRes?.data?.documentId || docRes?.data?.id || docRes?.data || 0;
-      if (documentId) {
-        await saveJIRMobile({
-          claimSurveyorInvestigatorId: item.claimSurveyorInvestigatorId,
-          documentId: typeof documentId === 'number' ? documentId : Number(documentId),
-          surveyId: item.surveyId,
+    for (const item of queue) {
+      try {
+        // Step 1: Upload via SaveDocument
+        const docRes = await saveDocument({
+          documentId: 0,
+          moduleType: 25,
+          documentFile: {
+            uri: item.file.uri,
+            name: item.file.name,
+            type: item.file.type,
+          },
+          userId: item.userId,
         });
 
-        // Successful upload, remove from queue
-        await dequeueOfflineUpload(item.id);
-        successCount++;
-        console.log(`Offline sync success: ${item.file.name}`);
-      }
-    } catch (error) {
-      console.error(`Failed to process queue item ${item.file.name}:`, error);
-      // Increment retry count or handle persistent failures
-      item.retryCount += 1;
-      // If failed too many times, we can keep it but stop blocking, or handle network disconnection
-      break; // Stop processing further queue items if network failed again
-    }
-  }
+        // Step 2: Link via SaveJIRMobile
+        const documentId = docRes?.data?.documentId || docRes?.data?.id || docRes?.data || 0;
+        if (documentId) {
+          await saveJIRMobile({
+            claimSurveyorInvestigatorId: item.claimSurveyorInvestigatorId,
+            documentId: typeof documentId === 'number' ? documentId : Number(documentId),
+            surveyId: item.surveyId,
+          });
 
-  return successCount;
+          // Successful upload, remove from queue
+          await dequeueOfflineUpload(item.id);
+          successCount++;
+          console.log(`Offline sync success: ${item.file.name}`);
+        }
+      } catch (error) {
+        console.error(`Failed to process queue item ${item.file.name}:`, error);
+        item.retryCount += 1;
+        break; // Stop processing further queue items if network failed again
+      }
+    }
+
+    return successCount;
+  } finally {
+    isProcessingQueue = false;
+  }
 };

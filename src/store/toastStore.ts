@@ -1,43 +1,43 @@
-import { create } from 'zustand';
-import Toast from 'react-native-toast-message';
+import { useSelector } from 'react-redux';
+import { store, RootState } from './store';
+import { ToastState } from './reducers/toast';
+import { showToastAction, hideToastAction, ToastType } from './actions/toast';
 
-export type ToastType = 'success' | 'error' | 'info' | 'warning';
+export type { ToastType };
 
-/**
- * Displays a global toast notification using react-native-toast-message.
- */
 export const showToast = (
   title: string,
   message?: string,
   type: ToastType = 'info'
 ) => {
-  Toast.show({
-    type,
-    text1: title,
-    text2: message,
-    position: 'top',
-    visibilityTime: 3200,
-    autoHide: true,
-    topOffset: 55,
-  });
+  store.dispatch(showToastAction(message ?? title, type, message ? title : undefined));
 };
 
-interface ToastState {
-  visible: boolean;
-  message: string;
+export interface ToastStoreHook extends ToastState {
   show: (message: string, type?: ToastType, title?: string) => void;
   hide: () => void;
 }
 
-export const useToastStore = create<ToastState>((set) => ({
-  visible: false,
-  message: '',
-  show: (message, type = 'info', title) => {
-    showToast(title ?? message, title ? message : undefined, type);
-    set({ visible: true, message });
+const toastActions = {
+  show: (message: string, type: ToastType = 'info', title?: string) => {
+    store.dispatch(showToastAction(message, type, title));
   },
   hide: () => {
-    Toast.hide();
-    set({ visible: false });
+    store.dispatch(hideToastAction());
   },
-}));
+};
+
+export function useToastStore(): ToastStoreHook;
+export function useToastStore<T>(selector: (state: ToastStoreHook) => T): T;
+export function useToastStore<T>(
+  selector?: (state: ToastStoreHook) => T
+): T | ToastStoreHook {
+  const toast = useSelector((state: RootState) => state.toast);
+  const combined: ToastStoreHook = { ...toast, ...toastActions };
+  return selector ? selector(combined) : combined;
+}
+
+useToastStore.getState = (): ToastStoreHook => ({
+  ...store.getState().toast,
+  ...toastActions,
+});

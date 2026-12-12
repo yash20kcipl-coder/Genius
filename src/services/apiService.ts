@@ -1,251 +1,11 @@
 import axios from 'axios';
 import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useToastStore } from '../store/toastStore';
 import DeviceInfo from 'react-native-device-info';
+import apiClient, { triggerAutoLogout } from '../api/apiClient';
+import Storage, { STORAGE_KEYS } from '../utils/storage';
 import { getBaseUrl, STATIC_BASE_URL } from '../config/apiConfig';
 
-const showToast = (message: string) => {
-  useToastStore.getState().show(message);
-};
-
-export const apiClient = axios.create({
-  baseURL: getBaseUrl(),
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-const checkInternetConnection = async (): Promise<boolean> => {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const version = Platform.OS === 'android' ? DeviceInfo.getBuildNumber() : DeviceInfo.getBuildNumber();
-    const response = await fetch(`${STATIC_BASE_URL}api/mobile/App/ApkVersionCheck`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ req: { platform: Platform.OS === 'android' ? 1 : 2, version }, log: getLogDetails() }),
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-    return response.status === 200 || response.ok;
-  } catch (error) {
-    return false;
-  }
-};
-
-apiClient.interceptors.request.use(
-  async (config) => {
-    config.baseURL = getBaseUrl();
-    // Globally block API calls when offline (except version check itself)
-    if (!config.url?.includes('ApkVersionCheck')) {
-      const isOnline = await checkInternetConnection();
-      if (!isOnline) {
-        return Promise.reject(new Error('Offline: No internet connection. API request aborted.'));
-      }
-    }
-
-    try {
-      const token = await AsyncStorage.getItem('auth_access_token') || await AsyncStorage.getItem('auth_token');
-      if (token) {
-        config.headers.Authorization = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-      }
-    } catch (e) {
-      console.error('Interceptor token retrieval failed', e);
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-apiClient.interceptors.response.use(
-  async (response) => {
-    const url = response.config.url || '';
-
-    console.log('=== API Success Logger ===');
-    console.log('URL:', url);
-    console.log('Method:', response.config.method?.toUpperCase());
-    console.log('Request Headers:', JSON.stringify(response.config.headers));
-    if (response.config.data) {
-      console.log('Request Data:', typeof response.config.data === 'string' ? response.config.data : JSON.stringify(response.config.data));
-    }
-    console.log('Response Status:', response.status);
-    console.log('Response Data:', JSON.stringify(response.data));
-    console.log('==========================');
-
-    const resCode = response.data?.code;
-    const resMsg = response.data?.message;
-    const isExpired = resCode === 'TOKEN_EXPIRED' ||
-      resMsg === 'Not authenticated. Please login again.' ||
-      (typeof resMsg === 'string' && (resMsg.includes('TOKEN_EXPIRED') || resMsg.includes('Not authenticated')));
-
-    if (isExpired) {
-      const originalRequest = response.config as any;
-      if (!originalRequest._retry && !url.includes('/RefreshAccessToken')) {
-        originalRequest._retry = true;
-        try {
-          console.log('Token expired (body level code/message), attempting to refresh access token...');
-          const refreshResponse = await refreshAccessToken();
-          const tokenData = refreshResponse.data?.tokens || refreshResponse.data;
-          if (refreshResponse && refreshResponse.status !== false && tokenData?.accessToken) {
-            const newAccessToken = tokenData.accessToken;
-            const newRefreshToken = tokenData.refreshToken;
-
-            await AsyncStorage.setItem('auth_token', newAccessToken);
-            await AsyncStorage.setItem('auth_access_token', newAccessToken);
-            if (newRefreshToken) {
-              await AsyncStorage.setItem('auth_refresh_token', newRefreshToken);
-            }
-
-            try {
-              const { useAuthStore } = require('../store');
-              const authStore = useAuthStore.getState();
-              if (authStore && authStore.setAuthData && authStore.userName && authStore.userId) {
-                await authStore.setAuthData({
-                  accessToken: newAccessToken,
-                  refreshToken: newRefreshToken || authStore.refreshToken || undefined,
-                  userName: authStore.userName,
-                  userId: authStore.userId,
-                  mobile: authStore.mobile,
-                  employeeCode: authStore.employeeCode,
-                  designation: authStore.designation,
-                  email: authStore.email,
-                  userDetail: authStore.userDetail,
-                });
-              }
-            } catch (e) {}
-
-            if (!originalRequest.headers) {
-              originalRequest.headers = {};
-            }
-            originalRequest.headers.Authorization = newAccessToken.startsWith('Bearer ') ? newAccessToken : `Bearer ${newAccessToken}`;
-            return apiClient(originalRequest);
-          }
-        } catch (refreshErr) {
-          console.error('Refresh token failed:', refreshErr);
-          try {
-            const { useAuthStore } = require('../store');
-            showToast('Session expired. Please login again.');
-            await useAuthStore.getState().logout();
-          } catch (e) {}
-          return Promise.reject(new Error(resMsg || 'Session expired'));
-        }
-      }
-    }
-
-    if (!url.includes('/api/Bundle/GetEnumBundle')) {
-      const message = response.data?.message;
-      // if (message) {
-      //   showToast(message);
-      // }
-    }
-    return response;
-  },
-  async (error) => {
-    const originalRequest = error.config;
-    const isRefreshRequest = originalRequest.url?.includes('/api/AppAPI/RefreshAccessToken');
-
-    console.log('=== API Error Logger ===');
-    console.log('URL:', originalRequest?.url);
-    console.log('Method:', originalRequest?.method);
-    console.log('Request Headers:', JSON.stringify(originalRequest?.headers));
-    if (originalRequest?.data) {
-      // Log request body/payload if present
-      console.log('Request Data:', typeof originalRequest.data === 'string' ? originalRequest.data : JSON.stringify(originalRequest.data));
-    }
-    console.log('Response Status:', error.response?.status);
-    console.log('Response Data:', JSON.stringify(error.response?.data));
-
-    // Handle 401 Unauthorized errors and attempt to refresh the token
-    const isAuthEndpoint = originalRequest?.url?.includes('/MobileLogin') || originalRequest?.url?.includes('/VerifyOTP');
-
-    if (error.response?.status === 401) {
-      const { useAuthStore } = require('../store');
-      const isAuthenticated = useAuthStore.getState().isAuthenticated;
-
-      if (!isAuthEndpoint) {
-        if (isAuthenticated && !originalRequest._retry && !isRefreshRequest) {
-          originalRequest._retry = true;
-          try {
-            console.log('Token expired (401), attempting to refresh access token...');
-            const refreshResponse = await refreshAccessToken();
-
-            const tokenData = refreshResponse.data?.tokens || refreshResponse.data;
-            if (refreshResponse && refreshResponse.status !== false && tokenData?.accessToken) {
-              const newAccessToken = tokenData.accessToken;
-              const newRefreshToken = tokenData.refreshToken;
-
-              // Save new tokens to AsyncStorage
-              await AsyncStorage.setItem('auth_token', newAccessToken);
-              await AsyncStorage.setItem('auth_access_token', newAccessToken);
-              if (newRefreshToken) {
-                await AsyncStorage.setItem('auth_refresh_token', newRefreshToken);
-              }
-
-              console.log('Access token refreshed successfully.');
-
-              // Update Auth Store dynamically if it exists
-              try {
-                const authStore = useAuthStore.getState();
-                if (authStore && authStore.setAuthData && authStore.userName && authStore.userId) {
-                  await authStore.setAuthData({
-                    accessToken: newAccessToken,
-                    refreshToken: newRefreshToken || authStore.refreshToken || undefined,
-                    userName: authStore.userName,
-                    userId: authStore.userId,
-                    mobile: authStore.mobile,
-                    employeeCode: authStore.employeeCode,
-                    designation: authStore.designation,
-                    email: authStore.email,
-                    userDetail: authStore.userDetail,
-                  });
-                }
-              } catch (storeError) {
-                console.error('Failed to update AuthStore state during token refresh', storeError);
-              }
-
-              // Retry the original request with the new access token
-              if (!originalRequest.headers) {
-                originalRequest.headers = {};
-              }
-              originalRequest.headers.Authorization = newAccessToken.startsWith('Bearer ') ? newAccessToken : `Bearer ${newAccessToken}`;
-              return apiClient(originalRequest);
-            } else {
-              console.warn('Refresh token request returned failure or invalid format:', refreshResponse);
-            }
-          } catch (refreshError: any) {
-            console.error('Refresh token request failed:', refreshError);
-            try {
-              showToast('Session expired. Please login again.');
-              await useAuthStore.getState().logout();
-            } catch (logoutError) {
-              console.error('Failed to trigger logout on refresh error', logoutError);
-            }
-          }
-        } else {
-          // If we got 401 again or refresh failed/skipped, logout if authenticated
-          if (isAuthenticated) {
-            try {
-              showToast('Session expired. Please login again.');
-              await useAuthStore.getState().logout();
-            } catch (logoutError) {
-              console.error('Failed to trigger logout', logoutError);
-            }
-          }
-        }
-        return Promise.reject(error);
-      }
-    }
-
-    const message = error.response?.data?.message || error.message || 'An error occurred';
-    if (!message.includes('Offline:')) {
-      showToast(message);
-    }
-    return Promise.reject(error);
-  }
-);
+export { apiClient };
 
 export interface MobileLoginReq {
   mobile: string;
@@ -394,6 +154,9 @@ export const getSurveyRequests = async (userId: number, status: number) => {
   };
 
   const response = await apiClient.post('/api/mobile/Survey/GetSurveyRequestsByUserAndBranch', payload);
+
+
+  console.log("sdfljsflsjdfsdlfjsljflsdjf", response.data, payload)
   return response.data;
 };
 
@@ -615,8 +378,8 @@ export const saveDocument = async (params: SaveDocumentParams): Promise<any> => 
   formData.append('Latitude', params.latitude ?? '');
   formData.append('Longitude', params.longitude ?? '');
 
-  const accessToken = await AsyncStorage.getItem('auth_access_token');
-  const authToken = await AsyncStorage.getItem('auth_token');
+  const accessToken = (globalThis as any).token || (await Storage.get(STORAGE_KEYS.TOKEN));
+  const authToken = accessToken;
   const token = accessToken || authToken;
 
   const headers: any = {};
@@ -659,10 +422,10 @@ export const saveDocument = async (params: SaveDocumentParams): Promise<any> => 
           const newAccessToken = tokenData.accessToken;
           const newRefreshToken = tokenData.refreshToken;
 
-          await AsyncStorage.setItem('auth_token', newAccessToken);
-          await AsyncStorage.setItem('auth_access_token', newAccessToken);
+          (globalThis as any).token = newAccessToken;
+          await Storage.saveString(STORAGE_KEYS.TOKEN, newAccessToken);
           if (newRefreshToken) {
-            await AsyncStorage.setItem('auth_refresh_token', newRefreshToken);
+            await Storage.saveString(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken);
           }
 
           try {
@@ -681,29 +444,21 @@ export const saveDocument = async (params: SaveDocumentParams): Promise<any> => 
                 userDetail: authStore.userDetail,
               });
             }
-          } catch (e) {}
+          } catch (e) { }
 
           console.log('Retrying SaveDocument with refreshed access token...');
           return saveDocument({ ...params, _isRetry: true } as any);
         }
       } catch (refreshErr) {
         console.error('Refresh token failed during SaveDocument:', refreshErr);
-        try {
-          const { useAuthStore } = require('../store');
-          showToast('Session expired. Please login again.');
-          await useAuthStore.getState().logout();
-        } catch (e) {}
+        await triggerAutoLogout('Session expired. Please login again.');
         throw new Error('Not authenticated. Please login again.');
       }
     }
 
     if (!response.ok || isTokenExpired) {
       if (isTokenExpired) {
-        try {
-          const { useAuthStore } = require('../store');
-          showToast('Session expired. Please login again.');
-          await useAuthStore.getState().logout();
-        } catch (e) {}
+        await triggerAutoLogout('Session expired. Please login again.');
       }
       throw new Error(resData?.message || `HTTP error! status: ${response.status}`);
     }
@@ -767,9 +522,9 @@ export interface RefreshAccessTokenPayload {
 }
 
 export const refreshAccessToken = async () => {
-  const refreshToken = await AsyncStorage.getItem('auth_refresh_token') || '';
-  const userIdStr = await AsyncStorage.getItem('auth_user_id') || '0';
-  const userId = parseInt(userIdStr, 10);
+  const refreshToken = (await Storage.get(STORAGE_KEYS.REFRESH_TOKEN)) || '';
+  const userData = await Storage.get(STORAGE_KEYS.USER_DATA);
+  const userId = Number(userData?.userId) || getCurrentUserId() || 0;
 
   const payload: RefreshAccessTokenPayload = {
     req: {

@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react-native';
 import { VisitItem } from '../../../types/schedule';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts } from '../../../theme';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 export interface ScheduleVisitCardProps {
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   lobBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     letterSpacing: -0.1,
   },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   claimIdText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#475569',
     letterSpacing: 0.2,
@@ -299,21 +299,21 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
   },
   companyInfoRow: {
     marginBottom: 6,
   },
   companyName: {
-    fontSize: 14.5,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginBottom: 2,
     letterSpacing: -0.2,
   },
   insuredName: {
-    fontSize: 12.5,
+    fontSize: FontSizes.sm,
     color: '#64748B',
   },
   insuredBold: {
@@ -336,12 +336,12 @@ const styles = StyleSheet.create({
   },
   locationText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#475569',
     fontFamily: Fonts.medium,
   },
   distanceBadge: {
-    fontSize: 11,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#2563EB',
     backgroundColor: '#EFF6FF',
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   actionBtnText: {
-    fontSize: 11.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#1D4ED8',
   },

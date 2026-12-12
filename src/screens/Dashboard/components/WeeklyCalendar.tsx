@@ -1,7 +1,7 @@
 import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import dayjs from 'dayjs';
 import { CalendarDayItem } from '../mockData';
-import { Radius, Shadow, Spacing, Fonts } from '../../../theme';
+import { Radius, Shadow, Spacing, Fonts, FontSizes } from '../../../theme';
 import React, { useState, useMemo } from 'react';
 import { ChevronRight, Calendar, Clock } from 'lucide-react-native';
 import { AppText } from '../../../components/common';
@@ -53,21 +53,17 @@ export const WeeklyCalendar: React.FC<Props> = ({
       {/* Section Header with Month Context & Full Schedule Link */}
       <View style={styles.headerRow}>
         <View style={styles.titleGroup}>
-          <Calendar size={17} color="#2563EB" strokeWidth={2.4} />
-          <AppText style={styles.sectionHeader}>Weekly Schedule</AppText>
-          <View style={styles.monthBadge}>
-            <AppText style={styles.monthBadgeText}>{monthLabel}</AppText>
-          </View>
+          <AppText style={styles.sectionHeader}>This Week</AppText>
         </View>
 
         {onViewAllPress && (
           <TouchableOpacity
-            onPress={onViewAllPress}
             activeOpacity={0.7}
+            onPress={onViewAllPress}
             style={styles.viewAllBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <AppText style={styles.viewAllText}>Full Schedule</AppText>
+            <AppText style={styles.viewAllText}>{monthLabel}</AppText>
             <ChevronRight size={14} color="#2563EB" strokeWidth={2.4} />
           </TouchableOpacity>
         )}
@@ -81,7 +77,7 @@ export const WeeklyCalendar: React.FC<Props> = ({
             const isSelected =
               item.fullDate === selectedDateStr ||
               (!item.fullDate && item.date === dayjs().date());
-            const hasVisits = item.count > 0;
+            const hasVisits = item.count === 'NA' || item.count > 0;
             const isToday =
               item.isToday || dayjs().format('YYYY-MM-DD') === item.fullDate;
 
@@ -147,16 +143,6 @@ export const WeeklyCalendar: React.FC<Props> = ({
                     <View style={styles.eventDotEmpty} />
                   )}
                 </View>
-
-                {/* Today Bottom Marker */}
-                {isToday && (
-                  <View
-                    style={[
-                      styles.todayIndicator,
-                      isSelected && styles.todayIndicatorSelected,
-                    ]}
-                  />
-                )}
               </TouchableOpacity>
             );
           })}
@@ -177,9 +163,11 @@ export const WeeklyCalendar: React.FC<Props> = ({
             <AppText style={styles.stripDateText}>{selectedDayFormatted}</AppText>
             <AppText style={styles.stripDivider}>•</AppText>
             <AppText style={styles.stripCountText}>
-              {selectedCount > 0
-                ? `${selectedCount} ${selectedCount === 1 ? 'Visit' : 'Visits'} Scheduled`
-                : 'No visits scheduled'}
+              {selectedCount === 'NA'
+                ? 'NA'
+                : selectedCount > 0
+                  ? `${selectedCount} ${selectedCount === 1 ? 'Visit' : 'Visits'} Scheduled`
+                  : 'No visits scheduled'}
             </AppText>
           </View>
           <View style={styles.stripAction}>
@@ -194,8 +182,7 @@ export const WeeklyCalendar: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   calendarContainer: {
-    marginTop: 6,
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.md,
   },
   headerRow: {
     flexDirection: 'row',
@@ -209,7 +196,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   sectionHeader: {
-    fontSize: 15,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.2,
@@ -223,7 +210,7 @@ const styles = StyleSheet.create({
     borderColor: '#DBEAFE',
   },
   monthBadgeText: {
-    fontSize: 11,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#1D4ED8',
   },
@@ -233,13 +220,13 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   viewAllText: {
-    fontSize: 12.5,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#2563EB',
   },
   cardContainer: {
     backgroundColor: '#FFFFFF',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
     padding: 11,
@@ -284,7 +271,7 @@ const styles = StyleSheet.create({
     }),
   },
   calendarDayText: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.bold,
     color: '#64748B',
     textTransform: 'uppercase',
@@ -308,7 +295,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   calendarDateText: {
-    fontSize: 14,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.2,
@@ -337,7 +324,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
   eventPillText: {
-    fontSize: 9.5,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
     color: '#1D4ED8',
   },
@@ -377,16 +364,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   stripDateText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#0F172A',
   },
   stripDivider: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     color: '#94A3B8',
   },
   stripCountText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
     color: '#64748B',
   },
@@ -396,7 +383,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   stripActionText: {
-    fontSize: 12,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.bold,
     color: '#2563EB',
   },
