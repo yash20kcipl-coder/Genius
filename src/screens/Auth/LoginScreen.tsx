@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Colors, Fonts, FontSizes } from '../../theme';
 import LOGO from '../../assets/svg/logo.svg';
 import Svg, { Rect } from 'react-native-svg';
 import { AppDispatch } from '../../store/store';
 import { RootStackParamList } from '../../types';
 import { authorize } from 'react-native-app-auth';
-import { showToast } from '../../store/toastStore';
 import Button from '../../components/common/Button';
+import { showToast } from '../../store/actions/toast';
+import { Colors, Fonts, FontSizes } from '../../theme';
 import { azureAuthConfig } from '../../config/azureConfig';
 import { getAppFlavor, FLAVORS } from '../../config/apiConfig';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';

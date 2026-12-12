@@ -1,10 +1,12 @@
 import {
   View,
-  Text,
-  TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
 import dayjs from 'dayjs';
+import {
+  fetchProjectSettingsAction,
+  fetchSurveyRequestsAction,
+} from '../../store/actions/assignment';
 import { overdueStyles } from './styles';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabView, Route } from 'react-native-tab-view';
@@ -12,10 +14,6 @@ import { Header } from '../../components/common/Header';
 import { RootState, AppDispatch } from '../../store/store';
 import { TaskAlertCard } from './components/TaskAlertCard';
 import { SafeView } from '../../components/common/SafeView';
-import {
-  fetchProjectSettingsAction,
-  fetchSurveyRequestsAction,
-} from '../../store/actions/assignment';
 import { MdFlatList } from '../../components/common/MdFlatList';
 import { AlertCircle, AlertTriangle } from 'lucide-react-native';
 import { TabBar, TabItem } from '../../components/common/TabBar';
@@ -45,31 +43,30 @@ const TAB_ROUTES: Route[] = [
 export const OverdueTasksScreen: React.FC<Props> = ({ navigation }) => {
   const layout = useWindowDimensions();
   const dispatch = useDispatch<AppDispatch>();
-  const userId = useSelector((state: RootState) => state.auth.userDetail?.userId);
   const { assignments, statusEnumMap } = useSelector((state: RootState) => state.assignment);
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);
   const [routes] = useState<Route[]>(TAB_ROUTES);
 
   const loadApiTasks = useCallback(async () => {
-    if (!userId) {
+    if (!(globalThis as any).userId) {
       setLoading(false);
       return;
     }
 
     setLoading(true);
     try {
-      await dispatch(fetchProjectSettingsAction(userId));
+      await dispatch(fetchProjectSettingsAction((globalThis as any).userId));
       const pendingId = statusEnumMap['Appoinment Sent'] || 1;
       const inProgressId = statusEnumMap.InProgress || 3;
       const acceptedId = statusEnumMap.Accepted || 5;
-      await dispatch(fetchSurveyRequestsAction(userId, [pendingId, acceptedId, inProgressId]));
+      await dispatch(fetchSurveyRequestsAction((globalThis as any).userId, [pendingId, acceptedId, inProgressId]));
     } catch (err) {
       console.error('Failed to load overdue and at-risk tasks from API:', err);
     } finally {
       setLoading(false);
     }
-  }, [userId, dispatch, statusEnumMap]);
+  }, [dispatch, statusEnumMap]);
 
   useEffect(() => {
     loadApiTasks();

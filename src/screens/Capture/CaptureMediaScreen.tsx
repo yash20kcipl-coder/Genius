@@ -1,22 +1,28 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as ImagePicker from 'react-native-image-picker';
 import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Animated, Alert, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Animated, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList, UploadFile } from '../../types';
 import { Colors, Typography, Spacing, Radius, Shadow, Fonts, FontSizes } from '../../theme';
-import { useAssignmentStore, useAuthStore } from '../../store';
-import { showToast } from '../../store/toastStore';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import { endSurveyActionThunk } from '../../store/actions/assignment';
+import { showToast } from '../../store/actions/toast';
 import { getBaseUrl } from '../../config/apiConfig';
-import { saveDocument, saveJIRMobile, getAllClaimJIRDocumentBySurveyId } from '../../services/apiService';
+import {
+  saveDocumentAction,
+  saveJIRMobileAction,
+  getAllClaimJIRDocumentBySurveyIdAction,
+} from '../../store/actions/document';
 import { viewFileInApp, formatUploadedDate } from '../../services/fileViewerService';
 import { enqueueOfflineUpload, processOfflineQueue, getOfflineQueue, checkInternetConnection, saveFilePermanently } from '../../services/offlineSyncService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
-import { AppText, AppTextInput } from '../../components/common';
+import { AppText, AppTextInput, ConfirmationModal } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaptureMedia'>;
 
@@ -257,10 +263,10 @@ function UploadSection({
 }
 
 export default function CaptureMediaScreen({ navigation, route }: Props) {
-  const insets = useSafeAreaInsets();
   const { grNo } = route.params;
-  const { assignments, endSurveyAction } = useAssignmentStore();
-  const userId = useAuthStore((s) => s.userId);
+  const insets = useSafeAreaInsets();
+  const dispatch = useDispatch<AppDispatch>();
+  const assignments = useSelector((state: RootState) => state.assignment.assignments);
   const assignment = assignments.find((a) => a.grNo === grNo);
 
   const [uploadedFiles, setUploadedFiles] = useState<(UploadFile & { documentId?: number; date?: string; status?: string })[]>([]);
@@ -268,6 +274,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadStatus, setUploadStatus] = useState('Uploading...');
+  const [cameraChoiceVisible, setCameraChoiceVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [activePreviewFile, setActivePreviewFile] = useState<UploadFile | null>(null);
 
@@ -291,7 +298,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       const isOnline = await checkInternetConnection();
       if (isOnline) {
         try {
-          const res = await getAllClaimJIRDocumentBySurveyId(assignment.surveyId);
+          const res = await dispatch(getAllClaimJIRDocumentBySurveyIdAction(assignment.surveyId));
           if (res && res.status && Array.isArray(res.data) && res.data[0] && Array.isArray(res.data[0].document)) {
             serverDocs = res.data[0].document
               .filter((doc: any) => {
@@ -366,7 +373,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
   const uploadFileImmediately = async (file: UploadFile) => {
     if (!assignment) return;
 
-    const currentUserId = userId || 0;
+    const currentUserId = (globalThis as any).userId || 0;
 
     // Convert content:// URIs to local permanent file:// URIs so Release APK Android fetch/FormData can read it reliably
     let readyUri = file.uri;
@@ -412,16 +419,18 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
     try {
       // Step 1: Upload via SaveDocument
       setUploadProgress(30);
-      const docRes = await saveDocument({
-        documentId: 0,
-        moduleType: 25,
-        documentFile: {
-          uri: readyUri,
-          name: file.name,
-          type: file.type,
-        },
-        userId: currentUserId,
-      });
+      const docRes = await dispatch(
+        saveDocumentAction({
+          documentId: 0,
+          moduleType: 25,
+          documentFile: {
+            uri: readyUri,
+            name: file.name,
+            type: file.type,
+          },
+          userId: currentUserId,
+        })
+      );
 
       setUploadProgress(70);
       setUploadStatus('Linking document...');
@@ -429,11 +438,13 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       // Step 2: Get documentId from response and call SaveJIRMobile
       const documentId = docRes?.data?.documentId || docRes?.data?.id || docRes?.data || 0;
       if (documentId) {
-        await saveJIRMobile({
-          claimSurveyorInvestigatorId: Number(assignment.id),
-          documentId: typeof documentId === 'number' ? documentId : Number(documentId),
-          surveyId: assignment.surveyId || 0,
-        });
+        await dispatch(
+          saveJIRMobileAction({
+            claimSurveyorInvestigatorId: Number(assignment.id),
+            documentId: typeof documentId === 'number' ? documentId : Number(documentId),
+            surveyId: assignment.surveyId || 0,
+          })
+        );
       }
 
       setUploadProgress(100);
@@ -544,24 +555,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
         }
       }
 
-      Alert.alert(
-        'Capture Media',
-        'Would you like to take a photo or record a video?',
-        [
-          {
-            text: 'Take Photo',
-            onPress: () => launchCameraWithMode('photo'),
-          },
-          {
-            text: 'Record Video',
-            onPress: () => launchCameraWithMode('video'),
-          },
-          {
-            text: 'Cancel',
-            style: 'cancel',
-          },
-        ]
-      );
+      setCameraChoiceVisible(true);
     } catch (err) {
       showToast('Error', 'Failed to capture media', 'error');
       console.error('Camera error:', err);
@@ -583,7 +577,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
     try {
       // End the survey if not already completed
       if (assignment.status !== 'completed') {
-        const errorMsg = await endSurveyAction(assignment.id, remark);
+        const errorMsg = await dispatch(endSurveyActionThunk(assignment.id, remark));
         if (errorMsg !== null) {
           setSubmitting(false);
           showToast('Error', `Failed to end survey: ${errorMsg}`, 'error');
@@ -865,6 +859,24 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
           </View>
         </View>
       </Modal>
+
+      <ConfirmationModal
+        visible={cameraChoiceVisible}
+        title="Capture Media"
+        message="Would you like to take a photo or record a video?"
+        confirmText="Take Photo"
+        secondaryActionText="Record Video"
+        cancelText="Cancel"
+        onConfirm={() => {
+          setCameraChoiceVisible(false);
+          launchCameraWithMode('photo');
+        }}
+        onSecondaryActionPress={() => {
+          setCameraChoiceVisible(false);
+          launchCameraWithMode('video');
+        }}
+        onClose={() => setCameraChoiceVisible(false)}
+      />
     </SafeView>
   );
 }

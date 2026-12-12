@@ -2,7 +2,13 @@ import Svg, { Path } from 'react-native-svg';
 import React, { useState, useCallback } from 'react';
 import { AppText, SafeView } from '../../components/common';
 import { Colors, Spacing, Radius, Fonts, FontSizes } from '../../theme';
-import { useAuthStore, useAssignmentStore } from '../../store';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState, store } from '../../store/store';
+import {
+  fetchProjectSettingsAction,
+  fetchStatusEnumsAction,
+  fetchSurveyRequestsAction,
+} from '../../store/actions/assignment';
 import { RootStackParamList, MainTabParamList } from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AssignmentCard from '../../components/common/AssignmentCard';
@@ -35,172 +41,170 @@ const CalendarCheckIcon = ({ color = '#0A52FF', size = 26 }: { color?: string; s
 
 export default function HomeScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const userName = useAuthStore((s) => s.userName);
-  const userId = useAuthStore((s) => s.userId);
+  const dispatch = useDispatch<AppDispatch>();
+  const userDetail = useSelector((state: RootState) => state.auth.userDetail);
+  const userName = `${userDetail?.firstName || ''} ${userDetail?.lastName || ''}`.trim();
   const {
     assignments,
     thisMonthCount,
     totalCount,
-    fetchSurveyRequests,
     statusEnumMap,
-    fetchStatusEnums,
-    fetchProjectSettings,
-  } = useAssignmentStore();
-  const [refreshing, setRefreshing] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+} = useSelector((state: RootState) => state.assignment);
+const [refreshing, setRefreshing] = useState(false);
+const [initialLoading, setInitialLoading] = useState(true);
 
-  const loadData = useCallback(async (showShimmer = false) => {
-    if (userId) {
-      if (showShimmer) {
-        setInitialLoading(true);
-      } else {
-        setRefreshing(true);
-      }
-
-      await fetchProjectSettings(userId);
-
-      let enumMap = statusEnumMap;
-      if (Object.keys(enumMap).length === 0) {
-        await fetchStatusEnums();
-        enumMap = useAssignmentStore.getState().statusEnumMap;
-      }
-
-      const pendingId = enumMap["Appoinment Sent"] || 1;
-      const inProgressId = enumMap["InProgress"] || 3;
-      const acceptedId = enumMap["Accepted"] || 5;
-
-      await fetchSurveyRequests(userId, [acceptedId, inProgressId, pendingId]);
-
-      setRefreshing(false);
-      setInitialLoading(false);
+const loadData = useCallback(async (showShimmer = false) => {
+  if ((globalThis as any).userId) {
+    if (showShimmer) {
+      setInitialLoading(true);
+    } else {
+      setRefreshing(true);
     }
-  }, [userId, fetchSurveyRequests, statusEnumMap, fetchStatusEnums, fetchProjectSettings]);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadData(true);
-    }, [loadData])
-  );
+    await dispatch(fetchProjectSettingsAction((globalThis as any).userId));
 
-  return (
-    <SafeView style={styles.safeArea}>
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: insets.bottom + 80 },
-        ]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => loadData(false)} colors={[Colors.primary]} />
-        }
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.userInfo}>
-            <TouchableOpacity
-              style={styles.avatar}
-              onPress={() => navigation.navigate('Profile')}
-              activeOpacity={0.7}
-            >
-              <Image
-                source={require('../../assets/image/user.png')}
-                style={styles.avatarImg}
-              />
-            </TouchableOpacity>
-            <View>
-              <AppText style={styles.welcomeText}>Welcome back,</AppText>
-              <AppText style={styles.userName}>{userName}</AppText>
-            </View>
-          </View>
+    let enumMap = statusEnumMap;
+    if (Object.keys(enumMap).length === 0) {
+      await dispatch(fetchStatusEnumsAction());
+      enumMap = store.getState().assignment.statusEnumMap;
+    }
+
+    const pendingId = enumMap["Appoinment Sent"] || 1;
+    const inProgressId = enumMap["InProgress"] || 3;
+    const acceptedId = enumMap["Accepted"] || 5;
+
+    await dispatch(fetchSurveyRequestsAction((globalThis as any).userId, [acceptedId, inProgressId, pendingId]));
+
+    setRefreshing(false);
+    setInitialLoading(false);
+  }
+  }, [dispatch, statusEnumMap]);
+
+useFocusEffect(
+  useCallback(() => {
+    loadData(true);
+  }, [loadData])
+);
+
+return (
+  <SafeView style={styles.safeArea}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.scrollContent,
+        { paddingBottom: insets.bottom + 80 },
+      ]}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={() => loadData(false)} colors={[Colors.primary]} />
+      }
+    >
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.userInfo}>
           <TouchableOpacity
-            style={styles.notifBtn}
-            onPress={() => navigation.navigate('Notifications')}
-            activeOpacity={0.75}
+            style={styles.avatar}
+            onPress={() => navigation.navigate('Profile')}
+            activeOpacity={0.7}
           >
-            <BellIcon color="#4B5563" size={22} />
-            <View style={styles.notifDot} />
+            <Image
+              source={require('../../assets/image/user.png')}
+              style={styles.avatarImg}
+            />
           </TouchableOpacity>
-        </View>
-
-        {/* Stats Card */}
-        <View style={styles.statsCard}>
-          <View style={styles.statsContent}>
-            <AppText style={styles.statsTitle}>This Month Assignment</AppText>
-            <AppText style={styles.statsCount}>{thisMonthCount}</AppText>
-            <View style={styles.totalRow}>
-              <View style={styles.totalBadge}>
-                <AppText style={styles.totalCountText}>{totalCount}</AppText>
-              </View>
-              <AppText style={styles.totalLabel}>Total Assignment</AppText>
-            </View>
-          </View>
-          <View style={styles.statsIconContainer}>
-            <CalendarCheckIcon color="#0A52FF" size={26} />
-          </View>
-        </View>
-
-        {initialLoading ? (
           <View>
-            <AppText style={styles.sectionTitle}>Ongoing Assignment</AppText>
-            <AssignmentCardSkeleton />
-            <AppText style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Pending Assignment</AppText>
-            <AssignmentCardSkeleton />
+            <AppText style={styles.welcomeText}>Welcome back,</AppText>
+            <AppText style={styles.userName}>{userName}</AppText>
           </View>
-        ) : (
-          <>
-            {/* Ongoing Assignments Section */}
-            <AppText style={styles.sectionTitle}>Ongoing Assignment</AppText>
-            {assignments.filter(a => a.status === 'accepted' || a.status === 'in_progress').length > 0 ? (
-              assignments
-                .filter(a => a.status === 'accepted' || a.status === 'in_progress')
-                .map((assignment) => (
-                  <AssignmentCard
-                    key={assignment.id}
-                    assignment={assignment}
-                    showRejectButton={false}
-                    onPress={() =>
-                      (navigation as any).navigate('SurveyorDetail', {
-                        grNo: assignment.grNo,
-                        status: assignment.status,
-                      })
-                    }
-                  />
-                ))
-            ) : (
-              <View style={styles.emptyContainer}>
-                <AppText style={styles.emptyText}>No ongoing assignments found</AppText>
-              </View>
-            )}
+        </View>
+        <TouchableOpacity
+          style={styles.notifBtn}
+          onPress={() => navigation.navigate('Notifications')}
+          activeOpacity={0.75}
+        >
+          <BellIcon color="#4B5563" size={22} />
+          <View style={styles.notifDot} />
+        </TouchableOpacity>
+      </View>
 
-            {/* Pending Assignments Section */}
-            <AppText style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Pending Assignment</AppText>
-            {assignments.filter(a => a.status === 'pending').length > 0 ? (
-              assignments
-                .filter(a => a.status === 'pending')
-                .map((assignment) => (
-                  <AssignmentCard
-                    key={assignment.id}
-                    assignment={assignment}
-                    showRejectButton={false}
-                    onPress={() =>
-                      (navigation as any).navigate('SurveyorDetail', {
-                        grNo: assignment.grNo,
-                        status: assignment.status,
-                      })
-                    }
-                  />
-                ))
-            ) : (
-              <View style={styles.emptyContainer}>
-                <AppText style={styles.emptyText}>No pending assignments found</AppText>
-              </View>
-            )}
-          </>
-        )}
-      </ScrollView>
-    </SafeView >
-  );
+      {/* Stats Card */}
+      <View style={styles.statsCard}>
+        <View style={styles.statsContent}>
+          <AppText style={styles.statsTitle}>This Month Assignment</AppText>
+          <AppText style={styles.statsCount}>{thisMonthCount}</AppText>
+          <View style={styles.totalRow}>
+            <View style={styles.totalBadge}>
+              <AppText style={styles.totalCountText}>{totalCount}</AppText>
+            </View>
+            <AppText style={styles.totalLabel}>Total Assignment</AppText>
+          </View>
+        </View>
+        <View style={styles.statsIconContainer}>
+          <CalendarCheckIcon color="#0A52FF" size={26} />
+        </View>
+      </View>
+
+      {initialLoading ? (
+        <View>
+          <AppText style={styles.sectionTitle}>Ongoing Assignment</AppText>
+          <AssignmentCardSkeleton />
+          <AppText style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Pending Assignment</AppText>
+          <AssignmentCardSkeleton />
+        </View>
+      ) : (
+        <>
+          {/* Ongoing Assignments Section */}
+          <AppText style={styles.sectionTitle}>Ongoing Assignment</AppText>
+          {assignments.filter(a => a.status === 'accepted' || a.status === 'in_progress').length > 0 ? (
+            assignments
+              .filter(a => a.status === 'accepted' || a.status === 'in_progress')
+              .map((assignment) => (
+                <AssignmentCard
+                  key={assignment.id}
+                  assignment={assignment}
+                  showRejectButton={false}
+                  onPress={() =>
+                    (navigation as any).navigate('SurveyorDetail', {
+                      grNo: assignment.grNo,
+                      status: assignment.status,
+                    })
+                  }
+                />
+              ))
+          ) : (
+            <View style={styles.emptyContainer}>
+              <AppText style={styles.emptyText}>No ongoing assignments found</AppText>
+            </View>
+          )}
+
+          {/* Pending Assignments Section */}
+          <AppText style={[styles.sectionTitle, { marginTop: Spacing.xl }]}>Pending Assignment</AppText>
+          {assignments.filter(a => a.status === 'pending').length > 0 ? (
+            assignments
+              .filter(a => a.status === 'pending')
+              .map((assignment) => (
+                <AssignmentCard
+                  key={assignment.id}
+                  assignment={assignment}
+                  showRejectButton={false}
+                  onPress={() =>
+                    (navigation as any).navigate('SurveyorDetail', {
+                      grNo: assignment.grNo,
+                      status: assignment.status,
+                    })
+                  }
+                />
+              ))
+          ) : (
+            <View style={styles.emptyContainer}>
+              <AppText style={styles.emptyText}>No pending assignments found</AppText>
+            </View>
+          )}
+        </>
+      )}
+    </ScrollView>
+  </SafeView >
+);
 }
 
 const styles = StyleSheet.create({

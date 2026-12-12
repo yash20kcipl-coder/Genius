@@ -1,15 +1,15 @@
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store/store';
 import { RootStackParamList } from '../../types';
-import { showToast } from '../../store/toastStore';
 import Button from '../../components/common/Button';
 import { useState, useEffect, useRef } from 'react';
+import { showToast } from '../../store/actions/toast';
 import { OtpInput, OtpInputRef } from 'react-native-otp-entry';
-import { Colors, Typography, Radius, Fonts, FontSizes } from '../../theme';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText, SafeView, ScrollView } from '../../components/common';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { sendOtpAction, verifyOtpAction } from '../../store/actions/auth';
+import { Colors, Typography, Radius, Fonts, FontSizes } from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OTPVerification'>;
 

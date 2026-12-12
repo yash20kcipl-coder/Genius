@@ -7,36 +7,40 @@ import {
   requestLocationPermission,
   TravelVehicleMode,
 } from '../../../utils/locationHelper';
+import {
+  initJourneysAction,
+  startJourneyAction,
+  stopJourneyAction,
+  fetchAllJourneysAction,
+  saveJourneyAction,
+} from '../../../store/actions/journey';
 import { JourneyCard } from './JourneyCard';
-import { StyleSheet, View } from 'react-native';
-import { JourneyActionCard } from './JourneyActionCard';
-import React, { useEffect, useMemo, useState } from 'react';
-import { VehicleSelectionModal } from './VehicleSelectionModal';
-import { Colors, Fonts, Radius, Spacing, FontSizes } from '../../../theme';
-import { Clock, MapPin, Navigation, Route } from 'lucide-react-native';
-import { showToast as showGlobalToast } from '../../../store/toastStore';
-import { JourneyItem, useJourneyStore } from '../../../store/journeyStore';
-import { AppText, MdFlatList, PermissionModal } from '../../../components/common';
-
 import { formatDuration } from '../../../utils';
+import { StyleSheet, View } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { JourneyActionCard } from './JourneyActionCard';
+import { showToast } from '../../../store/actions/toast';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AppDispatch, RootState } from '../../../store/store';
+import { JourneyItem } from '../../../store/reducers/journey';
+import { VehicleSelectionModal } from './VehicleSelectionModal';
+import { Clock, MapPin, Navigation, Route } from 'lucide-react-native';
+import { Colors, Fonts, Radius, Spacing, FontSizes } from '../../../theme';
+import { AppText, MdFlatList, PermissionModal } from '../../../components/common';
 
 interface JourneySectionProps {
   grNo: string;
+  surveyId?: number;
 }
 
-export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
-  const journeysByGr = useJourneyStore((s) => s.journeysByGr);
-  const initJourneys = useJourneyStore((s) => s.initJourneys);
-  const startJourney = useJourneyStore((s) => s.startJourney);
-  const stopJourney = useJourneyStore((s) => s.stopJourney);
-  const deleteJourney = useJourneyStore((s) => s.deleteJourney);
-
-  const [tick, setTick] = useState(0);
+export const JourneySection: React.FC<JourneySectionProps> = ({ grNo, surveyId }) => {
+  const dispatch = useDispatch<AppDispatch>();
   const [locating, setLocating] = useState(false);
   const [journeyTitle, setJourneyTitle] = useState('');
   const [vehicleModalVisible, setVehicleModalVisible] = useState(false);
   const [permissionModalVisible, setPermissionModalVisible] = useState(false);
   const [vehicleMode, setVehicleMode] = useState<TravelVehicleMode>('driving');
+  const journeysByGr = useSelector((state: RootState) => state.journey.journeysByGr);
 
   const journeys: JourneyItem[] = useMemo(() => journeysByGr[grNo] ?? [], [journeysByGr, grNo]);
   const activeJourney = useMemo(() => journeys.find((j) => j.status === 'in_progress'), [journeys]);
@@ -44,16 +48,11 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
   const totalDistanceKm = journeys.reduce((sum, j) => sum + (j.distanceKm ?? 0), 0);
 
   useEffect(() => {
-    initJourneys(grNo);
-  }, [grNo, initJourneys]);
-
-  useEffect(() => {
-    if (!activeJourney) {
-      return;
+    dispatch(initJourneysAction(grNo));
+    if (surveyId) {
+      dispatch(fetchAllJourneysAction(grNo, surveyId, (globalThis as any).userId));
     }
-    const interval = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => clearInterval(interval);
-  }, [activeJourney]);
+  }, [grNo, surveyId, dispatch]);
 
   const handleOpenVehicleModal = async () => {
     if (locating || activeJourney) {
@@ -81,17 +80,17 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
       }
       if (!point) {
         setVehicleModalVisible(false);
-        showGlobalToast(
+        showToast(
           'Location Unavailable',
           errorMessage || 'Please turn on GPS / Location and try again.',
           'error'
         );
         return;
       }
-      startJourney(grNo, point, journeyTitle, vehicleMode);
+      dispatch(startJourneyAction(grNo, point, journeyTitle, vehicleMode));
       setJourneyTitle('');
       setVehicleModalVisible(false);
-      showGlobalToast('Journey Started', 'Live location recorded.', 'success');
+      showToast('Journey Started', 'Live location recorded.', 'success');
     } finally {
       setLocating(false);
     }
@@ -109,7 +108,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
         return;
       }
       if (!point) {
-        showGlobalToast(
+        showToast(
           'Location Unavailable',
           errorMessage || 'Please turn on GPS / Location to stop the journey.',
           'error'
@@ -121,9 +120,26 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
         point,
         activeJourney.vehicleMode
       );
-      stopJourney(grNo, activeJourney.id, point, distanceKm, routeSummary);
+      dispatch(stopJourneyAction(grNo, activeJourney.id, point, distanceKm, routeSummary));
+      if (surveyId) {
+        await dispatch(
+          saveJourneyAction(
+            grNo,
+            {
+              ...activeJourney,
+              status: 'completed',
+              endTime: new Date().toISOString(),
+              endLocation: point,
+              distanceKm,
+              routeSummary,
+            },
+            surveyId,
+            (globalThis as any).userId
+          )
+        );
+      }
       const formattedDist = formatDistance(distanceKm);
-      showGlobalToast(
+      showToast(
         'Journey Stopped',
         `Shortest ${getVehicleModeLabel(activeJourney.vehicleMode).toLowerCase()} ${isRoadDistance ? 'road ' : ''}distance: ${formattedDist}.`,
         'success'
@@ -163,7 +179,6 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
         onStopPress={handleStopJourney}
         onStartPress={handleOpenVehicleModal}
         vehicleLabel={activeJourney ? getVehicleModeLabel(activeJourney.vehicleMode) : ''}
-        formattedDuration={activeJourney ? formatDuration(activeJourney.startTime) : '00:00:00'}
       />
 
       {/* Journey History List */}
@@ -180,7 +195,6 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ grNo }) => {
         renderItem={({ item }) => (
           <JourneyCard
             journey={item}
-            onDelete={(id) => deleteJourney(grNo, id)}
             vehicleLabel={getVehicleModeLabel(item.vehicleMode)}
             formattedDuration={formatDuration(item.startTime, item.endTime)}
           />

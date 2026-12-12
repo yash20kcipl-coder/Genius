@@ -8,27 +8,28 @@ import dayjs from 'dayjs';
 import { styles } from './styles';
 import React, { useState, useMemo } from 'react';
 import { RootStackParamList } from '../../types';
-import { showToast as showGlobalToast, useToastStore } from '../../store/toastStore';
+import { AppText } from '../../components/common';
+import { View, TouchableOpacity } from 'react-native';
 import { Header } from '../../components/common/Header';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import {
+  toggleAvailabilityAction,
+  setAvailabilityDatesAction,
+  proposeVisitDateAction,
+} from '../../store/actions/schedule';
 import { SafeView } from '../../components/common/SafeView';
-import { useScheduleStore } from '../../store/scheduleStore';
 import { ScrollView } from '../../components/common/ScrollView';
 import { CalendarDays, CalendarClock } from 'lucide-react-native';
-import { View, TouchableOpacity } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppText } from '../../components/common';
+import { showToast } from '../../store/actions/toast';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Availability'>;
 type ScreenTab = 'availability' | 'propose_date';
 
 export const AvailabilityScreen: React.FC<Props> = ({ navigation }) => {
-  const {
-    availability,
-    toggleAvailability,
-    setAvailabilityDates,
-    proposeVisitDate,
-  } = useScheduleStore();
-  const showToast = useToastStore((s) => s.show);
+  const dispatch = useDispatch<AppDispatch>();
+  const availability = useSelector((state: RootState) => state.schedule.availability);
 
   // Tab State
   const [activeTab, setActiveTab] = useState<ScreenTab>('availability');
@@ -79,7 +80,7 @@ export const AvailabilityScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleToggleUnavailable = (value: boolean) => {
     setIsUnavailable(value);
-    toggleAvailability(value);
+    dispatch(toggleAvailabilityAction(value));
     showToast(
       value
         ? 'Surveyor marked as Unavailable'
@@ -88,7 +89,7 @@ export const AvailabilityScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleSaveAvailabilityWindow = () => {
-    setAvailabilityDates(leaveStart, leaveEnd);
+    dispatch(setAvailabilityDatesAction(leaveStart, leaveEnd));
     showToast('Availability window saved successfully');
   };
 
@@ -97,25 +98,25 @@ export const AvailabilityScreen: React.FC<Props> = ({ navigation }) => {
     const end = dayjs().add(daysAhead, 'day').format('YYYY-MM-DD');
     setLeaveStart(start);
     setLeaveEnd(end);
-    setAvailabilityDates(start, end);
+    dispatch(setAvailabilityDatesAction(start, end));
     showToast(`Leave window set: ${daysAhead} days`);
   };
 
   const handleSubmitProposal = async () => {
     if (!proposedDate.trim()) {
-      showGlobalToast('Required', 'Please select a proposed visit date', 'error');
+      showToast('Required', 'Please select a proposed visit date', 'error');
       return;
     }
 
     setIsSubmitting(true);
-    await proposeVisitDate({
+    await dispatch(proposeVisitDateAction({
       claimId: targetClaimId,
       proposedDate,
       reason,
-    });
+    }));
     setIsSubmitting(false);
 
-    showGlobalToast(
+    showToast(
       'Proposal Submitted',
       `Visit date proposal for ${dayjs(proposedDate).format('D MMM YYYY')} sent to Branch Admin.`,
       'success'

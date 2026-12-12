@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { LOG_OUT } from '../store/reducers/auth';
 import DeviceInfo from 'react-native-device-info';
 import { reset } from '../navigation/navigationUtils';
-import { showToastAction } from '../store/actions/toast';
+import { showToast } from '../store/actions/toast';
 import Storage, { STORAGE_KEYS } from '../utils/storage';
 import { setAuthDataAction } from '../store/actions/auth';
 import { getBaseUrl } from '../config/apiConfig';
@@ -31,6 +31,7 @@ export const triggerAutoLogout = async (customMessage?: string) => {
   try {
     console.warn('Intercepted invalid/expired session: Wiping authentication context.');
 
+    (globalThis as any).userId = 0;
     (globalThis as any).token = null;
     await Storage.clearAll();
     await clearBiometricState();
@@ -38,9 +39,7 @@ export const triggerAutoLogout = async (customMessage?: string) => {
 
     reset('Login');
 
-    store.dispatch(
-      showToastAction(customMessage || 'Session expired. Please login again.', 'error')
-    );
+    showToast('Session Expired', customMessage || 'Session expired. Please login again.', 'error');
   } catch (e) {
     console.error('Auto-logout routine error:', e);
   } finally {
@@ -245,7 +244,7 @@ apiClient.interceptors.response.use(
 
     const message = error.response?.data?.message || error.message || 'An error occurred';
     if (!message.includes('Offline:')) {
-      store.dispatch(showToastAction(message, 'error'));
+      showToast('Error', message, 'error');
     }
     return Promise.reject(error);
   }

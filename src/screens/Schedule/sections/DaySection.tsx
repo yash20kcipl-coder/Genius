@@ -37,19 +37,13 @@ export const DaySection: React.FC<DaySectionProps> = ({
   }, []);
 
   const renderTimelineItem = ({ item: visit, index }: { item: VisitItem; index: number }) => {
-    const nodeColor = getNodeColor(index, visit.status);
-    const isLast = index === visits.length - 1;
-    const isNextUp = index === 0 && visit.status === 'on_time';
-
-    // Check if other visits share the exact same start time (concurrent appointments)
-    const concurrentVisits = visits.filter(
-      (v) => v.id !== visit.id && v.time === visit.time
-    );
-    const isConcurrent = concurrentVisits.length > 0;
-
-    // Check if the next visit is in the same time slot so we skip false transit travel time
     const nextVisit = visits[index + 1];
+    const isLast = index === visits.length - 1;
+    const nodeColor = getNodeColor(index, visit.status);
+    const isNextUp = index === 0 && visit.status === 'on_time';
     const isSameTimeAsNext = nextVisit && nextVisit.time === visit.time;
+    const concurrentVisits = visits.filter((v) => v.id !== visit.id && v.time === visit.time);
+    const isConcurrent = concurrentVisits.length > 0;
 
     return (
       <View style={styles.timelineRowContainer}>
@@ -83,7 +77,7 @@ export const DaySection: React.FC<DaySectionProps> = ({
                 </View>
               )}
 
-              {isNextUp && (
+              {!isNextUp && (
                 <View style={styles.activeTagPill}>
                   <View style={styles.activePulsingDot} />
                   <AppText style={styles.activeTagText}>NEXT UP</AppText>
@@ -101,7 +95,7 @@ export const DaySection: React.FC<DaySectionProps> = ({
           />
 
           {/* Travel Connector between visits (skipped if concurrent in same window) */}
-          {visit.travelToNext && !isLast && !isSameTimeAsNext && (
+          {(visit.travelToNext && !isLast && !isSameTimeAsNext) && (
             <DayTransitConnector travel={visit.travelToNext} />
           )}
         </View>
@@ -118,16 +112,12 @@ export const DaySection: React.FC<DaySectionProps> = ({
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
-        ListHeaderComponent={
-          visits.length > 0 ? (
-            <DaySummaryCard dateTitle={dateTitle} visits={visits} />
-          ) : null
-        }
         empty={{
           title: 'No Visits Scheduled',
-          message: `There are no survey inspection visits scheduled for ${dateTitle}.`,
           icon: <Clock size={36} color={Colors.primary} strokeWidth={1.8} />,
+          message: `There are no survey inspection visits scheduled for ${dateTitle}.`,
         }}
+        ListHeaderComponent={(visits.length > 0) ? (<DaySummaryCard dateTitle={dateTitle} visits={visits} />) : undefined}
       />
     </View>
   );
@@ -196,63 +186,62 @@ const styles = StyleSheet.create({
   },
   timeTagBox: {
     gap: 6,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 5,
+    borderWidth: .5,
+    borderRadius: 12,
+    paddingVertical: 7,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
   },
   timeText: {
-    fontSize: FontSizes.sm,
-    fontFamily: Fonts.bold,
     color: '#1E293B',
-    letterSpacing: -0.2,
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.bold,
   },
   timeRowRightBadges: {
+    gap: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
   },
   concurrentPill: {
+    gap: 4,
+    borderWidth: .5,
+    paddingVertical: 5,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FEF3C7',
     paddingHorizontal: 7,
-    paddingVertical: 3.5,
-    borderRadius: Radius.full,
-    borderWidth: 1,
     borderColor: '#FDE68A',
+    borderRadius: Radius.full,
+    backgroundColor: '#FEF3C7',
   },
   concurrentText: {
-    fontSize: FontSizes.s9,
-    fontFamily: Fonts.bold,
     color: '#B45309',
+    fontSize: FontSizes.s8,
+    fontFamily: Fonts.bold,
   },
   activeTagPill: {
     gap: 5,
-    borderWidth: 1,
-    paddingVertical: 4,
+    borderWidth: .5,
+    paddingVertical: 5,
+    flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 8,
-    flexDirection: 'row',
     borderColor: '#86EFAC',
     borderRadius: Radius.full,
     backgroundColor: '#DCFCE7',
   },
   activePulsingDot: {
-    width: 6,
-    height: 6,
+    width: 5,
+    height: 5,
     borderRadius: 3,
     backgroundColor: '#16A34A',
   },
   activeTagText: {
-    fontSize: FontSizes.s9,
-    fontFamily: Fonts.extraBold,
     color: '#15803D',
     letterSpacing: 0.3,
+    fontSize: FontSizes.s8,
+    fontFamily: Fonts.extraBold,
   },
 });

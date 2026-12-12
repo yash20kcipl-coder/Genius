@@ -1,13 +1,20 @@
+import React, { useEffect, useState } from 'react';
 import {
-  Animated,
   LayoutChangeEvent,
   Platform,
+  Pressable,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { AppText } from '../../components/common';
-import React, { useEffect, useRef, useState } from 'react';
 import { Colors, Fonts, FontSizes, Shadow } from '../../theme';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +23,10 @@ import { Calendar, ClipboardCheck, Home } from 'lucide-react-native';
 
 const TAB_META: Record<
   string,
-  { label: string; Icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }
+  {
+    label: string;
+    Icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  }
 > = {
   Home: { label: 'Home', Icon: Home },
   Schedule: { label: 'Schedule', Icon: Calendar },
@@ -24,6 +34,102 @@ const TAB_META: Record<
 };
 
 const PILL_PADDING = 6;
+const PILL_SPRING = {
+  damping: 20,
+  stiffness: 240,
+  mass: 0.8,
+};
+const ITEM_TIMING = {
+  duration: 210,
+  easing: Easing.out(Easing.cubic),
+};
+
+interface AnimatedTabItemProps {
+  label: string;
+  IconComponent: React.ComponentType<{
+    size?: number;
+    color?: string;
+    strokeWidth?: number;
+  }>;
+  isFocused: boolean;
+  accessibilityLabel?: string;
+  onPress: () => void;
+  onLongPress: () => void;
+}
+
+const AnimatedTabItem: React.FC<AnimatedTabItemProps> = ({
+  label,
+  IconComponent,
+  isFocused,
+  accessibilityLabel,
+  onPress,
+  onLongPress,
+}) => {
+  const focusProgress = useSharedValue(isFocused ? 1 : 0);
+  const pressScale = useSharedValue(1);
+
+  useEffect(() => {
+    focusProgress.value = withTiming(isFocused ? 1 : 0, ITEM_TIMING);
+  }, [isFocused, focusProgress]);
+
+  const containerStyle = useAnimatedStyle(() => {
+    const focusScale = interpolate(focusProgress.value, [0, 1], [0.94, 1]);
+    return {
+      transform: [{ scale: focusScale * pressScale.value }],
+    };
+  });
+
+  const inactiveIconStyle = useAnimatedStyle(() => ({
+    opacity: 1 - focusProgress.value,
+  }));
+
+  const activeIconStyle = useAnimatedStyle(() => ({
+    opacity: focusProgress.value,
+  }));
+
+  const labelWrapStyle = useAnimatedStyle(() => ({
+    opacity: focusProgress.value,
+    maxWidth: interpolate(focusProgress.value, [0, 1], [0, 96]),
+    marginLeft: interpolate(focusProgress.value, [0, 1], [0, 6]),
+    transform: [{ translateX: interpolate(focusProgress.value, [0, 1], [-6, 0]) }],
+  }));
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={isFocused ? { selected: true } : {}}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      onPressIn={() => {
+        pressScale.value = withTiming(0.92, { duration: 90 });
+      }}
+      onPressOut={() => {
+        pressScale.value = withSpring(1, { damping: 14, stiffness: 260 });
+      }}
+      style={styles.tabButton}
+    >
+      <Animated.View style={[styles.tabInner, containerStyle]}>
+        {/* Cross-fading icon stack (inactive #64748B -> active #FFFFFF) */}
+        <View style={styles.iconStack}>
+          <Animated.View style={inactiveIconStyle}>
+            <IconComponent size={18} color="#64748B" strokeWidth={2} />
+          </Animated.View>
+          <Animated.View style={[styles.activeIconOverlay, activeIconStyle]}>
+            <IconComponent size={18} color="#FFFFFF" strokeWidth={2.3} />
+          </Animated.View>
+        </View>
+
+        {/* Smoothly expanding & fading label */}
+        <Animated.View style={[styles.labelClip, labelWrapStyle]}>
+          <AppText style={styles.activeLabel} numberOfLines={1}>
+            {label}
+          </AppText>
+        </Animated.View>
+      </Animated.View>
+    </Pressable>
+  );
+};
 
 export const FloatingGlassTabBar: React.FC<BottomTabBarProps> = ({
   state,
@@ -32,42 +138,39 @@ export const FloatingGlassTabBar: React.FC<BottomTabBarProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
-  const translateX = useRef(new Animated.Value(0)).current;
-  const scaleAnims = useRef(
-    state.routes.map((_, idx) => new Animated.Value(idx === state.index ? 1 : 0.92))
-  ).current;
+  const pillIndex = useSharedValue(state.index);
 
   const tabCount = state.routes.length;
   const innerWidth = Math.max(0, barWidth - PILL_PADDING * 2);
   const tabWidth = tabCount > 0 ? innerWidth / tabCount : 0;
 
   useEffect(() => {
-    if (tabWidth > 0) {
-      Animated.spring(translateX, {
-        toValue: state.index * tabWidth,
-        damping: 18,
-        stiffness: 180,
-        mass: 0.85,
-        useNativeDriver: true,
-      }).start();
-    }
+    pillIndex.value = withSpring(state.index, PILL_SPRING);
+  }, [state.index, pillIndex]);
 
-    scaleAnims.forEach((anim, idx) => {
-      Animated.spring(anim, {
-        toValue: idx === state.index ? 1 : 0.92,
-        friction: 6,
-        tension: 120,
-        useNativeDriver: true,
-      }).start();
-    });
-  }, [state.index, tabWidth, translateX, scaleAnims]);
+  const pillAnimatedStyle = useAnimatedStyle(() => {
+    const tx = pillIndex.value * tabWidth;
+    // Subtle squash-and-stretch while gliding between tabs
+    const nearest = Math.round(pillIndex.value);
+    const travel = Math.min(1, Math.abs(pillIndex.value - nearest) * 2);
+    const stretchX = 1 + travel * 0.06;
+    const squashY = 1 - travel * 0.04;
+
+    return {
+      width: tabWidth,
+      transform: [
+        { translateX: tx },
+        { scaleX: stretchX },
+        { scaleY: squashY },
+      ],
+    };
+  }, [tabWidth]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const nextWidth = e.nativeEvent.layout.width;
     if (nextWidth !== barWidth) {
       setBarWidth(nextWidth);
-      const nextTabWidth = Math.max(0, nextWidth - PILL_PADDING * 2) / tabCount;
-      translateX.setValue(state.index * nextTabWidth);
+      pillIndex.value = state.index;
     }
   };
 
@@ -96,26 +199,18 @@ export const FloatingGlassTabBar: React.FC<BottomTabBarProps> = ({
         {/* Subtle glassy top sheen */}
         <View style={styles.glassSheen} pointerEvents="none" />
 
-        {/* Sliding active white pill */}
+        {/* Sliding active pill */}
         {tabWidth > 0 && (
           <Animated.View
             pointerEvents="none"
-            style={[
-              styles.activePill,
-              {
-                width: tabWidth,
-                transform: [{ translateX }],
-              },
-            ]}
+            style={[styles.activePill, pillAnimatedStyle]}
           />
         )}
 
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
           const { options } = descriptors[route.key];
-          const iconColor = isFocused ? '#FFFFFF' : '#64748B';
           const meta = TAB_META[route.name] || { label: route.name, Icon: Home };
-          const IconComponent = meta.Icon;
 
           const onPress = () => {
             const event = navigation.emit({
@@ -135,35 +230,16 @@ export const FloatingGlassTabBar: React.FC<BottomTabBarProps> = ({
             });
           };
 
-          const renderIcon = () => (
-            <IconComponent size={18} color={iconColor} strokeWidth={2.2} />
-          );
-
           return (
-            <TouchableOpacity
+            <AnimatedTabItem
               key={route.key}
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
+              label={meta.label}
+              IconComponent={meta.Icon}
+              isFocused={isFocused}
               accessibilityLabel={options.tabBarAccessibilityLabel}
               onPress={onPress}
               onLongPress={onLongPress}
-              activeOpacity={0.85}
-              style={styles.tabButton}
-            >
-              <Animated.View
-                style={[
-                  styles.tabInner,
-                  { transform: [{ scale: scaleAnims[index] }] },
-                ]}
-              >
-                {renderIcon()}
-                {isFocused && (
-                  <AppText style={styles.activeLabel} numberOfLines={1}>
-                    {meta.label}
-                  </AppText>
-                )}
-              </Animated.View>
-            </TouchableOpacity>
+            />
           );
         })}
       </View>
@@ -244,8 +320,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
     paddingHorizontal: 8,
+  },
+  iconStack: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeIconOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  labelClip: {
+    overflow: 'hidden',
   },
   activeLabel: {
     fontSize: FontSizes.xs,

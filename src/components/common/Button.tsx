@@ -29,15 +29,15 @@ export default function Button({
 
   return (
     <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.85}
+      disabled={isButtonDisabled}
       style={[
         styles.button,
         { marginBottom: bottomMargin },
         isButtonDisabled && styles.buttonDisabled,
         style,
       ]}
-      onPress={onPress}
-      activeOpacity={0.85}
-      disabled={isButtonDisabled}
     >
       {loading ? (
         <ActivityIndicator color={Colors.white} size="small" />

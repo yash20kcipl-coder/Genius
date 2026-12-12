@@ -8,9 +8,9 @@ import {
 } from 'react-native';
 import React from 'react';
 import AppText from './AppText';
-import { Colors, Fonts, FontSizes } from '../../theme';
-import { RootState } from '../../store';
 import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
+import { Colors, Fonts, FontSizes } from '../../theme';
 
 export interface AppUpdateModalProps {
   buttonText?: string;

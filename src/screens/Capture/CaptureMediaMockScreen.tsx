@@ -1,18 +1,20 @@
 import React, { useState, useRef } from 'react';
 import * as ImagePicker from 'react-native-image-picker';
 import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Animated, Alert, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Animated, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList, UploadFile } from '../../types';
 import { Colors, Spacing, Radius, Shadow, Fonts, FontSizes } from '../../theme';
-import { useMockSurveyorStore } from '../../store/mockSurveyorStore';
-import { useToastStore, showToast as showGlobalToast } from '../../store/toastStore';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import { addMockDocumentAction } from '../../store/actions/mockSurveyor';
+import { showToast } from '../../store/actions/toast';
 import { formatUploadedDate } from '../../services/fileViewerService';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
-import { AppText, AppTextInput } from '../../components/common';
+import { AppText, AppTextInput, ConfirmationModal } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaptureMediaMock'>;
 
@@ -103,8 +105,9 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const grNo = route.params?.grNo || 'GR-2025-0814-992';
 
-  const { documents, addDocument } = useMockSurveyorStore();
-  const showToast = useToastStore((s) => s.show);
+  const dispatch = useDispatch<AppDispatch>();
+  const documents = useSelector((state: RootState) => state.mockSurveyor.documents);
+  const [cameraChoiceVisible, setCameraChoiceVisible] = useState(false);
 
   // Initial files loaded from mock store for Survey #101
   const survey101Docs = documents
@@ -171,15 +174,17 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
       else if (lowerName.endsWith('.xls') || lowerName.endsWith('.xlsx')) docType = 'excel';
 
       // 1. Add to shared mockSurveyorStore so it shows up at SurveyorDetailMockScreen
-      const newDoc = addDocument({
-        surveyId: 101,
-        name: file.name,
-        type: docType,
-        size: '2.1 MB',
-        uri: file.uri,
-        uploadedDateTime: new Date().toISOString(),
-        status: 'Approved',
-      });
+      const newDoc = dispatch(
+        addMockDocumentAction({
+          surveyId: 101,
+          name: file.name,
+          type: docType,
+          size: '2.1 MB',
+          uri: file.uri,
+          uploadedDateTime: new Date().toISOString(),
+          status: 'Approved',
+        })
+      ).payload;
 
       // 2. Add to local state
       const newLocalFile = {
@@ -296,20 +301,7 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
         }
       }
 
-      Alert.alert('Capture Media', 'Would you like to take a photo or record a video?', [
-        {
-          text: 'Take Photo',
-          onPress: () => launchCameraWithMode('photo'),
-        },
-        {
-          text: 'Record Video',
-          onPress: () => launchCameraWithMode('video'),
-        },
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-      ]);
+      setCameraChoiceVisible(true);
     } catch (err) {
       console.error('Camera error:', err);
     }
@@ -320,7 +312,7 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
 
     setTimeout(() => {
       setSubmitting(false);
-      showGlobalToast(
+      showToast(
         'Success',
         'Report submitted successfully! The newly attached files are linked to the claim survey.',
         'success'
@@ -545,7 +537,7 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
                           if (activePreviewFile.uri && !activePreviewFile.uri.startsWith('mock://')) {
                             Linking.openURL(activePreviewFile.uri).catch(() => {});
                           } else {
-                            showGlobalToast('Mock Document', 'This is a sample mock PDF document.', 'info');
+                            showToast('Mock Document', 'This is a sample mock PDF document.', 'info');
                           }
                         }}
                       >
@@ -581,7 +573,7 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
                           if (activePreviewFile.uri && !activePreviewFile.uri.startsWith('mock://')) {
                             Linking.openURL(activePreviewFile.uri).catch(() => {});
                           } else {
-                            showGlobalToast('Mock Document', `This is a sample mock ${ext} file.`, 'info');
+                            showToast('Mock Document', `This is a sample mock ${ext} file.`, 'info');
                           }
                         }}
                       >
@@ -595,6 +587,24 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
           </View>
         </View>
       </Modal>
+
+      <ConfirmationModal
+        visible={cameraChoiceVisible}
+        title="Capture Media"
+        message="Would you like to take a photo or record a video?"
+        confirmText="Take Photo"
+        secondaryActionText="Record Video"
+        cancelText="Cancel"
+        onConfirm={() => {
+          setCameraChoiceVisible(false);
+          launchCameraWithMode('photo');
+        }}
+        onSecondaryActionPress={() => {
+          setCameraChoiceVisible(false);
+          launchCameraWithMode('video');
+        }}
+        onClose={() => setCameraChoiceVisible(false)}
+      />
     </SafeView>
   );
 }

@@ -13,15 +13,18 @@ import {
 
 export const SET_SCHEDULE_VIEW = 'SET_SCHEDULE_VIEW';
 export const SET_SELECTED_DATE = 'SET_SELECTED_DATE';
+export const SET_SCHEDULE_VISITS = 'SET_SCHEDULE_VISITS';
 export const ADD_SCHEDULE_VISITS = 'ADD_SCHEDULE_VISITS';
 export const UPDATE_VISIT_STATUS = 'UPDATE_VISIT_STATUS';
 export const TOGGLE_AVAILABILITY = 'TOGGLE_AVAILABILITY';
-export const SET_AVAILABILITY_DATES = 'SET_AVAILABILITY_DATES';
+export const SET_SCHEDULE_LOADING = 'SET_SCHEDULE_LOADING';
 export const SET_SCHEDULE_SYNCING = 'SET_SCHEDULE_SYNCING';
+export const SET_AVAILABILITY_DATES = 'SET_AVAILABILITY_DATES';
 export const SET_SCHEDULE_SYNC_DONE = 'SET_SCHEDULE_SYNC_DONE';
 
 export interface ScheduleState {
   visits: VisitItem[];
+  loading: boolean;
   currentView: CalendarViewMode;
   selectedDate: string;
   availability: AvailabilitySetting;
@@ -29,11 +32,12 @@ export interface ScheduleState {
 }
 
 const initialState: ScheduleState = {
-  visits: getInitialMockVisits(),
+  loading: false,
   currentView: 'week',
-  selectedDate: dayjs().format('YYYY-MM-DD'),
-  availability: INITIAL_AVAILABILITY,
   syncState: INITIAL_SYNC_STATE,
+  visits: getInitialMockVisits(),
+  availability: INITIAL_AVAILABILITY,
+  selectedDate: dayjs().format('YYYY-MM-DD'),
 };
 
 const scheduleReducer = (state = initialState, action: any): ScheduleState => {
@@ -47,6 +51,16 @@ const scheduleReducer = (state = initialState, action: any): ScheduleState => {
       return {
         ...state,
         selectedDate: action.payload,
+      };
+    case SET_SCHEDULE_LOADING:
+      return {
+        ...state,
+        loading: action.payload,
+      };
+    case SET_SCHEDULE_VISITS:
+      return {
+        ...state,
+        visits: action.payload,
       };
     case ADD_SCHEDULE_VISITS:
       return {

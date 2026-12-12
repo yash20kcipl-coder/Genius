@@ -119,11 +119,11 @@ export const Radius = {
 
 export const Shadow = {
   card: {
+    shadowRadius: 8,
+    shadowOpacity: 0.08,
     shadowColor: '#1A3C8F',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    elevation: Platform.OS === 'ios' ? 1 : 2,
   },
   button: {
     shadowColor: '#1A3C8F',
@@ -162,8 +162,8 @@ export const getAccentBorder = (
   options?: AccentBorderOptions
 ) => {
   const side = options?.side ?? 'left';
-  const accentWidth = options?.accentWidth ?? 4;
   const baseWidth = options?.baseWidth ?? 1;
+  const accentWidth = options?.accentWidth ?? 4;
   const baseColor = options?.baseColor ?? '#E2E8F0';
 
   return {

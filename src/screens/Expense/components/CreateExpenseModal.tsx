@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Modal, TouchableOpacity, ScrollView, Platform, KeyboardAvoidingView } from 'react-native';
-import { showToast } from '../../../store/toastStore';
+import { showToast } from '../../../store/actions/toast';
 import {
   X,
   Plus,

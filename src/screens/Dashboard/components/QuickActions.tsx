@@ -175,6 +175,8 @@ const styles = StyleSheet.create({
   cardContainer: {
     backgroundColor: '#FFFFFF',
     borderRadius: Radius.xl,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.xs,
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
     overflow: 'hidden',

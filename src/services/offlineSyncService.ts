@@ -1,7 +1,8 @@
 import RNFS from 'react-native-fs';
 import Storage, { STORAGE_KEYS } from '../utils/storage';
 import { checkInternetConnection } from '../utils/networkHelper';
-import { saveDocument, saveJIRMobile } from './apiService';
+import { AppDispatch, store } from '../store/store';
+import { saveDocumentAction, saveJIRMobileAction } from '../store/actions/document';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface OfflineUploadItem {
@@ -155,25 +156,29 @@ export const processOfflineQueue = async (): Promise<number> => {
     for (const item of queue) {
       try {
         // Step 1: Upload via SaveDocument
-        const docRes = await saveDocument({
-          documentId: 0,
-          moduleType: 25,
-          documentFile: {
-            uri: item.file.uri,
-            name: item.file.name,
-            type: item.file.type,
-          },
-          userId: item.userId,
-        });
+        const docRes = await (store.dispatch as AppDispatch)(
+          saveDocumentAction({
+            documentId: 0,
+            moduleType: 25,
+            documentFile: {
+              uri: item.file.uri,
+              name: item.file.name,
+              type: item.file.type,
+            },
+            userId: item.userId,
+          })
+        );
 
         // Step 2: Link via SaveJIRMobile
         const documentId = docRes?.data?.documentId || docRes?.data?.id || docRes?.data || 0;
         if (documentId) {
-          await saveJIRMobile({
-            claimSurveyorInvestigatorId: item.claimSurveyorInvestigatorId,
-            documentId: typeof documentId === 'number' ? documentId : Number(documentId),
-            surveyId: item.surveyId,
-          });
+          await (store.dispatch as AppDispatch)(
+            saveJIRMobileAction({
+              claimSurveyorInvestigatorId: item.claimSurveyorInvestigatorId,
+              documentId: typeof documentId === 'number' ? documentId : Number(documentId),
+              surveyId: item.surveyId,
+            })
+          );
 
           // Successful upload, remove from queue
           await dequeueOfflineUpload(item.id);

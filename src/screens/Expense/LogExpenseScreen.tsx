@@ -1,6 +1,3 @@
-import React, { useState, useMemo } from 'react';
-import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Plus,
   Send,
@@ -11,24 +8,31 @@ import {
   Layers,
   Receipt,
 } from 'lucide-react-native';
-import { RootStackParamList } from '../../types';
 import {
-  ExpenseCategory,
   NewExpensePayload,
   ExpenseDraftEntry,
 } from '../../types/expense';
-import { useExpenseStore } from '../../store/expenseStore';
-import { useToastStore, showToast as showGlobalToast } from '../../store/toastStore';
+import {
+  addExpenseAction,
+  addMultipleExpensesAction,
+} from '../../store/actions/expense';
+import { RootStackParamList } from '../../types';
+import React, { useState, useMemo } from 'react';
+import { AppText } from '../../components/common';
+import { showToast } from '../../store/actions/toast';
+import { useDispatch, useSelector } from 'react-redux';
 import { Header } from '../../components/common/Header';
+import { AppDispatch, RootState } from '../../store/store';
 import { SafeView } from '../../components/common/SafeView';
+import { ClaimOption } from './components/Step1ExpenseEntry';
 import { ScrollView } from '../../components/common/ScrollView';
 import { getCategoryMeta } from './components/ExpenseCategoryIcons';
-import { ExpenseBatchItemCard } from './components/ExpenseBatchItemCard';
 import { CreateExpenseModal } from './components/CreateExpenseModal';
 import { Step4ExpenseSuccess } from './components/Step4ExpenseSuccess';
-import { ClaimOption } from './components/Step1ExpenseEntry';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ExpenseBatchItemCard } from './components/ExpenseBatchItemCard';
 import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../theme';
-import { AppText } from '../../components/common';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LogExpense'>;
 
@@ -42,14 +46,12 @@ const SAMPLE_RECEIPT_URL =
   'https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=500&auto=format&fit=crop&q=60';
 
 export const LogExpenseScreen: React.FC<Props> = ({ navigation, route }) => {
+  const dispatch = useDispatch<AppDispatch>();
   const {
-    addExpense,
-    addMultipleExpenses,
     mileageRatePerKm,
     autoGpsDistanceKm,
     autoGpsLocation,
-  } = useExpenseStore();
-  const showToast = useToastStore((s) => s.show);
+  } = useSelector((state: RootState) => state.expense);
 
   // Initial claim
   const initialClaim = route.params?.claimId || 'IN98-FRPS-2608-0136';
@@ -127,7 +129,7 @@ export const LogExpenseScreen: React.FC<Props> = ({ navigation, route }) => {
   // Submission Validation & Execution
   const handleSubmitAll = async () => {
     if (items.length === 0) {
-      showGlobalToast(
+      showToast(
         'No Expenses',
         'Please add at least one expense using the + button before submitting.',
         'info'
@@ -140,7 +142,7 @@ export const LogExpenseScreen: React.FC<Props> = ({ navigation, route }) => {
       const item = items[i];
       const amt = parseFloat(item.amount);
       if (!amt || amt <= 0) {
-        showGlobalToast(
+        showToast(
           'Missing Amount',
           `Please enter a valid amount for Expense #${i + 1} (${item.category.toUpperCase()}).`,
           'error'
@@ -148,7 +150,7 @@ export const LogExpenseScreen: React.FC<Props> = ({ navigation, route }) => {
         return;
       }
       if (!item.description.trim()) {
-        showGlobalToast(
+        showToast(
           'Missing Description',
           `Please enter a description for Expense #${i + 1}.`,
           'error'
@@ -160,7 +162,7 @@ export const LogExpenseScreen: React.FC<Props> = ({ navigation, route }) => {
         item.isMileageOverridden &&
         !item.overrideReason?.trim()
       ) {
-        showGlobalToast(
+        showToast(
           'Override Reason Required',
           `Please enter a mandatory reason for the mileage distance override on Expense #${i + 1}.`,
           'error'
@@ -205,9 +207,9 @@ export const LogExpenseScreen: React.FC<Props> = ({ navigation, route }) => {
     });
 
     if (payloads.length === 1) {
-      await addExpense(payloads[0]);
+      await dispatch(addExpenseAction(payloads[0]));
     } else {
-      await addMultipleExpenses(payloads);
+      await dispatch(addMultipleExpensesAction(payloads));
     }
 
     setIsSubmitting(false);

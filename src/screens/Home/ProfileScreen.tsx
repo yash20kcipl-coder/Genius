@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ScrollView, Alert, Switch } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image, ScrollView, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
 import { Colors, Typography, Spacing, Radius, Fonts, FontSizes } from '../../theme';
-import { useAuthStore } from '../../store';
-import { showToast } from '../../store/toastStore';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import { logoutAction } from '../../store/actions/auth';
+import { showToast } from '../../store/actions/toast';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
 import {
@@ -16,7 +18,7 @@ import {
   getBiometricLabel,
   promptBiometricAuth,
 } from '../../services/biometricService';
-import { AppText } from '../../components/common';
+import { AppText, ConfirmationModal } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -89,7 +91,13 @@ const FingerprintProfileIcon = ({ color = '#0059DF', size = 18 }: { color?: stri
 
 export default function ProfileScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const { userName, mobile, logout, designation, email, employeeCode, userDetail } = useAuthStore();
+  const dispatch = useDispatch<AppDispatch>();
+  const userDetail = useSelector((state: RootState) => state.auth.userDetail);
+  const userName = `${userDetail?.firstName || ''} ${userDetail?.lastName || ''}`.trim();
+  const mobile = userDetail?.mobile || '';
+  const designation = userDetail?.designation || null;
+  const email = userDetail?.officeEmail || null;
+  const employeeCode = userDetail?.employeeCode || null;
 
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [biometricEnabled, setBiometricEnabledState] = useState(false);
@@ -127,21 +135,19 @@ export default function ProfileScreen({ navigation }: Props) {
     }
   };
 
+  const [logoutModalVisible, setLogoutModalVisible] = useState(false);
+
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Logout',
-        style: 'destructive',
-        onPress: async () => {
-          await logout();
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Login' }],
-          });
-        },
-      },
-    ]);
+    setLogoutModalVisible(true);
+  };
+
+  const handleConfirmLogout = async () => {
+    setLogoutModalVisible(false);
+    await dispatch(logoutAction());
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Login' }],
+    });
   };
 
   return (
@@ -250,6 +256,17 @@ export default function ProfileScreen({ navigation }: Props) {
           <AppText style={styles.logoutBtnText}>Logout Account</AppText>
         </TouchableOpacity>
       </ScrollView>
+
+      <ConfirmationModal
+        visible={logoutModalVisible}
+        title="Logout"
+        message="Are you sure you want to logout?"
+        confirmText="Logout"
+        cancelText="Cancel"
+        destructive
+        onConfirm={handleConfirmLogout}
+        onClose={() => setLogoutModalVisible(false)}
+      />
     </SafeView>
   );
 }

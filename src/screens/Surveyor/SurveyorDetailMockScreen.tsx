@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Alert, Platform, Linking, Modal, PermissionsAndroid, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image, Platform, Linking, Modal, PermissionsAndroid, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { showToast as showGlobalToast } from '../../store/toastStore';
+import { showToast } from '../../store/actions/toast';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   ArrowRight,
@@ -35,8 +35,6 @@ import {
 
 import { RootStackParamList, AssignmentStatus } from '../../types';
 import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
-import { useToastStore } from '../../store/toastStore';
-import { useMockSurveyorStore } from '../../store/mockSurveyorStore';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
 import { ScrollView } from '../../components/common/ScrollView';
@@ -51,8 +49,9 @@ import {
   formatTimer,
 } from '../../utils';
 import { generateVideoSdkToken } from '../../services/videoSdkService';
-import { AppText, TabBar } from '../../components/common';
-import { useJourneyStore } from '../../store/journeyStore';
+import { AppText, TabBar, ConfirmationModal } from '../../components/common';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 import { JourneySection } from './components/JourneySection';
 import { SurveyorDetailsMockSection } from './components/SurveyorDetailsMockSection';
 
@@ -229,17 +228,12 @@ const MOCK_MEETINGS = [
 
 export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
-  const showToast = useToastStore((s) => s.show);
-
-  // Parameters with fallback
   const routeGrNo = route?.params?.grNo || MOCK_ASSIGNMENT_BASE.grNo;
   const initialStatus: AssignmentStatus = route?.params?.status || 'in_progress';
+  const journeyCount = useSelector((s: RootState) => (s.journey.journeysByGr[routeGrNo] ?? []).length);
 
   // State
   const [activeTab, setActiveTab] = useState<number>(0);
-  const journeyCount = useJourneyStore(
-    (s) => (s.journeysByGr[routeGrNo] ?? []).length
-  );
   const [status, setStatus] = useState<AssignmentStatus>(initialStatus);
   const [selectedSurveyId, setSelectedSurveyId] = useState<number>(101);
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(2540); // 42m 20s
@@ -279,7 +273,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
     };
   }, [status]);
 
-  const mockDocuments = useMockSurveyorStore((s) => s.documents);
+  const mockDocuments = useSelector((s: RootState) => s.mockSurveyor.documents);
   const currentDocs = mockDocuments.filter((doc) => doc.surveyId === selectedSurveyId);
   const isCompleted = status === 'completed';
 
@@ -311,29 +305,10 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
     showToast(`Survey rejected: ${reason}`);
   };
 
+  const [completeModalVisible, setCompleteModalVisible] = useState(false);
+
   const handleComplete = () => {
-    Alert.alert(
-      'Complete Survey',
-      'Are you sure you want to finalize this inspection? This will lock the on-site survey time.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Upload Media First',
-          onPress: () => {
-            navigation.navigate('CaptureMediaMock', { grNo: routeGrNo });
-          },
-        },
-        {
-          text: 'Finalize Survey',
-          style: 'default',
-          onPress: () => {
-            if (timerRef.current) clearInterval(timerRef.current);
-            setStatus('completed');
-            showToast('Survey marked as completed successfully!');
-          },
-        },
-      ]
-    );
+    setCompleteModalVisible(true);
   };
 
   const handleUploadReport = () => {
@@ -351,7 +326,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
         const camGranted = grants[PermissionsAndroid.PERMISSIONS.CAMERA] === PermissionsAndroid.RESULTS.GRANTED;
         const audioGranted = grants[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === PermissionsAndroid.RESULTS.GRANTED;
         if (!camGranted || !audioGranted) {
-          showGlobalToast(
+          showToast(
             'Permissions Required',
             'Camera and Microphone permissions are required to join the live inspection call.',
             'error'
@@ -386,7 +361,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
       });
       setVideoMeetingModalVisible(true);
     } catch (e: any) {
-      showGlobalToast('Error', e?.message || 'Failed to initialize VideoSDK session.', 'error');
+      showToast('Error', e?.message || 'Failed to initialize VideoSDK session.', 'error');
     } finally {
       setMeetingLoading(false);
     }
@@ -681,7 +656,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
                     onPress={() => {
                       if (activePreviewFile?.uri) {
                         Linking.openURL(activePreviewFile.uri).catch(() => {
-                          showGlobalToast('Viewer', 'Unable to open file in external system viewer.', 'error');
+                          showToast('Viewer', 'Unable to open file in external system viewer.', 'error');
                         });
                       }
                     }}
@@ -881,6 +856,26 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
           claimGrNo={videoSdkData.claimGrNo}
         />
       )}
+
+      <ConfirmationModal
+        visible={completeModalVisible}
+        title="Complete Survey"
+        message="Are you sure you want to finalize this inspection? This will lock the on-site survey time."
+        confirmText="Finalize Survey"
+        secondaryActionText="Upload Media First"
+        cancelText="Cancel"
+        onConfirm={() => {
+          setCompleteModalVisible(false);
+          if (timerRef.current) clearInterval(timerRef.current);
+          setStatus('completed');
+          showToast('Survey marked as completed successfully!');
+        }}
+        onSecondaryActionPress={() => {
+          setCompleteModalVisible(false);
+          navigation.navigate('CaptureMediaMock', { grNo: routeGrNo });
+        }}
+        onClose={() => setCompleteModalVisible(false)}
+      />
     </SafeView>
   );
 }

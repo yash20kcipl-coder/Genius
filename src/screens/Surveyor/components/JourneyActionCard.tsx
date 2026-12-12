@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { JourneyItem } from '../../../store/journeyStore';
+import { formatDuration } from '../../../utils';
+import { JourneyItem } from '../../../store/reducers/journey';
 import { MapPin, PlayCircle, StopCircle } from 'lucide-react-native';
 import { AppText, AppTextInput, Button } from '../../../components/common';
 import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing, FontSizes } from '../../../theme';
@@ -12,7 +13,6 @@ export interface JourneyActionCardProps {
   locating: boolean;
   onStartPress: () => void;
   onStopPress: () => void;
-  formattedDuration: string;
   vehicleLabel: string;
 }
 
@@ -27,9 +27,23 @@ export const JourneyActionCard: React.FC<JourneyActionCardProps> = ({
   locating,
   onStartPress,
   onStopPress,
-  formattedDuration,
   vehicleLabel,
 }) => {
+  const [formattedDuration, setFormattedDuration] = useState(() =>
+    activeJourney ? formatDuration(activeJourney.startTime) : '00:00:00'
+  );
+
+  useEffect(() => {
+    if (!activeJourney) {
+      setFormattedDuration('00:00:00');
+      return;
+    }
+    setFormattedDuration(formatDuration(activeJourney.startTime));
+    const interval = setInterval(() => {
+      setFormattedDuration(formatDuration(activeJourney.startTime));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [activeJourney]);
   return (
     <View
       style={[

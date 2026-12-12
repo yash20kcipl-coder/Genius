@@ -2,7 +2,7 @@ import { View, TouchableOpacity, Modal, useWindowDimensions } from 'react-native
 import dayjs from 'dayjs';
 import { pendingStyles } from './styles';
 import { TabView, Route } from 'react-native-tab-view';
-import { showToast } from '../../store/toastStore';
+import { showToast } from '../../store/actions/toast';
 import { TabBar } from '../../components/common/TabBar';
 import { Header } from '../../components/common/Header';
 import { Clock, CheckCircle2 } from 'lucide-react-native';
@@ -52,7 +52,6 @@ const TAB_ROUTES: Route[] = [
 export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
   const layout = useWindowDimensions();
   const dispatch = useDispatch<AppDispatch>();
-  const userId = useSelector((state: RootState) => state.auth.userDetail?.userId);
   const { assignments, statusEnumMap } = useSelector((state: RootState) => state.assignment);
   const [loading, setLoading] = useState(true);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -65,23 +64,23 @@ export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
   const [selectedDeclineItem, setSelectedDeclineItem] = useState<PendingItem | null>(null);
 
   const loadApiAssignments = useCallback(async () => {
-    if (!userId) {
+    if (!(globalThis as any).userId) {
       setLoading(false);
       return;
     }
 
     setLoading(true);
     try {
-      await dispatch(fetchProjectSettingsAction(userId));
+      await dispatch(fetchProjectSettingsAction((globalThis as any).userId));
       const pendingId = statusEnumMap['Appoinment Sent'] || 1;
       const acceptedId = statusEnumMap.Accepted || 5;
-      await dispatch(fetchSurveyRequestsAction(userId, [pendingId, acceptedId]));
+      await dispatch(fetchSurveyRequestsAction((globalThis as any).userId, [pendingId, acceptedId]));
     } catch (err) {
       console.error('Failed to load pending assignments from API:', err);
     } finally {
       setLoading(false);
     }
-  }, [userId, dispatch, statusEnumMap]);
+  }, [dispatch, statusEnumMap]);
 
   useEffect(() => {
     loadApiAssignments();
@@ -115,10 +114,10 @@ export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
   }, [assignments]);
 
   const handleAccept = async (item: PendingItem) => {
-    if (!userId) return;
+    if (!(globalThis as any).userId) return;
     setActionLoadingId(item.id);
     try {
-      const ok = await dispatch(acceptAssignmentAction(userId, item.claimSurveyorInvestigatorId));
+      const ok = await dispatch(acceptAssignmentAction((globalThis as any).userId, item.claimSurveyorInvestigatorId));
       if (ok) {
         showToast('Assignment accepted successfully!');
         await loadApiAssignments();
@@ -140,13 +139,13 @@ export const PendingAssignmentsScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const handleConfirmDecline = async () => {
-    if (!userId || !selectedDeclineItem) return;
+    if (!(globalThis as any).userId || !selectedDeclineItem) return;
     setActionLoadingId(selectedDeclineItem.id);
     setDeclineModalVisible(false);
     try {
       const ok = await dispatch(
         rejectAssignmentAction(
-          userId,
+          (globalThis as any).userId,
           selectedDeclineItem.claimSurveyorInvestigatorId,
           selectedReason
         )

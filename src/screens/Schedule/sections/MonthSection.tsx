@@ -349,14 +349,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
     paddingBottom: 100,
   },
   // ── Overview Summary Banner ──────────────────────────────────
   summaryCard: {
     backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     padding: Spacing.md,
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   summaryMainTitle: {
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   summarySubTitle: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -401,13 +401,13 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: '#DCFCE7',
     paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#86EFAC',
   },
   progressCapsuleText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#15803D',
   },
@@ -416,10 +416,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderWidth: 0.5,
     borderColor: '#F1F5F9',
   },
   metricItem: {
@@ -434,7 +434,6 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: FontSizes.s9,
     color: '#64748B',
-    marginTop: 2,
   },
   metricDivider: {
     width: 1,
@@ -444,9 +443,9 @@ const styles = StyleSheet.create({
   // ── Calendar Grid ────────────────────────────────────────────
   calendarCard: {
     backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     padding: Spacing.md,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#E2E8F0',
     ...Shadow.card,
   },
@@ -454,7 +453,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingBottom: 10,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomColor: '#F1F5F9',
   },
   weekdayText: {
@@ -501,7 +500,7 @@ const styles = StyleSheet.create({
     }),
   },
   dayCellToday: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: Colors.primary,
     backgroundColor: '#EFF6FF',
   },
@@ -531,7 +530,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   countBadgeSelected: {
@@ -543,7 +542,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   countBadgeText: {
-    fontSize: FontSizes.s9,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
     color: Colors.primary,
   },
@@ -575,7 +574,7 @@ const styles = StyleSheet.create({
   // ── Legend ───────────────────────────────────────────────────
   legendWrapper: {
     marginTop: 14,
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
     overflow: 'hidden',
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
@@ -583,7 +582,7 @@ const styles = StyleSheet.create({
   },
   // ── Selected Day Inspector ───────────────────────────────────
   dayInspectorCard: {
-    marginTop: 18,
+    marginTop: 16,
   },
   inspectorHeader: {
     flexDirection: 'row',
@@ -606,13 +605,13 @@ const styles = StyleSheet.create({
   inspectorCountChip: {
     backgroundColor: '#EFF6FF',
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 5,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   inspectorCountChipText: {
-    fontSize: FontSizes.s9,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -622,13 +621,13 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   openTimelineButtonText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },

@@ -58,6 +58,7 @@ export default function SplashScreen({ }: Props) {
 
     const performChecks = async () => {
       await initBaseUrl();
+      if (accessToken) { (globalThis as any).userId = userDetail?.userId || 0; }
       if (accessToken) { (globalThis as any).token = accessToken; }
       if (!isMounted) return;
       await dispatch(checkApkVersion(userDetail?.userId || 0));

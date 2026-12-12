@@ -1,6 +1,6 @@
 import FileViewer from 'react-native-file-viewer';
 import RNFS from 'react-native-fs';
-import { showToast } from '../store/toastStore';
+import { showToast } from '../store/actions/toast';
 
 export const viewFileInApp = async (uri: string, name: string) => {
   if (!uri || uri.startsWith('mock://')) {

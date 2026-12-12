@@ -13,11 +13,10 @@ import {
   useTranscription,
 } from '@videosdk.live/react-native-sdk';
 import { mediaDevices } from '@videosdk.live/react-native-webrtc';
-import {
-  saveMeetingDocument,
-  meetingEnd,
-  saveDocument,
-} from '../services/apiService';
+import { useDispatch } from 'react-redux';
+import { AppDispatch } from '../store/store';
+import { saveDocumentAction } from '../store/actions/document';
+import { saveMeetingDocumentAction, meetingEndAction } from '../store/actions/meeting';
 import RNFS from 'react-native-fs';
 import ViewShot from 'react-native-view-shot';
 import {
@@ -179,6 +178,7 @@ const MeetingRoomView = ({
   recordingWebhookUrl?: string;
   claimGrNo?: string;
 }) => {
+  const dispatch = useDispatch<AppDispatch>();
   const insets = useSafeAreaInsets();
   const isJoinedRef = useRef(false);
   const [currentCaption, setCurrentCaption] = useState<{ name: string; text: string } | null>(null);
@@ -432,7 +432,7 @@ const MeetingRoomView = ({
           }
         }
       }
-      if (i < 2) await new Promise(resolve => setTimeout(resolve, 500));
+      if (i < 2) await new Promise<void>(resolve => setTimeout(resolve, 500));
     }
     return null;
   };
@@ -532,16 +532,18 @@ const MeetingRoomView = ({
       }
 
       console.log('Calling saveDocument API for captured photo...');
-      const docRes = await saveDocument({
-        documentFile: {
-          uri: fileUri,
-          name: fileName,
-          type: 'image/jpeg',
-        },
-        moduleType: 31,
-        documentId: 0,
-        userId: 0,
-      });
+      const docRes = await dispatch(
+        saveDocumentAction({
+          documentFile: {
+            uri: fileUri,
+            name: fileName,
+            type: 'image/jpeg',
+          },
+          moduleType: 31,
+          documentId: 0,
+          userId: 0,
+        })
+      );
 
       let docId: number = 0;
       if (typeof docRes?.data === 'number') {
@@ -555,11 +557,13 @@ const MeetingRoomView = ({
       }
 
       console.log('Calling /api/Meeting/SaveMeetingDocument API with docId:', docId);
-      await saveMeetingDocument({
-        documentId: docId,
-        documentType: 3,
-        meetingId: String(meetingId),
-      });
+      await dispatch(
+        saveMeetingDocumentAction({
+          documentId: docId,
+          documentType: 3,
+          meetingId: String(meetingId),
+        })
+      );
 
       setCapturedDocs((prev) => [
         ...prev,
@@ -643,10 +647,12 @@ const MeetingRoomView = ({
 
   const onEndForAll = async () => {
     try {
-      const res = await meetingEnd({
-        meetingId: meetingId,
-        email: userEmail || '',
-      });
+      const res = await dispatch(
+        meetingEndAction({
+          meetingId: meetingId,
+          email: userEmail || '',
+        })
+      );
 
       if (res?.status || res?.isSuccess || res?.success || res?.status === 200 || !res?.isError) {
         if (typeof end === 'function') {
@@ -766,7 +772,7 @@ const MeetingRoomView = ({
 
   return (
     <SafeAreaView style={styles.roomContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#051717" />
+      <StatusBar barStyle="light-content" />
 
       {/* Top Header */}
       <View style={styles.roomHeader}>
@@ -967,7 +973,7 @@ const MeetingRoomView = ({
       >
         <TouchableWithoutFeedback onPress={() => setWorkspaceOpen(false)}>
           <View style={styles.workspaceOverlayBackdrop}>
-            <TouchableWithoutFeedback onPress={() => {}}>
+            <TouchableWithoutFeedback onPress={() => { }}>
               <View
                 style={[
                   styles.workspaceModalCard,
@@ -1151,7 +1157,7 @@ const MeetingRoomView = ({
       >
         <TouchableWithoutFeedback onPress={hideAlert}>
           <View style={styles.customAlertBackdrop}>
-            <TouchableWithoutFeedback onPress={() => {}}>
+            <TouchableWithoutFeedback onPress={() => { }}>
               <View style={styles.customAlertCard}>
                 <View style={styles.customAlertIconContainer}>
                   {customAlert.type === 'confirm' && (
@@ -1242,9 +1248,9 @@ export const MeetingModal: React.FC<MeetingModalProps> = ({
   recordingWebhookUrl,
   claimGrNo,
 }) => {
-  const [joinedStage, setJoinedStage] = useState(false);
   const [micState, setMicState] = useState(true);
   const [camState, setCamState] = useState(true);
+  const [joinedStage, setJoinedStage] = useState(false);
   const [localStream, setLocalStream] = useState<any>(null);
   const [localStreamUrl, setLocalStreamUrl] = useState<string | null>(null);
 
@@ -1319,7 +1325,7 @@ export const MeetingModal: React.FC<MeetingModalProps> = ({
       {!joinedStage ? (
         // Pre-Call Preview Screen (Screenshot 1 Layout)
         <SafeAreaView style={styles.preCallSafeArea}>
-          <StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
+          <StatusBar barStyle="dark-content" />
 
           <View style={styles.preCallHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -1448,6 +1454,7 @@ export const MeetingModal: React.FC<MeetingModalProps> = ({
             mode: 'SEND_AND_RECV',
             maxResolution: 'hd',
             defaultCamera: 'front',
+            debugMode: false,
           }}
           token={(token || '').trim()}
           joinWithoutUserInteraction
@@ -1511,9 +1518,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   encryptedTagText: {
+    color: '#2563EB',
     fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
-    color: '#2563EB',
   },
   preCallVideoBox: {
     height: 280,

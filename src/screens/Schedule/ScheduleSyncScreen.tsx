@@ -1,23 +1,26 @@
-import { View, StyleSheet, TouchableOpacity, Animated, Easing, ScrollView, Platform } from 'react-native';
 import {
   CheckCircle2,
   RefreshCw,
   FileCheck,
 } from 'lucide-react-native';
+import { AppText } from '../../components/common';
 import { Colors, Spacing, Fonts, FontSizes } from '../../theme';
 import React, { useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import { triggerScheduleSyncAction } from '../../store/actions/schedule';
 import { RootStackParamList } from '../../types';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
-import { useScheduleStore } from '../../store/scheduleStore';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppText } from '../../components/common';
+import { View, StyleSheet, TouchableOpacity, Animated, Easing, ScrollView, Platform } from 'react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ScheduleSync'>;
 
 export const ScheduleSyncScreen: React.FC<Props> = ({ navigation }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const syncState = useSelector((state: RootState) => state.schedule.syncState);
   const [isRotating, setIsRotating] = useState(false);
-  const { syncState, triggerSync } = useScheduleStore();
   const spinValue = useRef(new Animated.Value(0)).current;
 
   const handleSync = async () => {
@@ -31,7 +34,7 @@ export const ScheduleSyncScreen: React.FC<Props> = ({ navigation }) => {
       })
     ).start();
 
-    await triggerSync();
+    await dispatch(triggerScheduleSyncAction());
 
     spinValue.stopAnimation();
     spinValue.setValue(0);

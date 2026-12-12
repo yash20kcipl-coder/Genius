@@ -1,17 +1,16 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/common';
-import { JourneyItem } from '../../../store/journeyStore';
+import { Clock, Navigation } from 'lucide-react-native';
+import { JourneyItem } from '../../../store/reducers/journey';
 import { formatDistance } from '../../../utils/locationHelper';
-import { Clock, Navigation, Trash2 } from 'lucide-react-native';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing, FontSizes } from '../../../theme';
 
 export interface JourneyCardProps {
   journey: JourneyItem;
   vehicleLabel: string;
   formattedDuration: string;
-  onDelete: (journeyId: string) => void;
 }
 
 /**
@@ -21,7 +20,6 @@ export const JourneyCard: React.FC<JourneyCardProps> = ({
   journey,
   vehicleLabel,
   formattedDuration,
-  onDelete,
 }) => {
   const isLive = journey.status === 'in_progress';
 
@@ -57,15 +55,6 @@ export const JourneyCard: React.FC<JourneyCardProps> = ({
               {isLive ? 'Active' : 'Completed'}
             </AppText>
           </View>
-
-          {!isLive && (
-            <TouchableOpacity
-              onPress={() => onDelete(journey.id)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Trash2 size={16} color={Colors.textMuted} />
-            </TouchableOpacity>
-          )}
         </View>
       </View>
 

@@ -234,13 +234,13 @@ export const WeekSection: React.FC<WeekSectionProps> = ({
               return (
                 <TouchableOpacity
                   key={d.dateStr}
+                  activeOpacity={0.7}
+                  onPress={() => setSelectedDate(d.dateStr)}
                   style={[
                     styles.dayHeaderCell,
                     isSelected && styles.selectedHeaderCell,
                     d.isToday && !isSelected && styles.todayHeaderCell,
                   ]}
-                  onPress={() => setSelectedDate(d.dateStr)}
-                  activeOpacity={0.7}
                 >
                   <AppText
                     style={[
@@ -407,11 +407,11 @@ export const WeekSection: React.FC<WeekSectionProps> = ({
           </View>
 
           {/* Visit Cards List for Selected Day */}
-          {selectedDayVisits.length === 0 ? (
+          {selectedDayVisits.length == 0 ? (
             <NoData
+              style={{ paddingVertical: 20 }}
               title="No Visits for this Day"
               message="No survey inspection calls are scheduled on this date. Select another day on the calendar grid."
-              style={{ paddingVertical: 20 }}
             />
           ) : (
             <View style={styles.cardsList}>
@@ -439,16 +439,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   scrollContent: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
     paddingBottom: 100,
   },
   // ── Overview Summary Banner ──────────────────────────────────
   summaryCard: {
-    borderWidth: .5,
+    borderWidth: 0.5,
     marginBottom: 14,
     padding: Spacing.md,
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     borderColor: '#E2E8F0',
     backgroundColor: Colors.white,
     ...Shadow.card,
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   summaryMainTitle: {
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   summarySubTitle: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     color: '#64748B',
     fontFamily: Fonts.medium,
   },
@@ -491,13 +491,13 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: '#DCFCE7',
     paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#86EFAC',
   },
   progressCapsuleText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#15803D',
   },
@@ -506,10 +506,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderWidth: 0.5,
     borderColor: '#F1F5F9',
   },
   metricItem: {
@@ -524,7 +524,6 @@ const styles = StyleSheet.create({
   metricLabel: {
     fontSize: FontSizes.s9,
     color: '#64748B',
-    marginTop: 2,
   },
   metricDivider: {
     width: 1,
@@ -533,19 +532,19 @@ const styles = StyleSheet.create({
   },
   // ── Grid Matrix ──────────────────────────────────────────────
   gridCard: {
-    borderWidth: 1,
+    borderWidth: 0.5,
     overflow: 'hidden',
-    borderRadius: Radius.lg,
+    borderRadius: Radius.xl,
     borderColor: '#E2E8F0',
     backgroundColor: Colors.white,
     ...Shadow.card,
   },
   headerRow: {
+    paddingVertical: 5,
     flexDirection: 'row',
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomColor: '#E2E8F0',
     backgroundColor: '#FAFCFF',
-    paddingVertical: 8,
   },
   timeAxisGutter: {
     width: 44,
@@ -554,12 +553,12 @@ const styles = StyleSheet.create({
   },
   dayHeaderCell: {
     flex: 1,
+    borderRadius: 10,
+    paddingVertical: 6,
+    marginHorizontal: 1,
+    paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 2,
-    borderRadius: 10,
-    marginHorizontal: 1,
   },
   selectedHeaderCell: {
     backgroundColor: Colors.primary,
@@ -576,16 +575,16 @@ const styles = StyleSheet.create({
     }),
   },
   todayHeaderCell: {
-    borderWidth: 1.5,
+    borderWidth: 0,
     borderColor: Colors.primary,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#e4f0feff',
   },
   dayHeaderText: {
-    fontSize: FontSizes.s9,
-    fontFamily: Fonts.bold,
     color: '#64748B',
-    textTransform: 'uppercase',
     letterSpacing: 0.3,
+    fontSize: FontSizes.s8,
+    fontFamily: Fonts.bold,
+    textTransform: 'uppercase',
   },
   selectedHeaderText: {
     color: '#FFFFFF',
@@ -596,7 +595,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
   },
   dayNumberText: {
-    fontSize: FontSizes.md,
+    fontSize: FontSizes.sm,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     marginTop: 1,
@@ -610,14 +609,14 @@ const styles = StyleSheet.create({
   visitCountIndicator: {
     width: 4,
     height: 4,
+    marginTop: 3,
     borderRadius: 2,
     backgroundColor: Colors.primary,
-    marginTop: 3,
   },
   slotRow: {
     flexDirection: 'row',
     height: 48,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.5,
     borderBottomColor: '#F1F5F9',
     alignItems: 'center',
   },
@@ -629,7 +628,7 @@ const styles = StyleSheet.create({
   gridCell: {
     flex: 1,
     height: '100%',
-    borderLeftWidth: 1,
+    borderLeftWidth: 0.5,
     borderLeftColor: '#F1F5F9',
     padding: 2,
     justifyContent: 'center',
@@ -641,7 +640,7 @@ const styles = StyleSheet.create({
   visitPillBlock: {
     width: '94%',
     minHeight: 28,
-    borderRadius: 6,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -655,7 +654,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   visitPillText: {
-    fontSize: FontSizes.s9,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
     letterSpacing: -0.2,
   },
@@ -678,22 +677,22 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   statusMicroDot: {
-    width: 4.5,
-    height: 4.5,
-    borderRadius: 2.5,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
   },
   // ── Legend ───────────────────────────────────────────────────
   legendWrapper: {
     marginTop: 14,
-    borderWidth: .5,
+    borderWidth: 0.5,
     overflow: 'hidden',
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
     borderColor: '#E2E8F0',
     ...Shadow.card,
   },
   // ── Selected Day Inspector ───────────────────────────────────
   dayInspectorCard: {
-    marginTop: 18,
+    marginTop: 16,
   },
   inspectorHeader: {
     flexDirection: 'row',
@@ -716,13 +715,13 @@ const styles = StyleSheet.create({
   inspectorCountChip: {
     backgroundColor: '#EFF6FF',
     paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 5,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   inspectorCountChipText: {
-    fontSize: FontSizes.s9,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },
@@ -732,13 +731,13 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#DBEAFE',
   },
   openTimelineButtonText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: Colors.primary,
   },

@@ -1,14 +1,3 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { MoreVertical } from 'lucide-react-native';
-import { RootStackParamList } from '../../types';
-import { VisitStatus } from '../../types/schedule';
-import { useToastStore } from '../../store/toastStore';
-import { Header } from '../../components/common/Header';
-import { SafeView } from '../../components/common/SafeView';
-import { useScheduleStore } from '../../store/scheduleStore';
-import { ScrollView } from '../../components/common/ScrollView';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   makePhoneCall,
   sendSMS,
@@ -26,15 +15,28 @@ import {
   StatusSelectionModal,
   OptionsMenuModal,
 } from './components';
-import { SCHEDULE_MOCK_VISITS } from '../Schedule/mockData';
 import { styles } from './styles';
+import React, { useState } from 'react';
+import { RootStackParamList } from '../../types';
+import { MoreVertical } from 'lucide-react-native';
+import { VisitStatus } from '../../types/schedule';
+import { showToast } from '../../store/actions/toast';
+import { View, TouchableOpacity } from 'react-native';
+import { Header } from '../../components/common/Header';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import { SafeView } from '../../components/common/SafeView';
+import { SCHEDULE_MOCK_VISITS } from '../Schedule/mockData';
+import { ScrollView } from '../../components/common/ScrollView';
+import { updateVisitStatusAction } from '../../store/actions/schedule';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ScheduleVisitDetail'> | NativeStackScreenProps<RootStackParamList, 'VisitDetail'>;
 
 export const VisitDetailScreen = ({ navigation, route }: Props) => {
+  const dispatch = useDispatch<AppDispatch>();
   const visitId = route.params?.visitId;
-  const { visits, updateVisitStatus } = useScheduleStore();
-  const showToast = useToastStore((s) => s.show);
+  const visits = useSelector((state: RootState) => state.schedule.visits);
 
   // Match by id or claimId, or fallback to mock visits
   const foundVisit = visits.find((v) => v.id === visitId || v.claimId === visitId);
@@ -72,7 +74,7 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
 
   const handleSelectStatus = (newStatus: VisitStatus) => {
     setCurrentStatus(newStatus);
-    updateVisitStatus(visit.id, newStatus);
+    dispatch(updateVisitStatusAction(visit.id, newStatus));
     setStatusModalVisible(false);
     showToast(`Visit status updated to ${newStatus.replace('_', ' ').toUpperCase()}`);
   };

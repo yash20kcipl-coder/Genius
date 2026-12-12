@@ -61,15 +61,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   travelPill: {
+    gap: 8,
+    borderWidth: .5,
+    borderRadius: 20,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#F8FAFC',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 1,
     borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
   },
   travelIconWrap: {
     width: 24,
@@ -80,8 +80,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   travelText: {
-    fontSize: FontSizes.xs,
     color: '#475569',
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.medium,
   },
   travelHighlight: {
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 4,
     borderRadius: 10,
   },
   trafficNormal: {
@@ -106,12 +106,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEE2E2',
   },
   trafficDot: {
-    width: 5,
-    height: 5,
+    width: 4,
+    height: 4,
     borderRadius: 2.5,
   },
   trafficText: {
-    fontSize: FontSizes.s9,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.bold,
   },
 });

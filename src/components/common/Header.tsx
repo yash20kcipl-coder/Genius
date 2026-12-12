@@ -23,6 +23,8 @@ export interface HeaderProps {
   rightAction?: React.ReactNode;
   /** Alias for rightAction */
   rightComponent?: React.ReactNode;
+  /** Alias for leftComponent */
+  LeftComponent?: React.ReactNode;
   /** Whether to center the title horizontally (default: false) */
   centerTitle?: boolean;
   /** Header visual variant: 'primary' (Deep Brand Navy #1A3C8F), 'surface' (white), or 'transparent' */
@@ -57,7 +59,8 @@ export const Header: React.FC<HeaderProps> = ({
   style,
   titleStyle,
   subtitleStyle,
-  statusBarHidden = false
+  statusBarHidden = false,
+  LeftComponent = null
 }) => {
   const navigation = useNavigation();
   const { top } = useSafeAreaInsets()
@@ -139,6 +142,11 @@ export const Header: React.FC<HeaderProps> = ({
             </TouchableOpacity>
           )}
         </View>
+        {LeftComponent &&
+          <View style={[styles.sideSlot, styles.leftSlot]}>
+            {LeftComponent}
+          </View>
+        }
 
         <View style={styles.centerSlot}>{renderTitle()}</View>
 
@@ -152,19 +160,22 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <View style={[styles.container, statusBarHidden && { paddingTop: top + 10 }, containerDynamicStyle, style]}>
       <View style={styles.leftContainer}>
+        {LeftComponent &&
+          <View style={[styles.sideSlot, styles.leftSlot]}>
+            {LeftComponent}
+          </View>
+        }
         {showBack && (
           <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleBack}
             style={[
               styles.backButton,
               isPrimary && styles.backButtonPrimary,
             ]}
-            activeOpacity={0.7}
-            onPress={handleBack}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            {backIcon || (
-              <ChevronLeft size={22} color={resolvedIconColor} strokeWidth={2.4} />
-            )}
+            {backIcon || (<ChevronLeft size={22} color={resolvedIconColor} strokeWidth={2.4} />)}
           </TouchableOpacity>
         )}
         {renderTitle()}
@@ -196,7 +207,7 @@ const styles = StyleSheet.create({
     }),
   },
   leftContainer: {
-    gap: 12,
+    gap: 8,
     flex: 1,
     marginRight: 8,
     flexDirection: 'row',
@@ -221,13 +232,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titleText: {
+    color: '#0F172A',
     fontSize: FontSizes.lg,
     fontFamily: Fonts.bold,
-    color: '#0F172A',
-    letterSpacing: -0.2,
   },
   subtitleText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.regular,
     color: Colors.textSecondary,
   },
@@ -246,6 +256,10 @@ const styles = StyleSheet.create({
   },
   rightSlot: {
     alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  leftSlot: {
+    alignItems: 'flex-start',
     justifyContent: 'center',
   },
 });

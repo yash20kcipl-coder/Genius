@@ -3,16 +3,19 @@ import {
   JourneyLocationPoint,
   TravelVehicleMode,
 } from '../../utils/locationHelper';
-
+export const STOP_JOURNEY = 'STOP_JOURNEY';
 export const INIT_JOURNEYS = 'INIT_JOURNEYS';
 export const START_JOURNEY = 'START_JOURNEY';
-export const STOP_JOURNEY = 'STOP_JOURNEY';
-export const DELETE_JOURNEY = 'DELETE_JOURNEY';
+export const SET_JOURNEY_LOADING = 'SET_JOURNEY_LOADING';
+export const SET_JOURNEYS_FOR_GR = 'SET_JOURNEYS_FOR_GR';
+export const SET_SELECTED_JOURNEY = 'SET_SELECTED_JOURNEY';
 
 export type JourneyStatus = 'in_progress' | 'completed';
 
 export interface JourneyItem {
   id: string;
+  journeyId?: number;
+  surveyId?: number;
   grNo: string;
   title: string;
   status: JourneyStatus;
@@ -27,10 +30,14 @@ export interface JourneyItem {
 
 export interface JourneyState {
   journeysByGr: Record<string, JourneyItem[]>;
+  selectedJourney: JourneyItem | null;
+  loading: boolean;
 }
 
 const initialState: JourneyState = {
   journeysByGr: {},
+  selectedJourney: null,
+  loading: false,
 };
 
 const journeyReducer = (state = initialState, action: any): JourneyState => {
@@ -80,16 +87,29 @@ const journeyReducer = (state = initialState, action: any): JourneyState => {
         },
       };
     }
-    case DELETE_JOURNEY: {
-      const { grNo, journeyId } = action.payload;
+    case SET_JOURNEY_LOADING:
+      return {
+        ...state,
+        loading: action.payload,
+      };
+    case SET_JOURNEYS_FOR_GR: {
+      const { grNo, journeys } = action.payload;
+      const activeLocal = (state.journeysByGr[grNo] ?? []).filter(
+        (j) => j.status === 'in_progress'
+      );
       return {
         ...state,
         journeysByGr: {
           ...state.journeysByGr,
-          [grNo]: (state.journeysByGr[grNo] ?? []).filter((j) => j.id !== journeyId),
+          [grNo]: [...activeLocal, ...journeys],
         },
       };
     }
+    case SET_SELECTED_JOURNEY:
+      return {
+        ...state,
+        selectedJourney: action.payload,
+      };
     default:
       return state;
   }

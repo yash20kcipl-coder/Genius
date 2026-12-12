@@ -1,5 +1,5 @@
 import { Linking, Platform } from 'react-native';
-import { showToast } from '../store/toastStore';
+import { showToast } from '../store/actions/toast';
 
 export interface MapLocationInput {
   address?: string;

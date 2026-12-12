@@ -6,7 +6,7 @@ import {
 } from '../reducers/auth';
 import { AppDispatch } from '../store';
 import { Platform } from 'react-native';
-import { showToast } from '../toastStore';
+import { showToast } from './toast';
 import apiClient from '../../api/apiClient';
 import DeviceInfo from 'react-native-device-info';
 import { setBaseUrl } from '../../config/apiConfig';
@@ -214,7 +214,9 @@ export const setAuthDataAction = (params: {
     };
 
     try {
+      (globalThis as any).userId = userDetail.userId;
       (globalThis as any).token = params.accessToken;
+
       await Storage.saveString(STORAGE_KEYS.TOKEN, params.accessToken);
       if (params.refreshToken) {
         await Storage.saveString(STORAGE_KEYS.REFRESH_TOKEN, params.refreshToken);
@@ -238,6 +240,7 @@ export const setAuthDataAction = (params: {
 export const logoutAction = () => {
   return async (dispatch: AppDispatch) => {
     try {
+      (globalThis as any).userId = 0;
       (globalThis as any).token = null;
       await Storage.clearAll();
       await clearBiometricState();

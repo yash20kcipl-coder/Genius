@@ -10,8 +10,6 @@ import moment from 'moment';
 import { styles } from './styles';
 import {
   CalendarDayItem,
-  DASHBOARD_HERO_DEMO_DATA,
-  USE_DASHBOARD_HERO_DEMO,
 } from './mockData';
 import React, { useCallback, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -68,9 +66,9 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
 
   const onRefresh = useCallback(
     (isRefresh = false) => {
-      dispatch(fetchDashboardDataAction(user.userDetail?.userId, isRefresh));
+      dispatch(fetchDashboardDataAction((globalThis as any).userId, isRefresh));
     },
-    [dispatch, user.userDetail?.userId]
+    [dispatch]
   );
 
   useFocusEffect(
@@ -79,18 +77,15 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     }, [onRefresh])
   );
 
-
-  const effectiveTodaySchedule = !USE_DASHBOARD_HERO_DEMO ? DASHBOARD_HERO_DEMO_DATA : todaySchedule;
-
   return (
     <SafeView hideTop style={styles.safeArea}>
       {/* 1. Header with Executive Brand Navy, Greeting, and Next Stop Hero */}
       <DashboardHeader
         isRefreshing={isSyncing}
-        todaySchedule={effectiveTodaySchedule}
+        todaySchedule={todaySchedule}
         onRefreshPress={() => onRefresh(true)}
         onPrimaryActionPress={(variant) => {
-          const visitId = (effectiveTodaySchedule as any).visitId;
+          const visitId = (todaySchedule as any).visitId;
           if (variant === 'today_visits' || variant === 'next_visit') {
             navigation.navigate('ScheduleVisitDetail', visitId ? { visitId } : undefined);
           } else {
@@ -104,18 +99,18 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
           if (variant === 'today_visits') {
             startNavigation(
               {
-                latitude: effectiveTodaySchedule.nextVisitLatitude,
-                longitude: effectiveTodaySchedule.nextVisitLongitude,
+                latitude: todaySchedule.nextVisitLatitude,
+                longitude: todaySchedule.nextVisitLongitude,
                 address:
-                  effectiveTodaySchedule.nextVisitAddress ||
-                  effectiveTodaySchedule.nextVisitLocation,
+                  todaySchedule.nextVisitAddress ||
+                  todaySchedule.nextVisitLocation,
               },
-              effectiveTodaySchedule.nextVisitLocation || 'Next Stop'
+              todaySchedule.nextVisitLocation || 'Next Stop'
             );
           } else if (variant === 'next_visit') {
             navigation.navigate('Schedule', {
               selectedDate:
-                effectiveTodaySchedule.nextVisitDate ||
+                todaySchedule.nextVisitDate ||
                 moment().add(1, 'day').format('YYYY-MM-DD'),
               initialView: 'day',
             });

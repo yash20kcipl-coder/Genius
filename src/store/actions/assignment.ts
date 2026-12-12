@@ -7,14 +7,12 @@ import {
   SET_ASSIGNMENTS_LOADING,
   SET_LAST_SYNC,
 } from '../reducers/assignment';
+import { Platform } from 'react-native';
+import apiClient from '../../api/apiClient';
 import {
-  getSurveyRequests,
-  getEnumBundle,
-  surveyAcceptReject,
-  startSurvey,
-  getSurveysByInvestigatorId,
-  endSurvey,
-  fetchProjectSettings as fetchProjectSettingsApi,
+  getCurrentUserId,
+  getDeviceDetails,
+  getLogDetails,
 } from '../../services/apiService';
 import { AppDispatch, RootState } from '../store';
 import { Assignment, AssignmentStatus } from '../../types';
@@ -78,7 +76,16 @@ export function formatDateTime(dateStr?: string | null): string {
 export const fetchProjectSettingsAction = (userId = 0) => {
   return async (dispatch: AppDispatch) => {
     try {
-      const res = await fetchProjectSettingsApi(userId);
+      const effectiveUserId = getCurrentUserId(userId);
+      const { deviceName, deviceModel } = getDeviceDetails();
+      const response = await apiClient.post('/api/mobile/App/ProjectSettings', {
+        userId: effectiveUserId,
+        platform: Platform.OS,
+        deviceName,
+        deviceModel,
+        devicePlatform: Platform.OS,
+      });
+      const res = response.data;
       if (res && res.status && res.data) {
         const isRequired =
           typeof res.data.isSurveyorApprovalRequired === 'boolean'
@@ -95,7 +102,13 @@ export const fetchProjectSettingsAction = (userId = 0) => {
 export const fetchStatusEnumsAction = () => {
   return async (dispatch: AppDispatch) => {
     try {
-      const res = await getEnumBundle({ claimSurveyorInvestigatorStatus: true });
+      const response = await apiClient.post('/api/Bundle/GetEnumBundle', {
+        req: {
+          claimSurveyorInvestigatorStatus: true,
+        },
+        log: getLogDetails(),
+      });
+      const res = response.data;
       if (res && res.status && res.data) {
         const list = res.data['Claim Surveyor Investigator Status'] || [];
         const map: { [name: string]: number } = {};
@@ -133,8 +146,27 @@ export const fetchSurveyRequestsAction = (userId: number, status: number | numbe
       let rawData: any[] = [];
       let firstResponse: any = null;
 
+      const fetchStatusRequests = async (statusCode: number) => {
+        const response = await apiClient.post(
+          '/api/mobile/Survey/GetSurveyRequestsByUserAndBranch',
+          {
+            req: {
+              skipRecords: '0',
+              takeRecords: '10',
+              isExport: true,
+              searchTerm: '',
+              branchOfficeId: 0,
+              userId,
+              status: statusCode,
+            },
+            log: getLogDetails(userId),
+          }
+        );
+        return response.data;
+      };
+
       if (Array.isArray(status)) {
-        const responses = await Promise.all(status.map((s) => getSurveyRequests(userId, s)));
+        const responses = await Promise.all(status.map((s) => fetchStatusRequests(s)));
         responses.forEach((res) => {
           if (res && res.status && Array.isArray(res.data)) {
             rawData = [...rawData, ...res.data];
@@ -144,7 +176,7 @@ export const fetchSurveyRequestsAction = (userId: number, status: number | numbe
           }
         });
       } else {
-        const res = await getSurveyRequests(userId, status);
+        const res = await fetchStatusRequests(status);
         if (res && res.status && Array.isArray(res.data)) {
           rawData = res.data;
           firstResponse = res;
@@ -269,12 +301,16 @@ export const acceptAssignmentAction = (userId: number, investigatorId: number) =
       }
 
       const statusId = enumMap.Accepted || 5;
-      const res = await surveyAcceptReject({
-        claimSurveyorInvestigatorId: investigatorId,
-        userId,
-        status: statusId,
-        reason: '',
+      const response = await apiClient.post('/api/mobile/Survey/SurveyAcceptReject', {
+        req: {
+          claimSurveyorInvestigatorId: investigatorId,
+          userId,
+          status: statusId,
+          reason: '',
+        },
+        log: getLogDetails(userId),
       });
+      const res = response.data;
 
       if (res && res.status) {
         dispatch({
@@ -300,12 +336,16 @@ export const setInProgressAction = (id: string) => {
     try {
       const assignment = getState().assignment.assignments.find((a) => a.id === id);
       const activeSurveyId = assignment?.surveyId || 0;
-      const res = await startSurvey({
-        surveyId: activeSurveyId,
-        claimSurveyorInvestigatorId: Number(id),
-        date: new Date().toISOString(),
-        remark: '',
+      const response = await apiClient.post('/api/mobile/Survey/StartSurvey', {
+        req: {
+          surveyId: activeSurveyId,
+          claimSurveyorInvestigatorId: Number(id),
+          date: new Date().toISOString(),
+          remark: '',
+        },
+        log: getLogDetails(),
       });
+      const res = response.data;
       if (res && res.status) {
         let returnedSurveyId = activeSurveyId;
         if (res.data) {
@@ -344,12 +384,16 @@ export const completeAssignmentAction = (id: string) => {
     try {
       const assignment = getState().assignment.assignments.find((a) => a.id === id);
       const activeSurveyId = assignment?.surveyId || 0;
-      const res = await endSurvey({
-        surveyId: activeSurveyId,
-        claimSurveyorInvestigatorId: Number(id),
-        date: new Date().toISOString(),
-        remark: '',
+      const response = await apiClient.post('/api/mobile/Survey/EndSurvey', {
+        req: {
+          surveyId: activeSurveyId,
+          claimSurveyorInvestigatorId: Number(id),
+          date: new Date().toISOString(),
+          remark: '',
+        },
+        log: getLogDetails(),
       });
+      const res = response.data;
       if (res && res.status) {
         dispatch({
           type: UPDATE_ASSIGNMENT_ITEM,
@@ -382,12 +426,16 @@ export const rejectAssignmentAction = (userId: number, investigatorId: number, r
       }
 
       const statusId = enumMap.Rejected || 6;
-      const res = await surveyAcceptReject({
-        claimSurveyorInvestigatorId: investigatorId,
-        userId,
-        status: statusId,
-        reason,
+      const response = await apiClient.post('/api/mobile/Survey/SurveyAcceptReject', {
+        req: {
+          claimSurveyorInvestigatorId: investigatorId,
+          userId,
+          status: statusId,
+          reason,
+        },
+        log: getLogDetails(userId),
       });
+      const res = response.data;
 
       if (res && res.status) {
         dispatch({
@@ -411,7 +459,11 @@ export const rejectAssignmentAction = (userId: number, investigatorId: number, r
 export const fetchSurveyDetailsAction = (id: string) => {
   return async (dispatch: AppDispatch, getState: () => RootState) => {
     try {
-      const res = await getSurveysByInvestigatorId(Number(id));
+      const response = await apiClient.post('/api/mobile/Survey/GetSurveysbySurveyorInvestigatorId', {
+        req: { id: Number(id) },
+        log: getLogDetails(),
+      });
+      const res = response.data;
       if (res && res.status && Array.isArray(res.data) && res.data.length > 0) {
         const surveysList = res.data;
         const currentSurvey =
@@ -456,12 +508,16 @@ export const endSurveyActionThunk = (id: string, remark: string) => {
     try {
       const assignment = getState().assignment.assignments.find((a) => a.id === id);
       const activeSurveyId = assignment?.surveyId || 0;
-      const res = await endSurvey({
-        surveyId: activeSurveyId,
-        claimSurveyorInvestigatorId: Number(id),
-        date: new Date().toISOString(),
-        remark,
+      const response = await apiClient.post('/api/mobile/Survey/EndSurvey', {
+        req: {
+          surveyId: activeSurveyId,
+          claimSurveyorInvestigatorId: Number(id),
+          date: new Date().toISOString(),
+          remark,
+        },
+        log: getLogDetails(),
       });
+      const res = response.data;
 
       if (res && res.status) {
         dispatch({

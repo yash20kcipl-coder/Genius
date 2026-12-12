@@ -1,12 +1,19 @@
-import React, { useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Animated, PanResponder, Platform } from 'react-native';
-import { showToast } from '../../store/toastStore';
-import Svg, { Path, Circle } from 'react-native-svg';
-import { Assignment } from '../../types';
-import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../theme';
-import { useAssignmentStore, useAuthStore } from '../../store';
-import RejectReasonModal from './RejectReasonModal';
 import { AppText } from './AppText';
+import {
+  acceptAssignmentAction,
+  rejectAssignmentAction,
+  setInProgressAction,
+  completeAssignmentAction,
+} from '../../store/actions/assignment';
+import { Assignment } from '../../types';
+import { Fonts, FontSizes } from '../../theme';
+import React, { useRef, useState } from 'react';
+import RejectReasonModal from './RejectReasonModal';
+import Svg, { Path, Circle } from 'react-native-svg';
+import { showToast } from '../../store/actions/toast';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import { View, StyleSheet, TouchableOpacity, Animated, PanResponder, Platform } from 'react-native';
 
 interface Props {
   assignment: Assignment;
@@ -56,12 +63,10 @@ const PlayCircleIcon = ({ color = '#FFFFFF', size = 18 }: { color?: string; size
 );
 
 export default function AssignmentCard({ assignment, onPress, showRejectButton = true }: Props) {
-  const acceptAssignment = useAssignmentStore((s) => s.acceptAssignment);
-  const rejectAssignment = useAssignmentStore((s) => s.rejectAssignment);
-  const setInProgress = useAssignmentStore((s) => s.setInProgress);
-  const completeAssignment = useAssignmentStore((s) => s.completeAssignment);
-  const isSurveyorApprovalRequired = useAssignmentStore((s) => s.isSurveyorApprovalRequired);
-  const userId = useAuthStore((s) => s.userId);
+  const dispatch = useDispatch<AppDispatch>();
+  const isSurveyorApprovalRequired = useSelector(
+    (state: RootState) => state.assignment.isSurveyorApprovalRequired
+  );
 
   const slideX = useRef(new Animated.Value(0)).current;
   const [accepted, setAccepted] = useState(assignment.status === 'accepted');
@@ -69,9 +74,9 @@ export default function AssignmentCard({ assignment, onPress, showRejectButton =
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
 
   const handleRejectSubmit = async (reason: string) => {
-    if (userId) {
+    if ((globalThis as any).userId) {
       setRejectModalVisible(false);
-      await rejectAssignment(userId, Number(assignment.id), reason);
+      await dispatch(rejectAssignmentAction((globalThis as any).userId, Number(assignment.id), reason));
     }
   };
 
@@ -94,7 +99,7 @@ export default function AssignmentCard({ assignment, onPress, showRejectButton =
           useNativeDriver: true,
         }).start(async () => {
           if (!isSurveyorApprovalRequired) {
-            const errorMsg = await setInProgress(assignment.id);
+            const errorMsg = await dispatch(setInProgressAction(assignment.id));
             if (!errorMsg) {
               onPress();
             } else {
@@ -104,8 +109,8 @@ export default function AssignmentCard({ assignment, onPress, showRejectButton =
               }).start();
             }
           } else {
-            if (userId) {
-              const success = await acceptAssignment(userId, Number(assignment.id));
+            if ((globalThis as any).userId) {
+              const success = await dispatch(acceptAssignmentAction((globalThis as any).userId, Number(assignment.id)));
               if (success) {
                 setAccepted(true);
               } else {
@@ -146,14 +151,14 @@ export default function AssignmentCard({ assignment, onPress, showRejectButton =
     (assignment.status === 'accepted' || (assignment.status === 'pending' && !isSurveyorApprovalRequired));
 
   const handleStartPress = async () => {
-    const errorMsg = await setInProgress(assignment.id);
+    const errorMsg = await dispatch(setInProgressAction(assignment.id));
     if (!errorMsg) {
       onPress();
     }
   };
 
   const handleCompletePress = async () => {
-    const errorMsg = await completeAssignment(assignment.id);
+    const errorMsg = await dispatch(completeAssignmentAction(assignment.id));
     if (errorMsg) {
       showToast('Error', errorMsg, 'error');
     } else {

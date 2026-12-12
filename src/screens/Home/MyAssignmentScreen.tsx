@@ -28,14 +28,13 @@ type TabStatus = 'in_progress' | 'pending' | 'completed';
 export default function MyAssignmentScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
-  const userId = useSelector((state: RootState) => state.auth.userDetail?.userId);
-  const { assignments, statusEnumMap } = useSelector((state: RootState) => state.assignment);
-  const [activeTab, setActiveTab] = useState<TabStatus>('in_progress');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabStatus>('in_progress');
+  const { assignments, statusEnumMap } = useSelector((state: RootState) => state.assignment);
 
   const loadAssignments = useCallback(async (isPullRefresh = false) => {
-    if (!userId) return;
+    if (!(globalThis as any).userId) return;
     if (isPullRefresh) {
       setRefreshing(true);
     } else {
@@ -43,22 +42,21 @@ export default function MyAssignmentScreen({ navigation }: Props) {
     }
 
     try {
-      await dispatch(fetchProjectSettingsAction(userId));
+      await dispatch(fetchProjectSettingsAction((globalThis as any).userId));
       const pendingId = statusEnumMap['Appoinment Sent'] || 1;
       const completedId = statusEnumMap.Completed || 2;
       const inProgressId = statusEnumMap.InProgress || 3;
       const acceptedId = statusEnumMap.Accepted || 5;
 
-      await dispatch(
-        fetchSurveyRequestsAction(userId, [acceptedId, inProgressId, pendingId, completedId])
-      );
+      await dispatch(fetchSurveyRequestsAction((globalThis as any).userId,
+        [acceptedId, inProgressId, pendingId, completedId]));
     } catch (err) {
       console.error('Failed to load assignments:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [userId, dispatch, statusEnumMap]);
+  }, [dispatch, statusEnumMap]);
 
   useFocusEffect(
     useCallback(() => {

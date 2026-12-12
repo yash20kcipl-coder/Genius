@@ -1,8 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Platform, Linking, Modal, PermissionsAndroid, ActivityIndicator } from 'react-native';
-import { showToast as showGlobalToast } from '../../store/toastStore';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+import {
+  makePhoneCall,
+  sendSMS,
+  openMapLocation,
+  startNavigation,
+  formatTimer,
+} from '../../utils';
 import {
   ArrowRight,
   Calendar,
@@ -30,36 +33,41 @@ import {
   AlertTriangle,
   RotateCcw,
 } from 'lucide-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { RootStackParamList, AssignmentStatus } from '../../types';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
-import { useAssignmentStore, useAuthStore } from '../../store';
-import { useToastStore } from '../../store/toastStore';
-import { Header } from '../../components/common/Header';
-import { SafeView } from '../../components/common/SafeView';
-import { ScrollView } from '../../components/common/ScrollView';
-import RejectReasonModal from '../../components/common/RejectReasonModal';
-import MeetingModal from '../../components/MeetingModal';
+import { getAllClaimJIRDocumentBySurveyIdAction } from '../../store/actions/document';
 import {
-  getAllClaimJIRDocumentBySurveyId,
-  getMeetingListByClaimIdMobile,
-  getMeetingToken,
-} from '../../services/apiService';
-import { generateVideoSdkToken } from '../../services/videoSdkService';
-import { viewFileInApp, formatUploadedDate } from '../../services/fileViewerService';
-import { checkInternetConnection } from '../../services/offlineSyncService';
+  getMeetingListByClaimIdMobileAction,
+  getMeetingTokenAction,
+} from '../../store/actions/meeting';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import {
+  setInProgressAction,
+  acceptAssignmentAction,
+  rejectAssignmentAction,
+  fetchSurveyDetailsAction,
+} from '../../store/actions/assignment';
 import { getBaseUrl } from '../../config/apiConfig';
-import {
-  makePhoneCall,
-  sendSMS,
-  openMapLocation,
-  startNavigation,
-  formatTimer,
-} from '../../utils';
+import { showToast } from '../../store/actions/toast';
+import { Header } from '../../components/common/Header';
+import MeetingModal from '../../components/MeetingModal';
 import { AppText, TabBar } from '../../components/common';
-import { useJourneyStore } from '../../store/journeyStore';
+import React, { useState, useEffect, useRef } from 'react';
+import { SafeView } from '../../components/common/SafeView';
 import { JourneySection } from './components/JourneySection';
+import { ScrollView } from '../../components/common/ScrollView';
+import { RootStackParamList, AssignmentStatus } from '../../types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { generateVideoSdkToken } from '../../services/videoSdkService';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import RejectReasonModal from '../../components/common/RejectReasonModal';
+import { checkInternetConnection } from '../../services/offlineSyncService';
+import { viewFileInApp, formatUploadedDate } from '../../services/fileViewerService';
+import {
+  View, StyleSheet, TouchableOpacity, Image, Platform, Linking, Modal, PermissionsAndroid,
+  ActivityIndicator
+} from 'react-native';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SurveyorDetail'>;
 
@@ -67,22 +75,13 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const { grNo, status: initialStatus } = route.params;
   const [activeTab, setActiveTab] = useState<number>(0);
-  const journeyCount = useJourneyStore(
-    (s) => (s.journeysByGr[grNo] ?? []).length
-  );
-  const [status, setStatus] = useState<AssignmentStatus>(initialStatus);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [status, setStatus] = useState<AssignmentStatus>(initialStatus);
+  const journeyCount = useSelector((s: RootState) => (s.journey.journeysByGr[grNo] ?? []).length);
 
-  const {
-    assignments,
-    setInProgress,
-    acceptAssignment,
-    rejectAssignment,
-    fetchSurveyDetails,
-  } = useAssignmentStore();
-  const userId = useAuthStore((s) => s.userId);
-  const showToast = useToastStore((s) => s.show);
+  const dispatch = useDispatch<AppDispatch>();
+  const assignments = useSelector((state: RootState) => state.assignment.assignments);
 
   const assignment = assignments.find((a) => a.grNo === grNo);
 
@@ -132,7 +131,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
     if (targetClaimId && !isNaN(targetClaimId)) {
       try {
         setMeetingLoading(true);
-        const res = await getMeetingListByClaimIdMobile(targetClaimId);
+        const res = await dispatch(getMeetingListByClaimIdMobileAction(targetClaimId));
         if (res && res.status && Array.isArray(res.data)) {
           setMeetingList(res.data);
         }
@@ -186,7 +185,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
       }
 
       try {
-        const res = await getAllClaimJIRDocumentBySurveyId(sId);
+        const res = await dispatch(getAllClaimJIRDocumentBySurveyIdAction(sId));
         if (res && res.status) {
           let countVal: number | null = null;
           if (Array.isArray(res.data) && res.data[0]) {
@@ -257,14 +256,14 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
   const handleRefresh = () => {
     fetchMeetings();
     if (assignment) {
-      fetchSurveyDetails(assignment.id);
+      dispatch(fetchSurveyDetailsAction(assignment.id));
     }
     fetchJIRDocs();
   };
 
   useEffect(() => {
     if (assignment) {
-      fetchSurveyDetails(assignment.id);
+      dispatch(fetchSurveyDetailsAction(assignment.id));
     }
     fetchJIRDocs();
   }, [grNo, assignment?.surveyId]);
@@ -306,7 +305,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
         const camGranted = grants[PermissionsAndroid.PERMISSIONS.CAMERA] === PermissionsAndroid.RESULTS.GRANTED;
         const audioGranted = grants[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === PermissionsAndroid.RESULTS.GRANTED;
         if (!camGranted || !audioGranted) {
-          showGlobalToast(
+          showToast(
             'Permissions Required',
             'Camera and Microphone permissions are required to join the live claim inspection call.',
             'error'
@@ -414,7 +413,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
 
     const tokenUrlParam = meeting.meetingToken || meeting.meetingUrl || meeting.meetingLink;
     if (!tokenUrlParam) {
-      showGlobalToast('Error', 'Invalid meeting token or URL.', 'error');
+      showToast('Error', 'Invalid meeting token or URL.', 'error');
       return;
     }
 
@@ -430,7 +429,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
       let transcriptionWebhookUrl = '';
 
       try {
-        const tokenRes = await getMeetingToken(tokenUrlParam);
+        const tokenRes = await dispatch(getMeetingTokenAction(tokenUrlParam));
         if (tokenRes && tokenRes.status && tokenRes.data) {
           let dataObj: any = tokenRes.data;
           if (typeof tokenRes.data === 'string') {
@@ -471,7 +470,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
       });
       setVideoMeetingModalVisible(true);
     } catch (e: any) {
-      showGlobalToast('Error', e?.message || 'Failed to join meeting.', 'error');
+      showToast('Error', e?.message || 'Failed to join meeting.', 'error');
     } finally {
       setMeetingLoading(false);
     }
@@ -480,12 +479,12 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
   // Status transitions
   const handleStartSurvey = async () => {
     if (assignment) {
-      const errorMsg = await setInProgress(assignment.id);
+      const errorMsg = await dispatch(setInProgressAction(assignment.id));
       if (errorMsg === null) {
         setStatus('in_progress');
         showToast('Survey started');
       } else {
-        showGlobalToast('Error', errorMsg, 'error');
+        showToast('Error', errorMsg, 'error');
       }
     }
   };
@@ -500,8 +499,8 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
   };
 
   const handleAcceptRequest = async () => {
-    if (userId && assignment) {
-      const success = await acceptAssignment(userId, Number(assignment.id));
+    if ((globalThis as any).userId && assignment) {
+      const success = await dispatch(acceptAssignmentAction((globalThis as any).userId, Number(assignment.id)));
       if (success) {
         setStatus('accepted');
         showToast('Assignment accepted');
@@ -510,9 +509,9 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
   };
 
   const handleRejectSubmit = async (reason: string) => {
-    if (userId && assignment) {
+    if ((globalThis as any).userId && assignment) {
       setRejectModalVisible(false);
-      const success = await rejectAssignment(userId, Number(assignment.id), reason);
+      const success = await dispatch(rejectAssignmentAction((globalThis as any).userId, Number(assignment.id), reason));
       if (success) {
         setStatus('rejected' as any);
         navigation.goBack();
@@ -622,29 +621,29 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
   const displaySurveys =
     assignment.surveys && assignment.surveys.length > 0
       ? assignment.surveys.map((surv: any, index: number) => {
-          const sId = surv.surveyId || surv.id || index + 1;
-          const isCur = sId === (selectedSurveyId || assignment.surveyId);
-          const isDone = surv.status === 2 || Boolean(surv.endDateTime);
-          const isInProg = surv.status === 3 || (Boolean(surv.startdateTime) && !surv.endDateTime);
-          const survStatus: AssignmentStatus = isDone ? 'completed' : isInProg ? 'in_progress' : 'pending';
+        const sId = surv.surveyId || surv.id || index + 1;
+        const isCur = sId === (selectedSurveyId || assignment.surveyId);
+        const isDone = surv.status === 2 || Boolean(surv.endDateTime);
+        const isInProg = surv.status === 3 || (Boolean(surv.startdateTime) && !surv.endDateTime);
+        const survStatus: AssignmentStatus = isDone ? 'completed' : isInProg ? 'in_progress' : 'pending';
 
-          return {
-            surveyId: sId,
-            title: surv.claimTypeName || surv.surveyTypeName || surv.title || `Survey #${sId}`,
-            status: survStatus,
-            assignedDate: surv.assignedDate || surv.createdDate || surv.surveyDate || assignment.date || 'Assigned',
-            isCurrent: surv.surveyId === assignment.surveyId,
-          };
-        })
+        return {
+          surveyId: sId,
+          title: surv.claimTypeName || surv.surveyTypeName || surv.title || `Survey #${sId}`,
+          status: survStatus,
+          assignedDate: surv.assignedDate || surv.createdDate || surv.surveyDate || assignment.date || 'Assigned',
+          isCurrent: surv.surveyId === assignment.surveyId,
+        };
+      })
       : [
-          {
-            surveyId: assignment.surveyId || 101,
-            title: assignment.type || 'Primary Claim Survey',
-            status: status,
-            assignedDate: assignment.date || 'Today',
-            isCurrent: true,
-          },
-        ];
+        {
+          surveyId: assignment.surveyId || 101,
+          title: assignment.type || 'Primary Claim Survey',
+          status: status,
+          assignedDate: assignment.date || 'Today',
+          isCurrent: true,
+        },
+      ];
 
   return (
     <SafeView hideTop style={styles.container}>
@@ -707,477 +706,477 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
         ]}
       >
         {activeTab === 1 ? (
-          <JourneySection grNo={grNo} />
+          <JourneySection grNo={grNo} surveyId={assignment?.surveyId} />
         ) : (
           <>
-        {/* A. Hero Overview Card — Aligned with Real GR Details */}
-        <View style={[styles.heroCard, getAccentBorder('#1A3C8F')]}>
-          <View style={styles.heroCardInner}>
-            <View style={styles.heroTopRow}>
-              <View style={styles.claimIdGroup}>
-                <AppText style={styles.claimIdLabel}>CLAIM REFERENCE</AppText>
-                <AppText style={styles.claimIdValue}>{grNo}</AppText>
-              </View>
-
-              {/* Status Badge */}
-              <TouchableOpacity
-                style={[
-                  styles.statusBadgePill,
-                  { backgroundColor: statusConfig.bg, borderColor: statusConfig.border },
-                ]}
-                onPress={() => setStatusModalVisible(true)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.statusDotLive, { backgroundColor: statusConfig.dot }]} />
-                <AppText style={[styles.statusBadgePillText, { color: statusConfig.text }]}>
-                  {statusConfig.label}
-                </AppText>
-              </TouchableOpacity>
-            </View>
-
-            {/* Incident / Damage Headline & Description */}
-            <AppText style={styles.heroDamageHeadline}>{assignment.type || 'Claim Survey Inspection'}</AppText>
-            <AppText style={styles.heroDamageDesc}>
-              {assignment.description || 'Survey inspection and loss damage validation assignment.'}
-            </AppText>
-
-            {/* Schedule & Metadata Info Strip */}
-            <View style={styles.scheduleInfoStrip}>
-              <View style={styles.scheduleItem}>
-                <Calendar size={14} color={Colors.primary} strokeWidth={2.2} />
-                <AppText style={styles.scheduleText}>{assignment.date || 'Scheduled'}</AppText>
-              </View>
-
-              <View style={styles.scheduleDivider} />
-
-              <View style={styles.scheduleItem}>
-                <Clock size={14} color={Colors.primary} strokeWidth={2.2} />
-                <AppText style={styles.scheduleText}>
-                  {status === 'in_progress'
-                    ? formatTimer(elapsedSeconds)
-                    : assignment.startDateTime || '00:00:00'}
-                </AppText>
-              </View>
-
-              <View style={styles.scheduleDivider} />
-
-              <View style={styles.scheduleItem}>
-                <Layers size={14} color="#059669" strokeWidth={2.2} />
-                <AppText style={[styles.scheduleText, { color: '#065F46' }]}>
-                  {displaySurveys.length} {displaySurveys.length === 1 ? 'Survey' : 'Surveys'}
-                </AppText>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        {/* B. Live Timer Card when In Progress */}
-        {status === 'in_progress' && (
-          <View style={styles.liveTimerCard}>
-            <View style={styles.liveTimerPillLeft}>
-              <Clock size={16} color="#2563EB" strokeWidth={2.3} />
-              <AppText style={styles.liveTimerTitle}>Live Inspection Elapsed Time:</AppText>
-            </View>
-            <AppText style={styles.liveTimerDigits}>{formatTimer(elapsedSeconds)}</AppText>
-          </View>
-        )}
-
-        {/* Completed Notice Strip */}
-        {isCompleted && (
-          <View style={styles.completedNoticeStrip}>
-            <CheckCircle2 size={16} color="#059669" strokeWidth={2.3} />
-            <AppText style={styles.completedNoticeText}>
-              Completed on {assignment.completedDateTime || 'Finalized'}
-            </AppText>
-          </View>
-        )}
-
-        {/* C. Scheduled Virtual Inspection Call (VideoSDK Desk Call) */}
-        {meetingList.length > 0 && (
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionTitleRow}>
-              <View style={[styles.sectionTitleIconBox, { backgroundColor: '#EFF6FF' }]}>
-                <Video size={15} color="#2563EB" strokeWidth={2.3} />
-              </View>
-              <AppText style={styles.sectionTitle}>
-                Scheduled Inspection Calls ({meetingList.length})
-              </AppText>
-            </View>
-
-            <View style={{ gap: 10 }}>
-              {meetingList.map((m) => {
-                const { isJoinable, isEnded, statusText, formattedSlot } = getMeetingStatusDetails(m);
-                const scheduleDateStr = m.scheduleDate ? formatUploadedDate(m.scheduleDate) : 'Today';
-
-                return (
-                  <View key={m.meetingId || m.id} style={styles.meetingCardBox}>
-                    <View style={styles.meetingHeaderRow}>
-                      <AppText style={styles.meetingTitleText}>
-                        {m.meetingTitle || 'Virtual Claim Inspection Call'}
-                      </AppText>
-                      <View
-                        style={[
-                          styles.meetingStatusTag,
-                          isJoinable
-                            ? { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }
-                            : { backgroundColor: '#F3F4F6', borderColor: '#9CA3AF' },
-                        ]}
-                      >
-                        <AppText
-                          style={[
-                            styles.meetingStatusTagText,
-                            isJoinable ? { color: '#15803D' } : { color: '#4B5563' },
-                          ]}
-                        >
-                          {isJoinable ? '● Live Window' : statusText}
-                        </AppText>
-                      </View>
-                    </View>
-
-                    <View style={styles.meetingInfoList}>
-                      <AppText style={styles.meetingInfoRow}>
-                        📅 Date: <AppText style={styles.meetingInfoVal}>{scheduleDateStr}</AppText>
-                      </AppText>
-                      <AppText style={styles.meetingInfoRow}>
-                        ⏰ Slot: <AppText style={styles.meetingInfoVal}>{formattedSlot}</AppText>
-                      </AppText>
-                      <AppText style={styles.meetingInfoRow}>
-                        👤 Host: <AppText style={styles.meetingInfoVal}>{m.createdByName || 'Desk Assessor'}</AppText>
-                      </AppText>
-                    </View>
-
-                    <TouchableOpacity
-                      style={[
-                        styles.joinMeetingBtn,
-                        !isJoinable && styles.disabledJoinBtn,
-                      ]}
-                      disabled={!isJoinable || meetingLoading}
-                      onPress={() => handleJoinMeeting(m)}
-                      activeOpacity={0.8}
-                    >
-                      {meetingLoading ? (
-                        <ActivityIndicator color="#FFFFFF" size="small" />
-                      ) : (
-                        <>
-                          <Video size={15} color="#FFFFFF" strokeWidth={2.3} />
-                          <AppText style={styles.joinMeetingBtnText}>
-                            {isJoinable ? 'Join Live Inspection Call' : statusText}
-                          </AppText>
-                        </>
-                      )}
-                    </TouchableOpacity>
+            {/* A. Hero Overview Card — Aligned with Real GR Details */}
+            <View style={[styles.heroCard, getAccentBorder('#1A3C8F')]}>
+              <View style={styles.heroCardInner}>
+                <View style={styles.heroTopRow}>
+                  <View style={styles.claimIdGroup}>
+                    <AppText style={styles.claimIdLabel}>CLAIM REFERENCE</AppText>
+                    <AppText style={styles.claimIdValue}>{grNo}</AppText>
                   </View>
-                );
-              })}
-            </View>
-          </View>
-        )}
 
-        {/* D. Insured Customer Details Card */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionTitleRow}>
-            <View style={[styles.sectionTitleIconBox, { backgroundColor: '#EFF6FF' }]}>
-              <User size={15} color={Colors.primary} strokeWidth={2.3} />
-            </View>
-            <AppText style={styles.sectionTitle}>Insured Details</AppText>
-          </View>
-
-          <View style={styles.insuredBody}>
-            <View style={styles.insuredDetails}>
-              <AppText style={styles.insuredName}>{assignment.insuredName || 'Insured Customer'}</AppText>
-              <AppText style={styles.insuredPhone}>{assignment.insuredPhone || 'No phone provided'}</AppText>
-              {assignment.insuredEmail ? (
-                <AppText style={styles.insuredEmail}>{assignment.insuredEmail}</AppText>
-              ) : null}
-            </View>
-
-            {/* Quick 1-Tap Call, SMS Action Buttons */}
-            {assignment.insuredPhone ? (
-              <View style={styles.insuredActionsRow}>
-                <TouchableOpacity
-                  style={styles.callActionButton}
-                  onPress={() => makePhoneCall(assignment.insuredPhone)}
-                  activeOpacity={0.8}
-                >
-                  <Phone size={13} color="#FFFFFF" strokeWidth={2.4} />
-                  <AppText style={styles.callActionButtonText}>Call</AppText>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.smsActionButton}
-                  onPress={() => sendSMS(assignment.insuredPhone)}
-                  activeOpacity={0.7}
-                >
-                  <MessageSquare size={13} color="#0284C7" strokeWidth={2.4} />
-                  <AppText style={styles.smsActionButtonText}>SMS</AppText>
-                </TouchableOpacity>
-              </View>
-            ) : null}
-          </View>
-
-          {/* Insured Registered Address */}
-          <View style={styles.insuredAddressRow}>
-            <MapPin size={14} color="#64748B" strokeWidth={2.2} />
-            <AppText style={styles.insuredAddressText}>
-              {assignment.insuredAddress || assignment.location || 'Location details not specified'}
-            </AppText>
-          </View>
-        </View>
-
-        {/* E. Incident Detail & Site Location Card */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionTitleRow}>
-            <View style={[styles.sectionTitleIconBox, { backgroundColor: '#FEF2F2' }]}>
-              <MapPin size={15} color="#DC2626" strokeWidth={2.3} />
-            </View>
-            <AppText style={styles.sectionTitle}>Incident Detail & Site Location</AppText>
-          </View>
-
-          <View style={styles.locationDetailBox}>
-            <View style={styles.locationPinCircle}>
-              <MapPin size={16} color="#DC2626" strokeWidth={2.4} />
-            </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <AppText style={styles.locationAddressText}>
-                {assignment.incidentAddress || assignment.location || 'Incident location pending'}
-              </AppText>
-              <AppText style={styles.locationDateText}>
-                Date: {assignment.incidentDate || assignment.date || 'Pending'}
-              </AppText>
-            </View>
-          </View>
-
-          {/* Navigation Action Buttons */}
-          <View style={styles.mapActionsBar}>
-            <TouchableOpacity
-              style={styles.openMapSecondaryBtn}
-              onPress={() =>
-                openMapLocation(
-                  assignment.incidentAddress || assignment.location,
-                  assignment.insuredName
-                )
-              }
-              activeOpacity={0.7}
-            >
-              <Compass size={16} color="#1E293B" strokeWidth={2.2} />
-              <AppText style={styles.openMapSecondaryBtnText}>Open in Maps</AppText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.navigatePrimaryBtn}
-              onPress={() =>
-                startNavigation(
-                  { address: assignment.incidentAddress || assignment.location },
-                  'Incident Site'
-                )
-              }
-              activeOpacity={0.8}
-            >
-              <Navigation size={16} color="#FFFFFF" strokeWidth={2.4} />
-              <AppText style={styles.navigatePrimaryBtnText}>Get Directions</AppText>
-            </TouchableOpacity>
-          </View>
-
-          {/* Site Contact Person */}
-          {Boolean(assignment.contactName || assignment.contactPhone) && (
-            <>
-              <View style={styles.detailDivider} />
-              <AppText style={styles.subSectionTitle}>Site Contact Person</AppText>
-              <View style={styles.contactCardRow}>
-                <View style={styles.contactInfoGroup}>
-                  <AppText style={styles.contactName}>{assignment.contactName || 'Workshop Manager'}</AppText>
-                  <AppText style={styles.contactPhone}>{assignment.contactPhone || 'No contact phone'}</AppText>
-                </View>
-
-                {assignment.contactPhone ? (
+                  {/* Status Badge */}
                   <TouchableOpacity
-                    style={styles.contactCallBtn}
-                    onPress={() => makePhoneCall(assignment.contactPhone)}
-                    activeOpacity={0.8}
-                  >
-                    <Phone size={13} color="#FFFFFF" strokeWidth={2.3} />
-                    <AppText style={styles.contactCallBtnText}>Call</AppText>
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-            </>
-          )}
-        </View>
-
-        {/* F. All Surveys Hub (Multi-Survey Selector) */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionTitleRow}>
-            <View style={[styles.sectionTitleIconBox, { backgroundColor: '#F1F5F9' }]}>
-              <SlidersHorizontal size={15} color="#334155" strokeWidth={2.3} />
-            </View>
-            <AppText style={styles.sectionTitle}>
-              All Surveys ({displaySurveys.length})
-            </AppText>
-          </View>
-
-          <AppText style={styles.surveyHelperText}>
-            Select a survey to view and manage its uploaded evidence files:
-          </AppText>
-
-          <View style={{ gap: 8, marginTop: 8 }}>
-            {displaySurveys.map((surv) => {
-              const isSelected = surv.surveyId === (selectedSurveyId || assignment.surveyId);
-              const isSurvCompleted = surv.status === 'completed';
-              const isSurvInProgress = surv.status === 'in_progress';
-
-              const badgeBg = isSurvCompleted ? '#ECFDF5' : isSurvInProgress ? '#EFF6FF' : '#F3F4F6';
-              const badgeColor = isSurvCompleted ? '#059669' : isSurvInProgress ? '#2563EB' : '#4B5563';
-              const badgeLabel = isSurvCompleted ? 'Completed' : isSurvInProgress ? 'In Progress' : 'Pending';
-
-              return (
-                <TouchableOpacity
-                  key={surv.surveyId}
-                  style={[
-                    styles.surveyCardItem,
-                    isSelected && styles.activeSurveyCardItem,
-                  ]}
-                  onPress={() => {
-                    setSelectedSurveyId(surv.surveyId);
-                    fetchJIRDocs(surv.surveyId);
-                    showToast(`Switched to Survey #${surv.surveyId}`);
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.surveyTopRow}>
-                    <View style={styles.surveyTitleGroup}>
-                      <AppText style={styles.surveyCardTitle}>Survey #{surv.surveyId}</AppText>
-                      {surv.isCurrent && (
-                        <View style={styles.currentSurveyTag}>
-                          <AppText style={styles.currentSurveyTagText}>Current</AppText>
-                        </View>
-                      )}
-                      {isSelected && (
-                        <View style={styles.viewingSurveyTag}>
-                          <AppText style={styles.viewingSurveyTagText}>Viewing</AppText>
-                        </View>
-                      )}
-                    </View>
-
-                    <View style={[styles.surveyStatusPill, { backgroundColor: badgeBg, borderColor: badgeColor }]}>
-                      <AppText style={[styles.surveyStatusPillText, { color: badgeColor }]}>{badgeLabel}</AppText>
-                    </View>
-                  </View>
-
-                  <AppText style={styles.surveySubtitleText}>{surv.title}</AppText>
-
-                  <View style={styles.surveyBottomRow}>
-                    <AppText style={styles.surveyAssignedDate}>
-                      Assigned: {String(surv.assignedDate).split('T')[0]}
-                    </AppText>
-                    <AppText style={[styles.surveyActionHint, isSelected && { color: '#0284C7', fontFamily: Fonts.bold }]}>
-                      {isSelected ? '✓ Documents displayed' : 'Tap to switch →'}
-                    </AppText>
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* G. Uploaded Documents & Media Evidence Hub */}
-        <View style={styles.sectionCard}>
-          <View style={styles.docsHeaderRow}>
-            <View style={styles.sectionTitleRow}>
-              <View style={[styles.sectionTitleIconBox, { backgroundColor: '#F0FDF4' }]}>
-                <FileText size={15} color="#16A34A" strokeWidth={2.3} />
-              </View>
-              <AppText style={styles.sectionTitle}>
-                Uploaded Documents (Survey #{activeSurveyId || assignment.surveyId || 'JIR'})
-              </AppText>
-            </View>
-
-            <View style={styles.docsCountBadge}>
-              <AppText style={styles.docsCountBadgeText}>{uploadedDocs.length} Files</AppText>
-            </View>
-          </View>
-
-          {uploadedDocs.length === 0 ? (
-            <View style={styles.noDocsBox}>
-              <AppText style={styles.noDocsText}>
-                No documents uploaded yet for Survey #{activeSurveyId || assignment.surveyId}.
-              </AppText>
-            </View>
-          ) : (
-            <View style={styles.docListContainer}>
-              {uploadedDocs.map((doc, idx) => {
-                const docType = getDocType(doc);
-                const isImage = docType === 'image';
-                const isPdf = docType === 'pdf';
-                const isVideo = docType === 'video';
-                const isApproved = doc.status === 'Approved';
-
-                return (
-                  <TouchableOpacity
-                    key={doc.documentId || idx}
-                    style={styles.docItemCard}
-                    onPress={() => setActivePreviewFile({ ...doc, computedType: docType })}
+                    style={[
+                      styles.statusBadgePill,
+                      { backgroundColor: statusConfig.bg, borderColor: statusConfig.border },
+                    ]}
+                    onPress={() => setStatusModalVisible(true)}
                     activeOpacity={0.7}
                   >
-                    {/* Thumbnail Box */}
-                    <View style={styles.docThumbnailWrapper}>
-                      {isImage ? (
-                        <Image source={{ uri: doc.uri }} style={styles.docImageThumb} />
-                      ) : isPdf ? (
-                        <View style={[styles.docTypeBadgeBox, { backgroundColor: '#FEE2E2' }]}>
-                          <FileText size={16} color="#DC2626" />
-                          <AppText style={[styles.docTypeBadgeText, { color: '#DC2626' }]}>PDF</AppText>
+                    <View style={[styles.statusDotLive, { backgroundColor: statusConfig.dot }]} />
+                    <AppText style={[styles.statusBadgePillText, { color: statusConfig.text }]}>
+                      {statusConfig.label}
+                    </AppText>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Incident / Damage Headline & Description */}
+                <AppText style={styles.heroDamageHeadline}>{assignment.type || 'Claim Survey Inspection'}</AppText>
+                <AppText style={styles.heroDamageDesc}>
+                  {assignment.description || 'Survey inspection and loss damage validation assignment.'}
+                </AppText>
+
+                {/* Schedule & Metadata Info Strip */}
+                <View style={styles.scheduleInfoStrip}>
+                  <View style={styles.scheduleItem}>
+                    <Calendar size={14} color={Colors.primary} strokeWidth={2.2} />
+                    <AppText style={styles.scheduleText}>{assignment.date || 'Scheduled'}</AppText>
+                  </View>
+
+                  <View style={styles.scheduleDivider} />
+
+                  <View style={styles.scheduleItem}>
+                    <Clock size={14} color={Colors.primary} strokeWidth={2.2} />
+                    <AppText style={styles.scheduleText}>
+                      {status === 'in_progress'
+                        ? formatTimer(elapsedSeconds)
+                        : assignment.startDateTime || '00:00:00'}
+                    </AppText>
+                  </View>
+
+                  <View style={styles.scheduleDivider} />
+
+                  <View style={styles.scheduleItem}>
+                    <Layers size={14} color="#059669" strokeWidth={2.2} />
+                    <AppText style={[styles.scheduleText, { color: '#065F46' }]}>
+                      {displaySurveys.length} {displaySurveys.length === 1 ? 'Survey' : 'Surveys'}
+                    </AppText>
+                  </View>
+                </View>
+              </View>
+            </View>
+
+            {/* B. Live Timer Card when In Progress */}
+            {status === 'in_progress' && (
+              <View style={styles.liveTimerCard}>
+                <View style={styles.liveTimerPillLeft}>
+                  <Clock size={16} color="#2563EB" strokeWidth={2.3} />
+                  <AppText style={styles.liveTimerTitle}>Live Inspection Elapsed Time:</AppText>
+                </View>
+                <AppText style={styles.liveTimerDigits}>{formatTimer(elapsedSeconds)}</AppText>
+              </View>
+            )}
+
+            {/* Completed Notice Strip */}
+            {isCompleted && (
+              <View style={styles.completedNoticeStrip}>
+                <CheckCircle2 size={16} color="#059669" strokeWidth={2.3} />
+                <AppText style={styles.completedNoticeText}>
+                  Completed on {assignment.completedDateTime || 'Finalized'}
+                </AppText>
+              </View>
+            )}
+
+            {/* C. Scheduled Virtual Inspection Call (VideoSDK Desk Call) */}
+            {meetingList.length > 0 && (
+              <View style={styles.sectionCard}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={[styles.sectionTitleIconBox, { backgroundColor: '#EFF6FF' }]}>
+                    <Video size={15} color="#2563EB" strokeWidth={2.3} />
+                  </View>
+                  <AppText style={styles.sectionTitle}>
+                    Scheduled Inspection Calls ({meetingList.length})
+                  </AppText>
+                </View>
+
+                <View style={{ gap: 10 }}>
+                  {meetingList.map((m) => {
+                    const { isJoinable, isEnded, statusText, formattedSlot } = getMeetingStatusDetails(m);
+                    const scheduleDateStr = m.scheduleDate ? formatUploadedDate(m.scheduleDate) : 'Today';
+
+                    return (
+                      <View key={m.meetingId || m.id} style={styles.meetingCardBox}>
+                        <View style={styles.meetingHeaderRow}>
+                          <AppText style={styles.meetingTitleText}>
+                            {m.meetingTitle || 'Virtual Claim Inspection Call'}
+                          </AppText>
+                          <View
+                            style={[
+                              styles.meetingStatusTag,
+                              isJoinable
+                                ? { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }
+                                : { backgroundColor: '#F3F4F6', borderColor: '#9CA3AF' },
+                            ]}
+                          >
+                            <AppText
+                              style={[
+                                styles.meetingStatusTagText,
+                                isJoinable ? { color: '#15803D' } : { color: '#4B5563' },
+                              ]}
+                            >
+                              {isJoinable ? '● Live Window' : statusText}
+                            </AppText>
+                          </View>
                         </View>
-                      ) : isVideo ? (
-                        <View style={[styles.docTypeBadgeBox, { backgroundColor: '#F3E8FF' }]}>
-                          <Film size={16} color="#9333EA" />
-                          <AppText style={[styles.docTypeBadgeText, { color: '#9333EA' }]}>VID</AppText>
+
+                        <View style={styles.meetingInfoList}>
+                          <AppText style={styles.meetingInfoRow}>
+                            📅 Date: <AppText style={styles.meetingInfoVal}>{scheduleDateStr}</AppText>
+                          </AppText>
+                          <AppText style={styles.meetingInfoRow}>
+                            ⏰ Slot: <AppText style={styles.meetingInfoVal}>{formattedSlot}</AppText>
+                          </AppText>
+                          <AppText style={styles.meetingInfoRow}>
+                            👤 Host: <AppText style={styles.meetingInfoVal}>{m.createdByName || 'Desk Assessor'}</AppText>
+                          </AppText>
                         </View>
-                      ) : (
-                        <View style={[styles.docTypeBadgeBox, { backgroundColor: '#D1FAE5' }]}>
-                          <FileSpreadsheet size={16} color="#059669" />
-                          <AppText style={[styles.docTypeBadgeText, { color: '#059669' }]}>XLS</AppText>
-                        </View>
-                      )}
+
+                        <TouchableOpacity
+                          style={[
+                            styles.joinMeetingBtn,
+                            !isJoinable && styles.disabledJoinBtn,
+                          ]}
+                          disabled={!isJoinable || meetingLoading}
+                          onPress={() => handleJoinMeeting(m)}
+                          activeOpacity={0.8}
+                        >
+                          {meetingLoading ? (
+                            <ActivityIndicator color="#FFFFFF" size="small" />
+                          ) : (
+                            <>
+                              <Video size={15} color="#FFFFFF" strokeWidth={2.3} />
+                              <AppText style={styles.joinMeetingBtnText}>
+                                {isJoinable ? 'Join Live Inspection Call' : statusText}
+                              </AppText>
+                            </>
+                          )}
+                        </TouchableOpacity>
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {/* D. Insured Customer Details Card */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.sectionTitleIconBox, { backgroundColor: '#EFF6FF' }]}>
+                  <User size={15} color={Colors.primary} strokeWidth={2.3} />
+                </View>
+                <AppText style={styles.sectionTitle}>Insured Details</AppText>
+              </View>
+
+              <View style={styles.insuredBody}>
+                <View style={styles.insuredDetails}>
+                  <AppText style={styles.insuredName}>{assignment.insuredName || 'Insured Customer'}</AppText>
+                  <AppText style={styles.insuredPhone}>{assignment.insuredPhone || 'No phone provided'}</AppText>
+                  {assignment.insuredEmail ? (
+                    <AppText style={styles.insuredEmail}>{assignment.insuredEmail}</AppText>
+                  ) : null}
+                </View>
+
+                {/* Quick 1-Tap Call, SMS Action Buttons */}
+                {assignment.insuredPhone ? (
+                  <View style={styles.insuredActionsRow}>
+                    <TouchableOpacity
+                      style={styles.callActionButton}
+                      onPress={() => makePhoneCall(assignment.insuredPhone)}
+                      activeOpacity={0.8}
+                    >
+                      <Phone size={13} color="#FFFFFF" strokeWidth={2.4} />
+                      <AppText style={styles.callActionButtonText}>Call</AppText>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.smsActionButton}
+                      onPress={() => sendSMS(assignment.insuredPhone)}
+                      activeOpacity={0.7}
+                    >
+                      <MessageSquare size={13} color="#0284C7" strokeWidth={2.4} />
+                      <AppText style={styles.smsActionButtonText}>SMS</AppText>
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
+              </View>
+
+              {/* Insured Registered Address */}
+              <View style={styles.insuredAddressRow}>
+                <MapPin size={14} color="#64748B" strokeWidth={2.2} />
+                <AppText style={styles.insuredAddressText}>
+                  {assignment.insuredAddress || assignment.location || 'Location details not specified'}
+                </AppText>
+              </View>
+            </View>
+
+            {/* E. Incident Detail & Site Location Card */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.sectionTitleIconBox, { backgroundColor: '#FEF2F2' }]}>
+                  <MapPin size={15} color="#DC2626" strokeWidth={2.3} />
+                </View>
+                <AppText style={styles.sectionTitle}>Incident Detail & Site Location</AppText>
+              </View>
+
+              <View style={styles.locationDetailBox}>
+                <View style={styles.locationPinCircle}>
+                  <MapPin size={16} color="#DC2626" strokeWidth={2.4} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <AppText style={styles.locationAddressText}>
+                    {assignment.incidentAddress || assignment.location || 'Incident location pending'}
+                  </AppText>
+                  <AppText style={styles.locationDateText}>
+                    Date: {assignment.incidentDate || assignment.date || 'Pending'}
+                  </AppText>
+                </View>
+              </View>
+
+              {/* Navigation Action Buttons */}
+              <View style={styles.mapActionsBar}>
+                <TouchableOpacity
+                  style={styles.openMapSecondaryBtn}
+                  onPress={() =>
+                    openMapLocation(
+                      assignment.incidentAddress || assignment.location,
+                      assignment.insuredName
+                    )
+                  }
+                  activeOpacity={0.7}
+                >
+                  <Compass size={16} color="#1E293B" strokeWidth={2.2} />
+                  <AppText style={styles.openMapSecondaryBtnText}>Open in Maps</AppText>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.navigatePrimaryBtn}
+                  onPress={() =>
+                    startNavigation(
+                      { address: assignment.incidentAddress || assignment.location },
+                      'Incident Site'
+                    )
+                  }
+                  activeOpacity={0.8}
+                >
+                  <Navigation size={16} color="#FFFFFF" strokeWidth={2.4} />
+                  <AppText style={styles.navigatePrimaryBtnText}>Get Directions</AppText>
+                </TouchableOpacity>
+              </View>
+
+              {/* Site Contact Person */}
+              {Boolean(assignment.contactName || assignment.contactPhone) && (
+                <>
+                  <View style={styles.detailDivider} />
+                  <AppText style={styles.subSectionTitle}>Site Contact Person</AppText>
+                  <View style={styles.contactCardRow}>
+                    <View style={styles.contactInfoGroup}>
+                      <AppText style={styles.contactName}>{assignment.contactName || 'Workshop Manager'}</AppText>
+                      <AppText style={styles.contactPhone}>{assignment.contactPhone || 'No contact phone'}</AppText>
                     </View>
 
-                    {/* Info */}
-                    <View style={styles.docInfoGroup}>
-                      <AppText style={styles.docFileName} numberOfLines={1}>
-                        {doc.name}
-                      </AppText>
-                      <View style={styles.docSubMetaRow}>
-                        <AppText style={styles.docMetaText}>{doc.size}</AppText>
-                        <AppText style={styles.docMetaDivider}>•</AppText>
-                        <AppText style={styles.docMetaText}>
-                          {doc.date ? String(doc.date).split('T')[0] : 'Uploaded'}
+                    {assignment.contactPhone ? (
+                      <TouchableOpacity
+                        style={styles.contactCallBtn}
+                        onPress={() => makePhoneCall(assignment.contactPhone)}
+                        activeOpacity={0.8}
+                      >
+                        <Phone size={13} color="#FFFFFF" strokeWidth={2.3} />
+                        <AppText style={styles.contactCallBtnText}>Call</AppText>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                </>
+              )}
+            </View>
+
+            {/* F. All Surveys Hub (Multi-Survey Selector) */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.sectionTitleIconBox, { backgroundColor: '#F1F5F9' }]}>
+                  <SlidersHorizontal size={15} color="#334155" strokeWidth={2.3} />
+                </View>
+                <AppText style={styles.sectionTitle}>
+                  All Surveys ({displaySurveys.length})
+                </AppText>
+              </View>
+
+              <AppText style={styles.surveyHelperText}>
+                Select a survey to view and manage its uploaded evidence files:
+              </AppText>
+
+              <View style={{ gap: 8, marginTop: 8 }}>
+                {displaySurveys.map((surv) => {
+                  const isSelected = surv.surveyId === (selectedSurveyId || assignment.surveyId);
+                  const isSurvCompleted = surv.status === 'completed';
+                  const isSurvInProgress = surv.status === 'in_progress';
+
+                  const badgeBg = isSurvCompleted ? '#ECFDF5' : isSurvInProgress ? '#EFF6FF' : '#F3F4F6';
+                  const badgeColor = isSurvCompleted ? '#059669' : isSurvInProgress ? '#2563EB' : '#4B5563';
+                  const badgeLabel = isSurvCompleted ? 'Completed' : isSurvInProgress ? 'In Progress' : 'Pending';
+
+                  return (
+                    <TouchableOpacity
+                      key={surv.surveyId}
+                      style={[
+                        styles.surveyCardItem,
+                        isSelected && styles.activeSurveyCardItem,
+                      ]}
+                      onPress={() => {
+                        setSelectedSurveyId(surv.surveyId);
+                        fetchJIRDocs(surv.surveyId);
+                        showToast(`Switched to Survey #${surv.surveyId}`);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View style={styles.surveyTopRow}>
+                        <View style={styles.surveyTitleGroup}>
+                          <AppText style={styles.surveyCardTitle}>Survey #{surv.surveyId}</AppText>
+                          {surv.isCurrent && (
+                            <View style={styles.currentSurveyTag}>
+                              <AppText style={styles.currentSurveyTagText}>Current</AppText>
+                            </View>
+                          )}
+                          {isSelected && (
+                            <View style={styles.viewingSurveyTag}>
+                              <AppText style={styles.viewingSurveyTagText}>Viewing</AppText>
+                            </View>
+                          )}
+                        </View>
+
+                        <View style={[styles.surveyStatusPill, { backgroundColor: badgeBg, borderColor: badgeColor }]}>
+                          <AppText style={[styles.surveyStatusPillText, { color: badgeColor }]}>{badgeLabel}</AppText>
+                        </View>
+                      </View>
+
+                      <AppText style={styles.surveySubtitleText}>{surv.title}</AppText>
+
+                      <View style={styles.surveyBottomRow}>
+                        <AppText style={styles.surveyAssignedDate}>
+                          Assigned: {String(surv.assignedDate).split('T')[0]}
+                        </AppText>
+                        <AppText style={[styles.surveyActionHint, isSelected && { color: '#0284C7', fontFamily: Fonts.bold }]}>
+                          {isSelected ? '✓ Documents displayed' : 'Tap to switch →'}
                         </AppText>
                       </View>
-                    </View>
-
-                    {/* Status Pill */}
-                    <View
-                      style={[
-                        styles.docStatusPill,
-                        isApproved
-                          ? { backgroundColor: '#ECFDF5', borderColor: '#10B981' }
-                          : { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' },
-                      ]}
-                    >
-                      <AppText
-                        style={[
-                          styles.docStatusText,
-                          { color: isApproved ? '#059669' : '#D97706' },
-                        ]}
-                      >
-                        {doc.status}
-                      </AppText>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
-          )}
-        </View>
+
+            {/* G. Uploaded Documents & Media Evidence Hub */}
+            <View style={styles.sectionCard}>
+              <View style={styles.docsHeaderRow}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={[styles.sectionTitleIconBox, { backgroundColor: '#F0FDF4' }]}>
+                    <FileText size={15} color="#16A34A" strokeWidth={2.3} />
+                  </View>
+                  <AppText style={styles.sectionTitle}>
+                    Uploaded Documents (Survey #{activeSurveyId || assignment.surveyId || 'JIR'})
+                  </AppText>
+                </View>
+
+                <View style={styles.docsCountBadge}>
+                  <AppText style={styles.docsCountBadgeText}>{uploadedDocs.length} Files</AppText>
+                </View>
+              </View>
+
+              {uploadedDocs.length === 0 ? (
+                <View style={styles.noDocsBox}>
+                  <AppText style={styles.noDocsText}>
+                    No documents uploaded yet for Survey #{activeSurveyId || assignment.surveyId}.
+                  </AppText>
+                </View>
+              ) : (
+                <View style={styles.docListContainer}>
+                  {uploadedDocs.map((doc, idx) => {
+                    const docType = getDocType(doc);
+                    const isImage = docType === 'image';
+                    const isPdf = docType === 'pdf';
+                    const isVideo = docType === 'video';
+                    const isApproved = doc.status === 'Approved';
+
+                    return (
+                      <TouchableOpacity
+                        key={doc.documentId || idx}
+                        style={styles.docItemCard}
+                        onPress={() => setActivePreviewFile({ ...doc, computedType: docType })}
+                        activeOpacity={0.7}
+                      >
+                        {/* Thumbnail Box */}
+                        <View style={styles.docThumbnailWrapper}>
+                          {isImage ? (
+                            <Image source={{ uri: doc.uri }} style={styles.docImageThumb} />
+                          ) : isPdf ? (
+                            <View style={[styles.docTypeBadgeBox, { backgroundColor: '#FEE2E2' }]}>
+                              <FileText size={16} color="#DC2626" />
+                              <AppText style={[styles.docTypeBadgeText, { color: '#DC2626' }]}>PDF</AppText>
+                            </View>
+                          ) : isVideo ? (
+                            <View style={[styles.docTypeBadgeBox, { backgroundColor: '#F3E8FF' }]}>
+                              <Film size={16} color="#9333EA" />
+                              <AppText style={[styles.docTypeBadgeText, { color: '#9333EA' }]}>VID</AppText>
+                            </View>
+                          ) : (
+                            <View style={[styles.docTypeBadgeBox, { backgroundColor: '#D1FAE5' }]}>
+                              <FileSpreadsheet size={16} color="#059669" />
+                              <AppText style={[styles.docTypeBadgeText, { color: '#059669' }]}>XLS</AppText>
+                            </View>
+                          )}
+                        </View>
+
+                        {/* Info */}
+                        <View style={styles.docInfoGroup}>
+                          <AppText style={styles.docFileName} numberOfLines={1}>
+                            {doc.name}
+                          </AppText>
+                          <View style={styles.docSubMetaRow}>
+                            <AppText style={styles.docMetaText}>{doc.size}</AppText>
+                            <AppText style={styles.docMetaDivider}>•</AppText>
+                            <AppText style={styles.docMetaText}>
+                              {doc.date ? String(doc.date).split('T')[0] : 'Uploaded'}
+                            </AppText>
+                          </View>
+                        </View>
+
+                        {/* Status Pill */}
+                        <View
+                          style={[
+                            styles.docStatusPill,
+                            isApproved
+                              ? { backgroundColor: '#ECFDF5', borderColor: '#10B981' }
+                              : { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' },
+                          ]}
+                        >
+                          <AppText
+                            style={[
+                              styles.docStatusText,
+                              { color: isApproved ? '#059669' : '#D97706' },
+                            ]}
+                          >
+                            {doc.status}
+                          </AppText>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </View>
           </>
         )}
       </ScrollView>
@@ -1337,7 +1336,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
                       if (activePreviewFile?.uri) {
                         viewFileInApp(activePreviewFile.uri, activePreviewFile.name || 'document').catch(() => {
                           Linking.openURL(activePreviewFile.uri).catch(() => {
-                            showGlobalToast('Viewer', 'Unable to open file in external system viewer.', 'error');
+                            showToast('Viewer', 'Unable to open file in external system viewer.', 'error');
                           });
                         });
                       }

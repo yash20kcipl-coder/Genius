@@ -1,6 +1,5 @@
 import { LOG_OUT } from './reducers/auth';
 import authReducer from './reducers/auth';
-import toastReducer from './reducers/toast';
 import expenseReducer from './reducers/expense';
 import journeyReducer from './reducers/journey';
 import scheduleReducer from './reducers/schedule';
@@ -36,13 +35,24 @@ const assignmentPersistConfig = {
   blacklist: ['loading'],
 };
 
+const schedulePersistConfig = {
+  key: 'schedule',
+  storage: AsyncStorage,
+  blacklist: ['loading'],
+};
+
+const journeyPersistConfig = {
+  key: 'journey',
+  storage: AsyncStorage,
+  blacklist: ['loading'],
+};
+
 const appReducer = combineReducers({
-  toast: toastReducer,
-  journey: journeyReducer,
+  journey: persistReducer(journeyPersistConfig as any, journeyReducer as any) as typeof journeyReducer,
   expense: expenseReducer,
-  schedule: scheduleReducer,
   mockSurveyor: mockSurveyorReducer,
   auth: persistReducer(authPersistConfig as any, authReducer as any) as typeof authReducer,
+  schedule: persistReducer(schedulePersistConfig as any, scheduleReducer as any) as typeof scheduleReducer,
   dashboard: persistReducer(dashboardPersistConfig as any, dashboardReducer as any) as typeof dashboardReducer,
   assignment: persistReducer(assignmentPersistConfig as any, assignmentReducer as any) as typeof assignmentReducer,
 });

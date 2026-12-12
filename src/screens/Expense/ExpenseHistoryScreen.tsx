@@ -1,19 +1,20 @@
-import { View, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import {
   Plus,
 } from 'lucide-react-native';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 import { RootStackParamList } from '../../types';
 import React, { useState, useMemo } from 'react';
+import { AppText } from '../../components/common';
 import { ExpenseCard } from './components/ExpenseCard';
 import { Header } from '../../components/common/Header';
 import { NoData } from '../../components/common/NoData';
-import { useExpenseStore } from '../../store/expenseStore';
 import { SafeView } from '../../components/common/SafeView';
 import { ExpenseItem, ExpenseStatus } from '../../types/expense';
 import { ExpenseDetailModal } from './components/ExpenseDetailModal';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { View, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../theme';
-import { AppText } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ExpenseHistory'>;
 
@@ -28,7 +29,7 @@ const TABS: { id: FilterTab; label: string }[] = [
 ];
 
 export const ExpenseHistoryScreen: React.FC<Props> = ({ navigation }) => {
-  const { expenses, getExpenseSummary } = useExpenseStore();
+  const expenses = useSelector((state: RootState) => state.expense.expenses);
 
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [selectedExpense, setSelectedExpense] = useState<ExpenseItem | null>(null);
@@ -37,8 +38,18 @@ export const ExpenseHistoryScreen: React.FC<Props> = ({ navigation }) => {
 
   // Summary Metrics
   const summary = useMemo(() => {
-    return getExpenseSummary();
-  }, [expenses, getExpenseSummary]);
+    return expenses.reduce(
+      (acc, curr) => {
+        acc.total += curr.amount;
+        if (curr.status === 'approved') acc.approved += curr.amount;
+        else if (curr.status === 'submitted') acc.submitted += curr.amount;
+        else if (curr.status === 'returned') acc.returned += curr.amount;
+        else if (curr.status === 'paid') acc.paid += curr.amount;
+        return acc;
+      },
+      { total: 0, approved: 0, submitted: 0, returned: 0, paid: 0 }
+    );
+  }, [expenses]);
 
   // Filtered List
   const filteredExpenses = useMemo(() => {

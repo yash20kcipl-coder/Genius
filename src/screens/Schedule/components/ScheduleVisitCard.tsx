@@ -205,7 +205,7 @@ export const ScheduleVisitCard: React.FC<ScheduleVisitCardProps> = ({
                 activeOpacity={0.7}
                 onPress={() => onCall(visit.insuredPhone)}
               >
-                <Phone size={13} color={Colors.primary} strokeWidth={2.2} />
+                <Phone size={12} color={Colors.primary} strokeWidth={2.2} />
                 <AppText style={styles.actionBtnText}>Call Insured</AppText>
               </TouchableOpacity>
             )}
@@ -213,11 +213,11 @@ export const ScheduleVisitCard: React.FC<ScheduleVisitCardProps> = ({
             {/* 1-Tap Navigate */}
             {onNavigate && (
               <TouchableOpacity
-                style={[styles.actionBtn, styles.navigateBtn]}
                 activeOpacity={0.7}
                 onPress={() => onNavigate(visit)}
+                style={[styles.actionBtn, styles.navigateBtn]}
               >
-                <Navigation size={13} color="#059669" strokeWidth={2.2} />
+                <Navigation size={12} color="#059669" strokeWidth={2.2} />
                 <AppText style={[styles.actionBtnText, styles.navigateBtnText]}>
                   Directions
                 </AppText>
@@ -257,26 +257,25 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   lobBadge: {
+    gap: 4,
+    borderRadius: 8,
+    borderWidth: .5,
+    paddingVertical: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    borderWidth: 1,
   },
   lobBadgeText: {
     fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
-    letterSpacing: -0.1,
   },
   claimIdPill: {
+    borderWidth: .5,
+    borderRadius: 8,
+    paddingVertical: 4,
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
     borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
   },
   claimIdText: {
     fontSize: FontSizes.s9,
@@ -285,17 +284,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   statusBadge: {
+    gap: 5,
+    borderWidth: .5,
+    paddingVertical: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
     paddingHorizontal: 8,
-    paddingVertical: 3,
     borderRadius: Radius.full,
-    borderWidth: 1,
   },
   statusDot: {
-    width: 6,
-    height: 6,
+    width: 4,
+    height: 4,
     borderRadius: 3,
   },
   statusBadgeText: {
@@ -364,18 +363,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionBtn: {
+    gap: 5,
+    borderWidth: .5,
+    borderRadius: 18,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
     borderColor: '#DBEAFE',
+    backgroundColor: '#EFF6FF',
   },
   actionBtnText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#1D4ED8',
   },
