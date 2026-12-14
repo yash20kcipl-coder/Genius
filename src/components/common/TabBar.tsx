@@ -176,23 +176,36 @@ export const TabBar: React.FC<TabBarProps> = ({
                 {tab.title}
               </AppText>
 
-              {typeof tab.count === 'number' && (
-                <View
-                  style={[
-                    styles.countBadge,
-                    isActive ? styles.countBadgeActive : styles.countBadgeInactive,
-                  ]}
-                >
-                  <AppText
+              {typeof tab.count === 'number' && (() => {
+                const isLightActive =
+                  activeBg.toUpperCase() === '#FFFFFF' ||
+                  activeBg.toUpperCase() === '#FFF';
+                return (
+                  <View
                     style={[
-                      styles.countBadgeText,
-                      isActive ? styles.countBadgeTextActive : styles.countBadgeTextInactive,
+                      styles.countBadge,
+                      isActive
+                        ? isLightActive
+                          ? { backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#DBEAFE' }
+                          : styles.countBadgeActive
+                        : styles.countBadgeInactive,
                     ]}
                   >
-                    {tab.count}
-                  </AppText>
-                </View>
-              )}
+                    <AppText
+                      style={[
+                        styles.countBadgeText,
+                        isActive
+                          ? isLightActive
+                            ? { color: activeTextColor }
+                            : styles.countBadgeTextActive
+                          : styles.countBadgeTextInactive,
+                      ]}
+                    >
+                      {tab.count}
+                    </AppText>
+                  </View>
+                );
+              })()}
             </TouchableOpacity>
           );
         })}

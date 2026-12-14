@@ -8,9 +8,8 @@ import {
 } from './components';
 import moment from 'moment';
 import { styles } from './styles';
-import {
-  CalendarDayItem,
-} from './mockData';
+import { CalendarDayItem, } from './types';
+import { startNavigation } from '../../utils';
 import React, { useCallback, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../../store/store';
@@ -20,7 +19,6 @@ import { RootStackParamList, MainTabParamList } from '../../types';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fetchDashboardDataAction } from '../../store/actions/dashboard';
-import { startNavigation } from '../../utils';
 import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
 
 type Props = CompositeScreenProps<
@@ -64,12 +62,9 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
     });
   }, [apiWeeklyCalendar]);
 
-  const onRefresh = useCallback(
-    (isRefresh = false) => {
-      dispatch(fetchDashboardDataAction((globalThis as any).userId, isRefresh));
-    },
-    [dispatch]
-  );
+  const onRefresh = useCallback((isRefresh = false) => {
+    dispatch(fetchDashboardDataAction((globalThis as any).userId, isRefresh))
+  }, [dispatch]);
 
   useFocusEffect(
     useCallback(() => {

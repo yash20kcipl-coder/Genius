@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   ChevronRight,
-  AlertTriangle,
   ClipboardList,
   Calendar,
   ArrowRight,
@@ -9,9 +8,9 @@ import {
   CheckCircle2,
 } from 'lucide-react-native';
 import { AppText } from '../../../components/common';
-import { Radius, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
-import { DashboardTaskAlertsData, DashboardPendingAssignmentsData } from '../mockData';
+import { Radius, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
+import { DashboardTaskAlertsData, DashboardPendingAssignmentsData } from '../types';
 
 // ── 1. COMMAND CENTER HERO: TODAY'S SCHEDULE ─────────────────
 interface TodayScheduleHeroCardProps {
@@ -237,7 +236,7 @@ const heroStyles = StyleSheet.create({
     marginBottom: 4,
   },
   countNumber: {
-    fontSize: FontSizes.s26,
+    fontSize: FontSizes.display,
     fontFamily: Fonts.extraBold,
     color: '#0F172A',
     letterSpacing: -0.5,

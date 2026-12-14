@@ -1,19 +1,15 @@
 import dayjs from 'dayjs';
-import { DashboardUserData } from '../mockData';
+import { DashboardUserData } from '../types';
 import { useNetworkStatus } from '../../../hooks';
 import { AppText } from '../../../components/common';
+import { Bell, RefreshCw } from 'lucide-react-native';
 import React, { useRef, useEffect, useMemo } from 'react';
 import { navigate } from '../../../navigation/navigationUtils';
-import { Spacing, Radius, Colors, Fonts, Shadow, FontSizes } from '../../../theme';
 import { SafeImage } from '../../../components/common/SafeImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bell, RefreshCw } from 'lucide-react-native';
-import {
-  DashboardHeroSection,
-  DashboardTodaySchedule,
-  HeroVariant,
-} from './DashboardHeroSection';
+import { Spacing, Colors, Fonts, Shadow, FontSizes } from '../../../theme';
 import { View, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
+import { DashboardHeroSection, DashboardTodaySchedule, HeroVariant, } from './DashboardHeroSection';
 
 interface Props {
   isRefreshing?: boolean;

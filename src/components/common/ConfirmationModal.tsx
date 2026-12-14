@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   title: {
-    fontSize: FontSizes.h4,
+    fontSize: FontSizes.h3,
     fontFamily: Fonts.bold,
     color: '#0F172A',
     textAlign: 'center',

@@ -19,8 +19,9 @@ import { X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Fonts, Radius, Shadow, Spacing, FontSizes } from '../../theme';
+import SafeView from './SafeView';
 
-export type AppModalType = 'bottom' | 'center';
+export type AppModalType = 'bottom' | 'center' | 'full';
 
 export interface AppModalProps {
   visible: boolean;
@@ -56,6 +57,7 @@ export const AppModal: React.FC<AppModalProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const isBottom = type === 'bottom';
+  const isFull = type === 'full';
   const [modalVisible, setModalVisible] = useState(visible);
 
   const backdropOpacity = useSharedValue(0);
@@ -64,6 +66,9 @@ export const AppModal: React.FC<AppModalProps> = ({
   const contentOpacity = useSharedValue(isBottom ? 1 : 0);
 
   useEffect(() => {
+    if (isFull) {
+      return;
+    }
     if (visible) {
       backdropOpacity.value = 0;
       translateY.value = isBottom ? 320 : 12;
@@ -153,11 +158,25 @@ export const AppModal: React.FC<AppModalProps> = ({
     }
   };
 
+  if (isFull) {
+    return (
+      <Modal
+        visible={visible}
+        animationType="slide"
+        onRequestClose={handleClose}
+      >
+        <SafeView>
+          {children}
+        </SafeView>
+      </Modal>
+    );
+  }
+
   return (
     <Modal
-      visible={modalVisible}
       transparent
       animationType="none"
+      visible={modalVisible}
       onRequestClose={handleClose}
     >
       <View
@@ -268,8 +287,8 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: Spacing.md,
-    alignItems: 'flex-start',
     justifyContent: 'space-between',
   },
   headerFloatingClose: {

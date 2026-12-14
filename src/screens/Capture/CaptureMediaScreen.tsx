@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store/store';
 import { endSurveyActionThunk } from '../../store/actions/assignment';
 import { showToast } from '../../store/actions/toast';
-import { getBaseUrl } from '../../config/apiConfig';
+import { getBaseUrl, EXTERNAL_URLS } from '../../config/apiConfig';
 import {
   saveDocumentAction,
   saveJIRMobileAction,
@@ -22,7 +22,7 @@ import { enqueueOfflineUpload, processOfflineQueue, getOfflineQueue, checkIntern
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
-import { AppText, AppTextInput, ConfirmationModal } from '../../components/common';
+import { AppText, AppTextInput, BottomDock, ConfirmationModal } from '../../components/common';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaptureMedia'>;
 
@@ -306,7 +306,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
                 const name = doc.documentName || doc.fileName || '';
                 return (
                   path.trim() !== '' &&
-                  path !== 'https://geniusclaims.s3.ap-southeast-2.amazonaws.com/' &&
+                  path !== EXTERNAL_URLS.S3_BASE_URL &&
                   name.trim() !== '' &&
                   !path.includes('mock://') &&
                   !path.includes('dummy')
@@ -738,14 +738,9 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       </ScrollView>
 
       {/* Submit Button */}
-      <View
-        style={[
-          styles.bottomContainer,
-          { paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 16 },
-        ]}
-      >
+      <BottomDock>
         <TouchableOpacity
-          style={[styles.submitButton, submitting && { opacity: 0.6 }]}
+          style={[styles.submitButton, { flex: 1 }, submitting && { opacity: 0.6 }]}
           onPress={handleSubmit}
           activeOpacity={0.85}
           disabled={submitting}
@@ -753,9 +748,8 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
           <AppText style={styles.submitButtonText}>
             {submitting ? 'loading...' : 'Complete Survey'}
           </AppText>
-
         </TouchableOpacity>
-      </View>
+      </BottomDock>
 
       {/* Upload Progress Modal */}
       <UploadProgressModal

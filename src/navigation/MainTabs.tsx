@@ -1,10 +1,10 @@
 import React from 'react';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from '../types';
 import DashboardScreen from '../screens/Dashboard';
 import { ScheduleScreen } from '../screens/Schedule';
-import MyAssignmentScreen from '../screens/Home/MyAssignmentScreen';
+import MyAssignmentScreen from '../screens/MyAssignment';
 import { FloatingGlassTabBar } from './components/FloatingGlassTabBar';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 

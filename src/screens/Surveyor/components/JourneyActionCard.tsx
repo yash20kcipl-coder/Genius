@@ -1,32 +1,21 @@
-import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatDuration } from '../../../utils';
+import React, { useEffect, useState } from 'react';
 import { JourneyItem } from '../../../store/reducers/journey';
-import { MapPin, PlayCircle, StopCircle } from 'lucide-react-native';
-import { AppText, AppTextInput, Button } from '../../../components/common';
+import { MapPin } from 'lucide-react-native';
+import { AppText } from '../../../components/common';
 import { Colors, Fonts, getAccentBorder, Radius, Shadow, Spacing, FontSizes } from '../../../theme';
 
 export interface JourneyActionCardProps {
   activeJourney?: JourneyItem;
-  journeyTitle: string;
-  onChangeTitle: (text: string) => void;
-  locating: boolean;
-  onStartPress: () => void;
-  onStopPress: () => void;
   vehicleLabel: string;
 }
 
 /**
- * Displays either the active in-progress journey with live timer & stop action,
- * or the form to start a new journey.
+ * Displays the active in-progress journey with live timer and start location.
  */
 export const JourneyActionCard: React.FC<JourneyActionCardProps> = ({
   activeJourney,
-  journeyTitle,
-  onChangeTitle,
-  locating,
-  onStartPress,
-  onStopPress,
   vehicleLabel,
 }) => {
   const [formattedDuration, setFormattedDuration] = useState(() =>
@@ -44,68 +33,33 @@ export const JourneyActionCard: React.FC<JourneyActionCardProps> = ({
     }, 1000);
     return () => clearInterval(interval);
   }, [activeJourney]);
+  if (!activeJourney) {
+    return null;
+  }
+
   return (
-    <View
-      style={[
-        styles.actionCard,
-        getAccentBorder(activeJourney ? '#16A34A' : Colors.primary),
-      ]}
-    >
-      {activeJourney ? (
-        <View>
-          <View style={styles.activeHeader}>
-            <View style={styles.liveBadge}>
-              <View style={styles.liveDot} />
-              <AppText style={styles.liveBadgeText}>JOURNEY IN PROGRESS</AppText>
-            </View>
-            <AppText style={styles.timerText}>{formattedDuration}</AppText>
-          </View>
-
-          <AppText style={styles.activeTitle}>
-            {activeJourney.title} • {vehicleLabel}
-          </AppText>
-
-          <View style={styles.coordBox}>
-            <View style={styles.coordHeader}>
-              <MapPin size={14} color={Colors.primary} strokeWidth={2.2} />
-              <AppText style={styles.coordLabel}>Start Location</AppText>
-            </View>
-            <AppText style={styles.addressText}>
-              {activeJourney.startLocation.address}
-            </AppText>
-          </View>
-
-          <Button
-            title="Stop Journey"
-            onPress={onStopPress}
-            loading={locating}
-            icon={<StopCircle size={18} color={Colors.white} strokeWidth={2.2} />}
-            style={[styles.ctaButton, styles.stopButton]}
-            textStyle={styles.ctaButtonText}
-          />
+    <View style={[styles.actionCard, getAccentBorder('#16A34A')]}>
+      <View style={styles.activeHeader}>
+        <View style={styles.liveBadge}>
+          <View style={styles.liveDot} />
+          <AppText style={styles.liveBadgeText}>JOURNEY IN PROGRESS</AppText>
         </View>
-      ) : (
-        <View>
-          <AppText style={styles.cardHeading}>Start a New Journey</AppText>
+        <AppText style={styles.timerText}>{formattedDuration}</AppText>
+      </View>
 
-          <AppTextInput
-            style={styles.titleInput}
-            placeholder="Journey label (e.g. Hub to Workshop)"
-            placeholderTextColor={Colors.textMuted}
-            value={journeyTitle}
-            onChangeText={onChangeTitle}
-          />
+      <AppText style={styles.activeTitle}>
+        {activeJourney.title} • {vehicleLabel}
+      </AppText>
 
-          <Button
-            loading={locating}
-            title="Start Journey"
-            textStyle={styles.ctaButtonText}
-            onPress={onStartPress}
-            style={[styles.ctaButton, styles.startButton]}
-            icon={<PlayCircle size={18} color={Colors.white} strokeWidth={2.2} />}
-          />
+      <View style={styles.coordBox}>
+        <View style={styles.coordHeader}>
+          <MapPin size={14} color={Colors.primary} strokeWidth={2.2} />
+          <AppText style={styles.coordLabel}>Start Location</AppText>
         </View>
-      )}
+        <AppText style={styles.addressText}>
+          {activeJourney.startLocation.address}
+        </AppText>
+      </View>
     </View>
   );
 };
@@ -116,40 +70,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     ...Shadow.card,
-  },
-  cardHeading: {
-    fontSize: FontSizes.md,
-    color: Colors.text,
-    fontFamily: Fonts.bold,
-    marginBottom: Spacing.md,
-  },
-  titleInput: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    fontSize: FontSizes.md,
-    color: Colors.text,
-    backgroundColor: Colors.surfaceSecondary,
-    marginBottom: Spacing.md,
-  },
-  ctaButton: {
-    marginHorizontal: 0,
-    marginBottom: 0,
-    paddingVertical: 13,
-    borderRadius: Radius.md,
-  },
-  startButton: {
-    backgroundColor: Colors.primary,
-  },
-  stopButton: {
-    backgroundColor: Colors.danger,
-  },
-  ctaButtonText: {
-    fontSize: FontSizes.md,
-    fontFamily: Fonts.bold,
-    color: Colors.white,
   },
   activeHeader: {
     flexDirection: 'row',
@@ -194,7 +114,6 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: Spacing.md,
     gap: 4,
   },
   coordHeader: {

@@ -4,7 +4,118 @@ import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } fr
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#ffffffff',
+  },
+  pinnedTopBarWrap: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: 12,
+    zIndex: 30,
+  },
+  heroTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  heroCollapsibleBody: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+    paddingTop: 4,
+    paddingBottom: 18,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    paddingHorizontal: Spacing.lg,
+    backgroundColor: Colors.primary,
+    ...Shadow.header,
+  },
+  tabViewBody: {
+    flex: 1,
+    position: 'relative',
+  },
+  stickyTabBarOverlay: {
+    left: 0,
+    right: 0,
+    zIndex: 25,
+    position: 'absolute',
+    backgroundColor: '#ffffffff',
+  },
+  heroScreenTitle: {
+    fontSize: FontSizes.xl,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
+  },
+  heroClaimLabel: {
+    fontSize: FontSizes.s9,
+    fontFamily: Fonts.bold,
+    color: '#93C5FD',
+    letterSpacing: 0.8,
+    marginBottom: 2,
+  },
+  heroClaimId: {
+    fontSize: FontSizes.xxl,
+    fontFamily: Fonts.extraBold,
+    color: Colors.white,
+    letterSpacing: -0.3,
+    marginBottom: 5,
+  },
+  heroInsurerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 12,
+  },
+  heroInsurerText: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.medium,
+    color: '#DBEAFE',
+  },
+  heroBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  heroStatusPill: {
+    gap: 5,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: Radius.full,
+  },
+  heroStatusText: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.bold,
+  },
+  heroLobPill: {
+    gap: 5,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: Radius.full,
+  },
+  heroLobText: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.bold,
+  },
+  tabBarContainer: {
+    paddingBottom: 8,
+    backgroundColor: 'transparent',
+  },
+  tabBarTrack: {
+    backgroundColor: '#E8EEF5',
+    borderRadius: Radius.full,
+    borderColor: '#DCE4EE',
+  },
+  tabBarActivePill: {
+    borderRadius: Radius.full,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.08,
+    elevation: 2,
   },
   headerIconButton: {
     width: 36,
@@ -121,15 +232,6 @@ export const styles = StyleSheet.create({
     backgroundColor: '#CBD5E1',
   },
 
-  // Common Section Card
-  sectionCard: {
-    backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    ...Shadow.card,
-  },
   sectionTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -508,19 +610,18 @@ export const styles = StyleSheet.create({
 
   // Sticky Bottom Dock
   bottomDock: {
-    position: 'absolute',
-    bottom: 0,
+    gap: 10,
     left: 0,
     right: 0,
-    backgroundColor: Colors.white,
-    borderTopWidth: 1,
+    bottom: 0,
+    paddingTop: 12,
+    borderTopWidth: .5,
+    flexDirection: 'row',
+    position: 'absolute',
+    alignItems: 'center',
     borderTopColor: '#E2E8F0',
     paddingHorizontal: Spacing.lg,
-    paddingTop: 12,
-    paddingBottom: Platform.select({ ios: 34, android: 16 }),
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    backgroundColor: Colors.white,
     ...Shadow.card,
   },
   rescheduleSecondaryBtn: {
@@ -697,5 +798,78 @@ export const styles = StyleSheet.create({
   backButtonText: {
     color: Colors.white,
     fontFamily: Fonts.bold,
+  },
+
+  // Active & Completed Survey Bottom Dock Actions
+  completeSurveyBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#059669',
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    borderRadius: 12,
+  },
+  completeBtnLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  completeSurveyBtnText: {
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
+  },
+  completeTimerText: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.extraBold,
+    color: '#ECFDF5',
+  },
+  uploadReportBtn: {
+    flex: 1.2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: Colors.primary,
+    paddingVertical: 13,
+    borderRadius: 12,
+    ...Shadow.button,
+  },
+  uploadReportBtnText: {
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
+  },
+  completedDockBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  completedDockLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  completedDockTitle: {
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.bold,
+    color: '#059669',
+  },
+  reopenBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  reopenBtnText: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.bold,
+    color: '#334155',
   },
 });

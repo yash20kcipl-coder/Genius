@@ -49,7 +49,7 @@ import {
   formatTimer,
 } from '../../utils';
 import { generateVideoSdkToken } from '../../services/videoSdkService';
-import { AppText, TabBar, ConfirmationModal } from '../../components/common';
+import { AppText, BottomDock, TabBar, ConfirmationModal } from '../../components/common';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import { JourneySection } from './components/JourneySection';
@@ -503,12 +503,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
       </ScrollView>
 
       {/* ── 3. Sticky Bottom Action Dock (Matching Production Surveyor Flow) ─ */}
-      <View
-        style={[
-          styles.bottomDock,
-          { paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 16 },
-        ]}
-      >
+      <BottomDock>
         {status === 'pending' && (
           <View style={styles.dockButtonRow}>
             <TouchableOpacity
@@ -602,7 +597,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
             </TouchableOpacity>
           </View>
         )}
-      </View>
+      </BottomDock>
 
       {/* ── 4. In-App File Preview Modal ─────────────────────────────── */}
       <Modal

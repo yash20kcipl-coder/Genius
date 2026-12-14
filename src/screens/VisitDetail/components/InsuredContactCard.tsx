@@ -4,7 +4,7 @@ import { User, Phone, MessageSquare } from 'lucide-react-native';
 import { VisitItem } from '../../../types/schedule';
 import { Colors } from '../../../theme';
 import { styles } from '../styles';
-import { AppText } from '../../../components/common';
+import { AppText, SectionCard } from '../../../components/common';
 
 interface Props {
   visit: VisitItem;
@@ -14,7 +14,7 @@ interface Props {
 
 export const InsuredContactCard: React.FC<Props> = ({ visit, onCall, onSendSMS }) => {
   return (
-    <View style={styles.sectionCard}>
+    <SectionCard>
       <View style={styles.sectionTitleRow}>
         <View style={styles.sectionTitleIconBox}>
           <User size={15} color={Colors.primary} strokeWidth={2.3} />
@@ -51,6 +51,6 @@ export const InsuredContactCard: React.FC<Props> = ({ visit, onCall, onSendSMS }
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </SectionCard>
   );
 };

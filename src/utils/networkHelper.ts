@@ -3,6 +3,7 @@ import NetInfo, {
   NetInfoStateType,
   NetInfoCellularGeneration,
 } from '@react-native-community/netinfo';
+import { EXTERNAL_URLS } from '../config/apiConfig';
 
 export type NetworkQuality = 'online' | 'low' | 'offline';
 
@@ -149,7 +150,7 @@ export const checkInternetConnection = async (): Promise<boolean> => {
  * Can be used to test roundtrip time to any endpoint.
  */
 export const checkNetworkPing = async (
-  testUrl: string = 'https://www.google.com/generate_204',
+  testUrl: string = EXTERNAL_URLS.NETWORK_CHECK_URL,
   timeoutMs: number = 3000
 ): Promise<{ isReachable: boolean; latencyMs: number }> => {
   const controller = new AbortController();
@@ -159,8 +160,8 @@ export const checkNetworkPing = async (
   try {
     const response = await fetch(testUrl, {
       method: 'HEAD',
-      cache: 'no-store',
       signal: controller.signal,
+      headers: { 'Cache-Control': 'no-cache, no-store' },
     });
     clearTimeout(timeoutId);
     const latencyMs = Date.now() - startTime;

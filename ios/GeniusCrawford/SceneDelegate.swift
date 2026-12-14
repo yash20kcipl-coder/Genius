@@ -6,6 +6,8 @@ import UIKit
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
   var reactNativeFactory: RCTReactNativeFactory?
+  private var secureField: UITextField?
+  private var privacyOverlay: UIView?
 
   func scene(
     _ scene: UIScene,
@@ -35,7 +37,52 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       connectionOptions: connectionOptions
     )
 
-   
+    DispatchQueue.main.async { [weak self] in
+      self?.enableScreenshotProtection()
+    }
+  }
+
+  private func enableScreenshotProtection() {
+    guard let window = window else { return }
+
+    if secureField == nil {
+      let field = UITextField()
+      field.isSecureTextEntry = true
+      field.isUserInteractionEnabled = false
+      window.addSubview(field)
+      if let secureContainer = field.layer.sublayers?.last,
+         let superlayer = window.layer.superlayer {
+        superlayer.addSublayer(field.layer)
+        secureContainer.addSublayer(window.layer)
+      }
+      secureField = field
+    }
+
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handleScreenCaptureChange),
+      name: UIScreen.capturedDidChangeNotification,
+      object: nil
+    )
+    handleScreenCaptureChange()
+  }
+
+  @objc private func handleScreenCaptureChange() {
+    guard let window = window else { return }
+    let isCaptured = window.windowScene?.screen.isCaptured ?? UIScreen.main.isCaptured
+
+    if isCaptured {
+      if privacyOverlay == nil {
+        let overlay = UIView(frame: window.bounds)
+        overlay.backgroundColor = .systemBackground
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        window.addSubview(overlay)
+        privacyOverlay = overlay
+      }
+    } else {
+      privacyOverlay?.removeFromSuperview()
+      privacyOverlay = nil
+    }
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -48,9 +95,10 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
 
   override func bundleURL() -> URL? {
     #if DEBUG
-    RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
+    RCTBundleURLProvider.sharedSettings().jsLocation = "localhost:8084"
+    return RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
     #else
-    Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+    return Bundle.main.url(forResource: "main", withExtension: "jsbundle")
     #endif
   }
 }

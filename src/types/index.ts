@@ -9,7 +9,7 @@ export type RootStackParamList = {
   SurveyorDetail: { grNo: string; status: AssignmentStatus };
   SurveyorDetailMock?: { grNo?: string; status?: AssignmentStatus };
   CaptureMedia: { grNo: string };
-  CaptureMediaMock?: { grNo?: string };
+  CaptureMediaMock?: { grNo?: string; visitId?: string };
   Notifications: undefined;
   Profile: undefined;
   TodaySurvey: undefined;

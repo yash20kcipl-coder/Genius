@@ -1,10 +1,10 @@
-import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import dayjs from 'dayjs';
-import { CalendarDayItem } from '../mockData';
-import { Radius, Shadow, Spacing, Fonts, FontSizes } from '../../../theme';
+import { CalendarDayItem } from '../types';
 import React, { useState, useMemo } from 'react';
-import { ChevronRight, Calendar, Clock } from 'lucide-react-native';
 import { AppText } from '../../../components/common';
+import { ChevronRight, Clock } from 'lucide-react-native';
+import { Radius, Shadow, Spacing, Fonts, FontSizes } from '../../../theme';
+import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 
 interface Props {
   days: CalendarDayItem[];
@@ -230,6 +230,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
     padding: 11,
+    paddingVertical: 15,
     ...Shadow.card,
   },
   calendarRow: {
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 10,
-    paddingTop: 9,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
   },

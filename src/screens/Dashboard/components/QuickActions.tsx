@@ -1,7 +1,4 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { Spacing, Radius, Shadow, Fonts, FontSizes } from '../../../theme';
-import { DashboardQuickActionItem } from '../mockData';
 import {
   CheckCircle2,
   Camera,
@@ -10,7 +7,10 @@ import {
   ChevronRight,
   Zap,
 } from 'lucide-react-native';
+import { DashboardQuickActionItem } from '../types';
 import { AppText } from '../../../components/common';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Spacing, Radius, Shadow, Fonts, FontSizes } from '../../../theme';
 
 interface Props {
   actions: DashboardQuickActionItem[];

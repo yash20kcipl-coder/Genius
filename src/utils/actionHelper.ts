@@ -1,5 +1,6 @@
 import { Linking, Platform } from 'react-native';
 import { showToast } from '../store/actions/toast';
+import { EXTERNAL_URLS } from '../config/apiConfig';
 
 export interface MapLocationInput {
   address?: string;
@@ -145,13 +146,13 @@ export const openMapLocation = (
     android: coordsQuery
       ? `geo:0,0?q=${coordsQuery}(${encodedLabel})`
       : `geo:0,0?q=${query}`,
-  }) || `https://www.google.com/maps/search/?api=1&query=${query}`;
+  }) || `${EXTERNAL_URLS.GOOGLE_MAPS_SEARCH_URL}?api=1&query=${query}`;
 
   Linking.openURL(url).catch(() => {
     // Fallback: try Google Maps web URL
     const fallbackQuery = coordsQuery ? encodeURIComponent(coordsQuery) : query;
     Linking.openURL(
-      `https://www.google.com/maps/search/?api=1&query=${fallbackQuery}`
+      `${EXTERNAL_URLS.GOOGLE_MAPS_SEARCH_URL}?api=1&query=${fallbackQuery}`
     ).catch(() => {
       showToast('Map Failed', 'Unable to open map application.', 'error');
     });
@@ -190,7 +191,7 @@ export const startNavigation = (
   const url = Platform.select({
     ios: `maps:0,0?daddr=${lat},${lng}&dirflg=d`,
     android: `google.navigation:q=${lat},${lng}`,
-  }) || `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  }) || `${EXTERNAL_URLS.GOOGLE_MAPS_DIR_URL}?api=1&destination=${lat},${lng}`;
 
   Linking.openURL(url).catch(() => {
     // Fallback to viewing location

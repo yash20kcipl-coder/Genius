@@ -27,6 +27,11 @@ export const SCHEDULE_MOCK_VISITS: VisitItem[] = [
       { id: 'cs-2', name: 'Ritesh Jain', initials: 'RJ', role: 'Technical Assessor' },
     ],
     adminInstructions: 'Check for previous claim history and capture wide angle photos of impact points.',
+    lossType: 'Motor Vehicle Collision & Structural Damage',
+    description: 'Front bumper collision with severe impact to radiator housing and structural subframe.',
+    insuredEmail: 'ramesh.patel@example.com',
+    contactName: 'Anil Verma (Workshop Manager)',
+    contactPhone: '+91 97110 88231',
     travelToNext: {
       duration: '35 min',
       distance: '2.4 km',
@@ -57,6 +62,9 @@ export const SCHEDULE_MOCK_VISITS: VisitItem[] = [
       { id: 'cs-1', name: 'Sahil Khan', initials: 'SK', role: 'Lead Surveyor' },
     ],
     adminInstructions: 'Verify water damage marks on ceiling and wall fixtures.',
+    lossType: 'Residential Water Leakage & Ceiling Damage',
+    description: 'Plumbing line seepage from upper floor causing ceiling plaster dampness and electrical fixture damage.',
+    insuredEmail: 'priya.sharma@example.com',
     travelToNext: {
       duration: '45 min',
       distance: '5.8 km',
@@ -382,6 +390,11 @@ export const VISIT_TEMPLATES = [
       { id: 'cs-1', name: 'Sahil Khan', initials: 'SK', role: 'Lead Surveyor' },
     ],
     adminInstructions: 'Check for previous claim history and capture wide angle photos of impact points.',
+    lossType: 'Motor Vehicle Collision & Structural Damage',
+    description: 'Front bumper collision with severe impact to radiator housing and structural subframe.',
+    insuredEmail: 'ramesh.patel@example.com',
+    contactName: 'Anil Verma (Workshop Manager)',
+    contactPhone: '+91 97110 88231',
     travelToNext: {
       duration: '35 min',
       distance: '2.4 km',
@@ -489,11 +502,11 @@ export function generateMockVisitsForDate(dateStr: string, countOverride?: numbe
   // Mon: 3, Tue: 2, Wed: 4, Thu: 3, Fri: 2, Sat: 1, Sun: 1
   const count = countOverride !== undefined ? countOverride : (
     dayOfWeek === 1 ? 3 :
-    dayOfWeek === 2 ? 2 :
-    dayOfWeek === 3 ? 4 :
-    dayOfWeek === 4 ? 3 :
-    dayOfWeek === 5 ? 2 :
-    dayOfWeek === 6 ? 1 : 1
+      dayOfWeek === 2 ? 2 :
+        dayOfWeek === 3 ? 4 :
+          dayOfWeek === 4 ? 3 :
+            dayOfWeek === 5 ? 2 :
+              dayOfWeek === 6 ? 1 : 1
   );
 
   const cleanDate = d.format('YYYYMMDD');

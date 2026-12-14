@@ -4,7 +4,7 @@ import { Users, Phone } from 'lucide-react-native';
 import { VisitItem } from '../../../types/schedule';
 import { Colors } from '../../../theme';
 import { styles } from '../styles';
-import { AppText } from '../../../components/common';
+import { AppText, SectionCard } from '../../../components/common';
 
 interface Props {
   coSurveyors?: VisitItem['coSurveyors'];
@@ -17,7 +17,7 @@ export const CoSurveyorsCard: React.FC<Props> = ({ coSurveyors, onCall }) => {
   }
 
   return (
-    <View style={styles.sectionCard}>
+    <SectionCard>
       <View style={styles.sectionTitleRow}>
         <View style={styles.sectionTitleIconBox}>
           <Users size={15} color={Colors.primary} strokeWidth={2.3} />
@@ -62,6 +62,6 @@ export const CoSurveyorsCard: React.FC<Props> = ({ coSurveyors, onCall }) => {
           );
         })}
       </View>
-    </View>
+    </SectionCard>
   );
 };

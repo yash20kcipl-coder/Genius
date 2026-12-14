@@ -7,10 +7,12 @@ import { useAndroidBackHandler } from './hooks/useAndroidBackHandler';
 import { MainTabs } from './MainTabs';
 
 // Auth Screens
-import SplashScreen from '../screens/Auth/SplashScreen';
-import LoginScreen from '../screens/Auth/LoginScreen';
-import OnboardingScreen from '../screens/Auth/OnboardingScreen';
-import OTPVerificationScreen from '../screens/Auth/OTPVerificationScreen';
+import {
+  SplashScreen,
+  LoginScreen,
+  OnboardingScreen,
+  OTPVerificationScreen,
+} from '../screens/Auth';
 
 // Surveyor & Capture Screens
 import SurveyorDetailScreen from '../screens/Surveyor/SurveyorDetailScreen';
@@ -27,8 +29,8 @@ import { OverdueTasksScreen } from '../screens/OverdueTasks';
 import { PendingAssignmentsScreen } from '../screens/PendingAssignments';
 
 // Account & Expense Screens
-import ProfileScreen from '../screens/Home/ProfileScreen';
-import NotificationsScreen from '../screens/Home/NotificationsScreen';
+import ProfileScreen from '../screens/Profile';
+import NotificationsScreen from '../screens/Notifications';
 import { LogExpenseScreen, ExpenseHistoryScreen } from '../screens/Expense';
 
 export { navigationRef };

@@ -4,7 +4,7 @@ import { Colors } from '../../../theme';
 import { VisitItem } from '../../../types/schedule';
 import { MapPin, Navigation } from 'lucide-react-native';
 import { View, TouchableOpacity } from 'react-native';
-import { AppText } from '../../../components/common';
+import { AppText, SectionCard } from '../../../components/common';
 
 interface Props {
   visit: VisitItem;
@@ -20,7 +20,7 @@ export const LossLocationCard: React.FC<Props> = ({ visit, onOpenMap, onStartNav
       }`;
 
   return (
-    <View style={styles.sectionCard}>
+    <SectionCard>
       <View style={styles.sectionTitleRow}>
         <View style={styles.sectionTitleIconBox}>
           <MapPin size={15} color={Colors.primary} strokeWidth={2.3} />
@@ -80,6 +80,6 @@ export const LossLocationCard: React.FC<Props> = ({ visit, onOpenMap, onStartNav
           <AppText style={styles.navigatePrimaryBtnText}>Start Navigation</AppText>
         </TouchableOpacity>
       </View>
-    </View>
+    </SectionCard>
   );
 };

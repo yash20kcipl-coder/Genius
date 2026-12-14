@@ -1,15 +1,16 @@
 import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../../store/store';
-import { RootStackParamList } from '../../types';
-import Button from '../../components/common/Button';
+import { AppDispatch } from '../../../store/store';
+import { RootStackParamList } from '../../../types';
+import Button from '../../../components/common/Button';
 import { useState, useEffect, useRef } from 'react';
-import { showToast } from '../../store/actions/toast';
+import { showToast } from '../../../store/actions/toast';
 import { OtpInput, OtpInputRef } from 'react-native-otp-entry';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppText, SafeView, ScrollView } from '../../components/common';
+import { AppText, SafeView, ScrollView } from '../../../components/common';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { sendOtpAction, verifyOtpAction } from '../../store/actions/auth';
-import { Colors, Typography, Radius, Fonts, FontSizes } from '../../theme';
+import { sendOtpAction, verifyOtpAction } from '../../../store/actions/auth';
+import { Colors } from '../../../theme';
+import { styles } from './styles';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OTPVerification'>;
 
@@ -60,7 +61,7 @@ export default function OTPVerificationScreen({ route }: Props) {
       <Image
         resizeMode="cover"
         style={StyleSheet.absoluteFill}
-        source={require('../../assets/image/background.jpg')}
+        source={require('../../../assets/image/background.jpg')}
       />
 
       <ScrollView
@@ -113,7 +114,7 @@ export default function OTPVerificationScreen({ route }: Props) {
         </View>
 
         {/* Submit button */}
-        <View style={{ paddingVertical: 12, paddingBottom: 20 }}>
+        <View style={{ paddingVertical: 12, }}>
           <Button
             loading={loading}
             onPress={() => handleSubmit()}
@@ -121,106 +122,6 @@ export default function OTPVerificationScreen({ route }: Props) {
           />
         </View>
       </ScrollView>
-    </SafeView >
+    </SafeView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  topGradient: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 180,
-    backgroundColor: Colors.background,
-    borderBottomLeftRadius: 60,
-    borderBottomRightRadius: 60,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 28,
-    paddingTop: 100,
-    alignItems: 'center',
-  },
-  heading: {
-    ...Typography.h1,
-    fontSize: FontSizes.h1,
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-  subheading: {
-    ...Typography.body,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  mobileText: {
-    color: Colors.text,
-    fontFamily: Fonts.semiBold,
-  },
-  timer: {
-    fontSize: FontSizes.xl,
-    fontFamily: Fonts.bold,
-    color: Colors.primary,
-    marginBottom: 28,
-  },
-  otpWrapper: {
-    width: '100%',
-    marginBottom: 24,
-  },
-  otpRow: {
-    gap: 10,
-    justifyContent: 'center',
-  },
-  otpBox: {
-    width: 46,
-    height: 54,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.white,
-  },
-  otpBoxText: {
-    fontSize: FontSizes.xxl,
-    fontFamily: Fonts.bold,
-    color: Colors.text,
-  },
-  otpBoxFilled: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.background,
-  },
-  otpBoxActive: {
-    borderColor: Colors.primary,
-    borderWidth: 2,
-  },
-  focusStick: {
-    backgroundColor: Colors.primary,
-    height: 22,
-  },
-  resendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  resendText: {
-    ...Typography.body,
-    color: Colors.textSecondary,
-  },
-  resendLink: {
-    ...Typography.body,
-    color: Colors.primary,
-    fontFamily: Fonts.semiBold,
-    textDecorationLine: 'underline',
-  },
-  resendDisabled: {
-    color: Colors.textMuted,
-    textDecorationLine: 'none',
-  },
-  bottomContainer: {
-    paddingHorizontal: 28,
-    paddingBottom: 20,
-  },
-});

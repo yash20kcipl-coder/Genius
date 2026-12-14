@@ -4,9 +4,10 @@ import GetLocation, {
   Location,
   LocationErrorCode,
 } from 'react-native-get-location';
+import { API_KEYS, EXTERNAL_URLS } from '../config/apiConfig';
 import { Linking, PermissionsAndroid, Platform } from 'react-native';
 
-const GOOGLE_GEOCODING_API_KEY = 'AIzaSyA9IO4V8QAjBs2Y3ZOlSjvtGPB0MEPmpkQ';
+const GOOGLE_GEOCODING_API_KEY = API_KEYS.GOOGLE_MAPS_API_KEY;
 
 export type TravelVehicleMode =
   | 'driving'
@@ -125,21 +126,21 @@ export const getAddressFromLatLong = async (
   longitude: number
 ): Promise<string | null> => {
   try {
-    const response = await axios.get('https://maps.googleapis.com/maps/api/geocode/json', {
-      params: {
-        latlng: `${latitude},${longitude}`,
-        key: GOOGLE_GEOCODING_API_KEY,
-      },
-      timeout: 6000,
-    });
+      const response = await axios.get(EXTERNAL_URLS.GOOGLE_GEOCODING_URL, {
+        params: {
+          latlng: `${latitude},${longitude}`,
+          key: GOOGLE_GEOCODING_API_KEY,
+        },
+        timeout: 6000,
+      });
 
-    if (response.data?.status === 'OK' && response.data?.results?.length > 0) {
-      return response.data.results[0].formatted_address || null;
-    }
-    return null;
-  } catch {
-    return null;
+      if(response.data?.status === 'OK' && response.data?.results?.length > 0) {
+        return response.data.results[0].formatted_address || null;
   }
+    return null;
+} catch {
+  return null;
+}
 };
 
 /**
@@ -236,7 +237,7 @@ const fetchShortestGoogleRoute = async (
     }
 
     const response = await axios.post(
-      'https://routes.googleapis.com/directions/v2:computeRoutes',
+      EXTERNAL_URLS.GOOGLE_ROUTES_URL,
       body,
       {
         headers: {

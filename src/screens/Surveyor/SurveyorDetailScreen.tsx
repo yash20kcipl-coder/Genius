@@ -46,15 +46,15 @@ import {
   rejectAssignmentAction,
   fetchSurveyDetailsAction,
 } from '../../store/actions/assignment';
-import { getBaseUrl } from '../../config/apiConfig';
 import { showToast } from '../../store/actions/toast';
 import { Header } from '../../components/common/Header';
 import MeetingModal from '../../components/MeetingModal';
-import { AppText, TabBar } from '../../components/common';
+import { AppText, BottomDock, TabBar } from '../../components/common';
 import React, { useState, useEffect, useRef } from 'react';
 import { SafeView } from '../../components/common/SafeView';
 import { JourneySection } from './components/JourneySection';
 import { ScrollView } from '../../components/common/ScrollView';
+import { getBaseUrl, EXTERNAL_URLS } from '../../config/apiConfig';
 import { RootStackParamList, AssignmentStatus } from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -213,7 +213,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
                 const name = doc.documentName || doc.fileName || '';
                 return (
                   path.trim() !== '' &&
-                  path !== 'https://geniusclaims.s3.ap-southeast-2.amazonaws.com/' &&
+                  path !== EXTERNAL_URLS.S3_BASE_URL &&
                   name.trim() !== '' &&
                   !path.includes('mock://') &&
                   !path.includes('dummy')
@@ -1182,12 +1182,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
       </ScrollView>
 
       {/* ── 3. Sticky Bottom Action Dock (Matching Production Surveyor Flow) ─ */}
-      <View
-        style={[
-          styles.bottomDock,
-          { paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 16 },
-        ]}
-      >
+      <BottomDock>
         {status === 'pending' && (
           <View style={styles.dockButtonRow}>
             <TouchableOpacity
@@ -1281,7 +1276,7 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
             </TouchableOpacity>
           </View>
         )}
-      </View>
+      </BottomDock>
 
       {/* ── 4. In-App File Preview Modal ─────────────────────────────── */}
       <Modal

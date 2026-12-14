@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import LOGO from '../../assets/svg/logo.svg';
+import LOGO from '../../../assets/svg/logo.svg';
 import Svg, { Rect } from 'react-native-svg';
-import { AppDispatch } from '../../store/store';
-import { RootStackParamList } from '../../types';
+import { AppDispatch } from '../../../store/store';
+import { RootStackParamList } from '../../../types';
 import { authorize } from 'react-native-app-auth';
-import Button from '../../components/common/Button';
-import { showToast } from '../../store/actions/toast';
-import { Colors, Fonts, FontSizes } from '../../theme';
-import { azureAuthConfig } from '../../config/azureConfig';
-import { getAppFlavor, FLAVORS } from '../../config/apiConfig';
+import Button from '../../../components/common/Button';
+import { showToast } from '../../../store/actions/toast';
+import { Colors } from '../../../theme';
+import { azureAuthConfig } from '../../../config/azureConfig';
+import { getAppFlavor, FLAVORS } from '../../../config/apiConfig';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { CountryCode } from '@vricosti/react-native-country-picker-modal';
-import { sendOtpAction, microsoftLoginAction } from '../../store/actions/auth';
-import { AppText, AppTextInput, SafeView, ScrollView } from '../../components/common';
+import { sendOtpAction, microsoftLoginAction } from '../../../store/actions/auth';
+import { AppText, AppTextInput, SafeView, ScrollView } from '../../../components/common';
+import { styles } from './styles';
 
 const MicrosoftIcon = () => (
   <Svg width={18} height={18} viewBox="0 0 23 23">
@@ -79,7 +80,7 @@ export default function LoginScreen({ navigation }: Props) {
       <Image
         resizeMode="cover"
         style={StyleSheet.absoluteFill}
-        source={require('../../assets/image/background.jpg')}
+        source={require('../../../assets/image/background.jpg')}
       />
       <ScrollView
         isKeyboardAware
@@ -91,7 +92,7 @@ export default function LoginScreen({ navigation }: Props) {
           {/* Logo */}
           {getAppFlavor() === FLAVORS.CLAIMGENIE ? (
             <Image
-              source={require('../../assets/image/logo.png')}
+              source={require('../../../assets/image/logo.png')}
               style={{ width: 220, height: 65, alignSelf: 'center', marginTop: 40 }}
               resizeMode="contain"
             />
@@ -145,95 +146,14 @@ export default function LoginScreen({ navigation }: Props) {
         </View>
 
         {/* Bottom CTA */}
-        <View style={{ paddingVertical: 12, paddingBottom: 20 }}>
+        <View style={{ paddingTop: 12, }}>
           <Button
-            title={loading ? 'Sending OTP...' : 'Get OTP'}
-            onPress={handleGetOTP}
             loading={loading}
+            onPress={handleGetOTP}
+            title={loading ? 'Sending OTP...' : 'Get OTP'}
           />
         </View>
       </ScrollView>
-    </SafeView >
+    </SafeView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 80,
-  },
-  heading: {
-    fontSize: FontSizes.display,
-    fontFamily: Fonts.bold,
-    color: Colors.text,
-    textAlign: 'center',
-    lineHeight: 40,
-    marginTop: 24,
-    marginBottom: 8,
-  },
-  subheading: {
-    fontSize: FontSizes.md,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: 36,
-  },
-  formContainer: {
-    gap: 8,
-  },
-  label: {
-    fontSize: FontSizes.md,
-    marginBottom: 5,
-    color: Colors.text,
-    fontFamily: Fonts.semiBold,
-  },
-  required: {
-    color: Colors.danger,
-  },
-  input: {
-    flex: 1,
-    paddingHorizontal: 16,
-    fontSize: FontSizes.md,
-    color: Colors.text,
-  },
-  bottomContainer: {
-    paddingHorizontal: 24,
-    paddingBottom: 20,
-  },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.border || '#E5E7EB',
-  },
-  dividerText: {
-    paddingHorizontal: 12,
-    fontSize: FontSizes.md,
-    color: Colors.textSecondary || '#6B7280',
-    fontFamily: Fonts.medium,
-  },
-  microsoftButton: {
-    gap: 12,
-    minHeight: 56,
-    borderWidth: 1,
-    borderRadius: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
-  },
-  microsoftButtonText: {
-    fontSize: FontSizes.md,
-    fontFamily: Fonts.semiBold,
-    color: '#1F2937',
-  },
-});

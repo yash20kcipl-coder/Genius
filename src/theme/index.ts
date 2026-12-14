@@ -74,17 +74,10 @@ export const FontSizes = {
   lg: 14,
   xl: 15,
   xxl: 16,
-  h4: 17,
   h3: 18,
-  h2: 20,
-  s21: 21,
   h1: 22,
   display: 24,
-  s26: 26,
   hero: 28,
-  jumbo: 32,
-  giant: 36,
-  mega: 42,
 } as const;
 
 export const Typography = {

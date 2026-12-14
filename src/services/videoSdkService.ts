@@ -1,7 +1,8 @@
 import { sha256 } from 'js-sha256';
+import { API_KEYS } from '../config/apiConfig';
 
-export const VIDEOSDK_API_KEY = 'd94945bd-5604-4716-a04d-58fc05924e60';
-export const VIDEOSDK_SECRET_KEY = '058ebc2868ecc023f42fe82674067ce9c456e765425d0b1ec97eb8de4d17906d';
+export const VIDEOSDK_API_KEY = API_KEYS.VIDEOSDK_API_KEY;
+export const VIDEOSDK_SECRET_KEY = API_KEYS.VIDEOSDK_SECRET_KEY;
 
 /**
  * Base64 URL encoder helper for React Native

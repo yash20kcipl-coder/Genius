@@ -1,8 +1,7 @@
-import { CalendarDayItem } from '../../screens/Dashboard/mockData';
-
 export const SET_DASHBOARD_DATA = 'SET_DASHBOARD_DATA';
 export const SET_DASHBOARD_LOADING = 'SET_DASHBOARD_LOADING';
 export const SET_DASHBOARD_SYNCING = 'SET_DASHBOARD_SYNCING';
+import { CalendarDayItem } from '../../screens/Dashboard/types';
 
 export interface DashboardState {
   loading: boolean;

@@ -6,7 +6,7 @@ import { Colors } from '../../../theme';
 import { getStatusBadge } from '../../Schedule/components/ScheduleVisitCard';
 import { getStatusDotColor } from '../../Schedule/styles';
 import { styles } from '../styles';
-import { AppText } from '../../../components/common';
+import { AppText, SectionCard } from '../../../components/common';
 
 interface Props {
   currentStatus: VisitStatus;
@@ -23,7 +23,7 @@ export const StatusSlaCard: React.FC<Props> = ({
   const statusColor = getStatusDotColor(currentStatus);
 
   return (
-    <View style={styles.sectionCard}>
+    <SectionCard>
       <View style={styles.sectionTitleRow}>
         <View style={styles.sectionTitleIconBox}>
           <ShieldCheck size={15} color={Colors.primary} strokeWidth={2.3} />
@@ -83,6 +83,6 @@ export const StatusSlaCard: React.FC<Props> = ({
           </View>
         </View>
       )}
-    </View>
+    </SectionCard>
   );
 };

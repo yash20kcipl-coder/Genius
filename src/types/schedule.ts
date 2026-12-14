@@ -41,6 +41,11 @@ export interface VisitItem {
   coSurveyors: CoSurveyor[];
   adminInstructions: string;
   travelToNext?: TravelGap;
+  lossType?: string;
+  description?: string;
+  insuredEmail?: string;
+  contactName?: string;
+  contactPhone?: string;
 }
 
 export interface AvailabilitySetting {

@@ -4,9 +4,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, Fonts, FontSizes } from '../../theme';
 import { AppText } from './AppText';
 
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
 interface ButtonProps {
   title: string;
   onPress: () => void;
+  size?: ButtonSize;
   loading?: boolean;
   disabled?: boolean;
   icon?: React.ReactNode;
@@ -17,6 +20,7 @@ interface ButtonProps {
 export default function Button({
   title,
   onPress,
+  size = 'lg',
   loading = false,
   disabled = false,
   icon,
@@ -34,6 +38,7 @@ export default function Button({
       disabled={isButtonDisabled}
       style={[
         styles.button,
+        sizeStyles[size],
         { marginBottom: bottomMargin },
         isButtonDisabled && styles.buttonDisabled,
         style,
@@ -44,18 +49,50 @@ export default function Button({
       ) : (
         <View style={styles.content}>
           {icon}
-          <AppText style={[styles.buttonText, textStyle]}>{title}</AppText>
+          <AppText style={[styles.buttonText, textSizeStyles[size], textStyle]}>
+            {title}
+          </AppText>
         </View>
       )}
     </TouchableOpacity>
   );
 }
 
+const sizeStyles: Record<ButtonSize, ViewStyle> = {
+  sm: {
+    minHeight: 38,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+  },
+  md: {
+    minHeight: 46,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 11,
+  },
+  lg: {
+    minHeight: 55,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+  },
+};
+
+const textSizeStyles: Record<ButtonSize, TextStyle> = {
+  sm: {
+    fontSize: FontSizes.sm,
+  },
+  md: {
+    fontSize: FontSizes.md,
+  },
+  lg: {
+    fontSize: FontSizes.md,
+  },
+};
+
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
-    borderRadius: 12,
-    paddingVertical: 16,
     marginHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -71,9 +108,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonText: {
+    letterSpacing: 0.3,
     color: Colors.white,
     fontSize: FontSizes.md,
-    fontFamily: Fonts.semiBold,
-    letterSpacing: 0.3,
+    fontFamily: Fonts.bold,
   },
 });

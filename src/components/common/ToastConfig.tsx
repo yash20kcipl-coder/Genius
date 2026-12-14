@@ -50,7 +50,7 @@ const ToastCard: React.FC<{
 
   return (
     <View style={[styles.card, { borderColor: border }]}>
-      <View style={[styles.accentBar, { backgroundColor: accent }]} />
+      {/* <View style={[styles.accentBar, { backgroundColor: accent }]} /> */}
 
       <View style={[styles.iconBadge, { backgroundColor: badgeBg }]}>
         <Icon size={18} color={accent} strokeWidth={2.2} />
@@ -118,19 +118,16 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 1,
-    gap: 1,
   },
   title: {
-    fontSize: FontSizes.md,
-    fontFamily: Fonts.bold,
     color: Colors.text,
-    lineHeight: 18,
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.bold,
   },
   message: {
-    fontSize: FontSizes.sm,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     color: Colors.textSecondary,
-    lineHeight: 17,
   },
   closeBtn: {
     padding: 4,

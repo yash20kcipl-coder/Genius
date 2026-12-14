@@ -1,10 +1,10 @@
-import Svg, { Circle } from 'react-native-svg';
 import { Check } from 'lucide-react-native';
-import { AppText } from '../../../components/common';
-import { DashboardPerformanceData } from '../mockData';
-import { Colors, Fonts, Shadow, FontSizes, Radius } from '../../../theme';
+import Svg, { Circle } from 'react-native-svg';
 import React, { useEffect, useRef } from 'react';
+import { DashboardPerformanceData } from '../types';
+import { AppText } from '../../../components/common';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Colors, Fonts, Shadow, FontSizes, Radius } from '../../../theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 

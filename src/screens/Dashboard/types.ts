@@ -1,5 +1,3 @@
-import type { DashboardTodaySchedule } from './components/DashboardHeroSection';
-
 export interface DashboardUserData {
   userName: string;
   lastSync: string;
@@ -60,14 +58,3 @@ export interface DashboardData {
   quickActions: DashboardQuickActionItem[];
   pendingAssignments: DashboardPendingAssignmentsData;
 }
-
-// Set to false to use live API data instead of demo hero data
-export const USE_DASHBOARD_HERO_DEMO = true;
-
-export const DASHBOARD_HERO_DEMO_DATA: DashboardTodaySchedule = {
-  visitsCount: 3,
-  completedCount: 1,
-  nextVisitTime: '11:30 AM',
-  nextVisitLocation: 'Katargam Site',
-  nextVisitDate: '',
-};

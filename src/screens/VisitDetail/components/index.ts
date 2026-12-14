@@ -1,10 +1,17 @@
-export { InspectionOverviewHeroCard } from './InspectionOverviewHeroCard';
-export { InsuredContactCard } from './InsuredContactCard';
-export { LossLocationCard } from './LossLocationCard';
 export { StatusSlaCard } from './StatusSlaCard';
+export { VisitSurveyTab } from './VisitSurveyTab';
 export { CoSurveyorsCard } from './CoSurveyorsCard';
-export { AdminInstructionsCard } from './AdminInstructionsCard';
+export {
+  ClaimPinnedTopBar,
+  ClaimHeroCollapsibleBody,
+} from './ClaimHeroHeader';
+export { LossLocationCard } from './LossLocationCard';
 export { BottomActionDock } from './BottomActionDock';
-export { StatusSelectionModal, STATUS_OPTIONS } from './StatusSelectionModal';
-export type { StatusOption } from './StatusSelectionModal';
 export { OptionsMenuModal } from './OptionsMenuModal';
+export { JourneySummaryCard } from './JourneySummaryCard';
+export { InsuredContactCard } from './InsuredContactCard';
+export type { StatusOption } from './StatusSelectionModal';
+export { CustomerLocationCard } from './CustomerLocationCard';
+export { AdminInstructionsCard } from './AdminInstructionsCard';
+export { InspectionOverviewHeroCard } from './InspectionOverviewHeroCard';
+export { StatusSelectionModal, STATUS_OPTIONS } from './StatusSelectionModal';
