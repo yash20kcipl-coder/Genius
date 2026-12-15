@@ -455,7 +455,6 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       setUploading(false);
     } catch (err: any) {
       setUploading(false);
-      console.log('Upload failed, attempting to queue file offline...', err);
       try {
         await enqueueOfflineUpload({
           surveyId: assignment.surveyId || 0,

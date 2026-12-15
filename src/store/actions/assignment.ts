@@ -16,6 +16,7 @@ import {
 } from '../../services/apiService';
 import { AppDispatch, RootState } from '../store';
 import { Assignment, AssignmentStatus } from '../../types';
+import { showToast } from './toast';
 
 export function formatDateTime(dateStr?: string | null): string {
   if (!dateStr) return '';
@@ -331,17 +332,20 @@ export const acceptAssignmentAction = (userId: number, investigatorId: number) =
   };
 };
 
-export const setInProgressAction = (id: string) => {
+export const setInProgressAction = (
+  id: string,
+  activeSurveyId?: number,
+  setActiveTab?: (tab: number) => void,
+  setSurveyStatus?: (status: AssignmentStatus) => void
+) => {
   return async (dispatch: AppDispatch, getState: () => RootState): Promise<string | null> => {
     try {
-      const assignment = getState().assignment.assignments.find((a) => a.id === id);
-      const activeSurveyId = assignment?.surveyId || 0;
       const response = await apiClient.post('/api/mobile/Survey/StartSurvey', {
         req: {
-          surveyId: activeSurveyId,
-          claimSurveyorInvestigatorId: Number(id),
-          date: new Date().toISOString(),
           remark: '',
+          surveyId: activeSurveyId,
+          date: new Date().toISOString(),
+          claimSurveyorInvestigatorId: Number(id),
         },
         log: getLogDetails(),
       });
@@ -368,13 +372,19 @@ export const setInProgressAction = (id: string) => {
             },
           },
         });
+
+        setActiveTab?.(1);
+        setSurveyStatus?.('in_progress');
+        showToast('Inspection started! Timer is now live.');
         return null;
       }
+      showToast('Error', res?.message || 'Failed to start survey', 'error');
       console.error('Failed to start survey:', res?.message);
-      return res?.message || 'Failed to start survey';
+      return null
     } catch (e: any) {
       console.error('Error starting survey:', e);
-      return e.message || 'Error starting survey';
+      showToast('Error', e.message || 'Error starting survey', 'error');
+      return null
     }
   };
 };
@@ -487,12 +497,12 @@ export const fetchSurveyDetailsAction = (id: string) => {
             id,
             updates: {
               status: updatedStatus,
-              surveyId: currentSurvey.surveyId || existing.surveyId,
+              surveys: surveysList,
               claimId: currentSurvey.claimId || existing.claimId,
+              surveyId: currentSurvey.surveyId || existing.surveyId,
+              rawStartDateTime: currentSurvey.startdateTime || existing.rawStartDateTime,
               startDateTime: formatDateTime(currentSurvey.startdateTime) || existing.startDateTime,
               completedDateTime: formatDateTime(currentSurvey.endDateTime) || existing.completedDateTime,
-              rawStartDateTime: currentSurvey.startdateTime || existing.rawStartDateTime,
-              surveys: surveysList,
             },
           },
         });

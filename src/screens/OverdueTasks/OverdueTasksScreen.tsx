@@ -15,19 +15,21 @@ import { RootState, AppDispatch } from '../../store/store';
 import { TaskAlertCard } from './components/TaskAlertCard';
 import { SafeView } from '../../components/common/SafeView';
 import { MdFlatList } from '../../components/common/MdFlatList';
-import { AlertCircle, AlertTriangle } from 'lucide-react-native';
 import { TabBar, TabItem } from '../../components/common/TabBar';
 import { RootStackParamList, AssignmentStatus } from '../../types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { TaskAlertCardSkeleton } from './components/TaskAlertCardSkeleton';
+import { CheckCircle2, Clock, PlayCircle, XCircle } from 'lucide-react-native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OverdueTasks'>;
+
+export type TaskListStatus = 'pending' | 'in_progress' | 'completed' | 'rejected';
 
 export interface TaskAlertItem {
   id: string;
   claimNo: string;
-  status: 'overdue' | 'at_risk';
+  status: TaskListStatus;
   slaDuration: string;
   lob: string;
   location: string;
@@ -36,8 +38,10 @@ export interface TaskAlertItem {
 }
 
 const TAB_ROUTES: Route[] = [
-  { key: 'overdue', title: 'Overdue' },
-  { key: 'at_risk', title: 'At Risk' },
+  { key: 'pending', title: 'Pending' },
+  { key: 'in_progress', title: 'In Progress' },
+  { key: 'completed', title: 'Completed' },
+  { key: 'rejected', title: 'Rejected' },
 ];
 
 export const OverdueTasksScreen: React.FC<Props> = ({ navigation }) => {
@@ -58,11 +62,19 @@ export const OverdueTasksScreen: React.FC<Props> = ({ navigation }) => {
     try {
       await dispatch(fetchProjectSettingsAction((globalThis as any).userId));
       const pendingId = statusEnumMap['Appoinment Sent'] || 1;
+      const completedId = statusEnumMap.Completed || 2;
       const inProgressId = statusEnumMap.InProgress || 3;
-      const acceptedId = statusEnumMap.Accepted || 5;
-      await dispatch(fetchSurveyRequestsAction((globalThis as any).userId, [pendingId, acceptedId, inProgressId]));
+      const rejectedId = statusEnumMap.Rejected || 6;
+      await dispatch(
+        fetchSurveyRequestsAction((globalThis as any).userId, [
+          pendingId,
+          inProgressId,
+          completedId,
+          rejectedId,
+        ])
+      );
     } catch (err) {
-      console.error('Failed to load overdue and at-risk tasks from API:', err);
+      console.error('Failed to load tasks from API:', err);
     } finally {
       setLoading(false);
     }
@@ -74,157 +86,200 @@ export const OverdueTasksScreen: React.FC<Props> = ({ navigation }) => {
 
   const tasks = useMemo((): TaskAlertItem[] => {
     const now = dayjs();
-    const activeItems = assignments.filter(
-      (a) => a.status === 'pending' || a.status === 'accepted' || a.status === 'in_progress'
+    const validStatuses: TaskListStatus[] = [
+      'pending',
+      'in_progress',
+      'completed',
+      'rejected',
+    ];
+    const filtered = assignments.filter((a) =>
+      validStatuses.includes(a.status as TaskListStatus)
     );
 
-    return activeItems.map((item, itemIndex) => {
+    return filtered.map((item) => {
       const assignedTime = item.rawAssignedDate
         ? dayjs(item.rawAssignedDate)
         : dayjs(item.rawSurveyDate || now);
-      const hoursDiff = now.diff(assignedTime, 'hour');
-
-      let isOverdue = false;
-      let slaDuration = '';
-
-      if (hoursDiff >= 24) {
-        isOverdue = true;
-        const daysOverdue = Math.floor(hoursDiff / 24);
-        slaDuration = daysOverdue >= 1 ? `> ${daysOverdue} day` : '> 24 hours';
-      } else if (hoursDiff >= 4 || item.status === 'pending') {
-        slaDuration = '< 4 hours';
-      } else if (itemIndex % 2 === 0) {
-        isOverdue = true;
-        slaDuration = '> 1 day';
-      } else {
-        slaDuration = '< 4 hours';
-      }
-
-      const taskStatus: 'overdue' | 'at_risk' = isOverdue ? 'overdue' : 'at_risk';
+      const taskStatus = item.status as TaskListStatus;
       const lob = item.type || 'General';
-      const location = item.location || 'Branch Office';
+      const rawLocation = (item.location || 'Branch Office')
+        .split(',')
+        .map((part: string) => part.trim())
+        .filter(Boolean)
+        .join(', ');
 
       return {
         id: item.id,
         claimNo: item.grNo || `IN98-CLM-${item.claimId || item.id}`,
         status: taskStatus,
-        slaDuration,
+        slaDuration: '',
         lob,
-        location: `${lob} | ${location}`,
+        location: `${lob} • ${rawLocation || 'Branch Office'}`,
         formattedTime: assignedTime.isValid()
-          ? assignedTime.format('DD MMM YYYY h:mm A')
-          : now.format('DD MMM YYYY h:mm A'),
-        assignmentStatus: (item.status === 'accepted' ? 'accepted' : 'in_progress') as AssignmentStatus,
+          ? assignedTime.format('DD MMM YYYY, h:mm A')
+          : now.format('DD MMM YYYY, h:mm A'),
+        assignmentStatus: item.status,
       };
     });
   }, [assignments]);
 
-  const overdueList = tasks.filter((t) => t.status === 'overdue');
-  const atRiskList = tasks.filter((t) => t.status === 'at_risk');
+  const pendingList = useMemo(
+    () => tasks.filter((t) => t.status === 'pending'),
+    [tasks]
+  );
+  const inProgressList = useMemo(
+    () => tasks.filter((t) => t.status === 'in_progress'),
+    [tasks]
+  );
+  const completedList = useMemo(
+    () => tasks.filter((t) => t.status === 'completed'),
+    [tasks]
+  );
+  const rejectedList = useMemo(
+    () => tasks.filter((t) => t.status === 'rejected'),
+    [tasks]
+  );
 
-  const renderTaskCard = ({ item: task }: { item: TaskAlertItem }) => (
-    <TaskAlertCard
-      task={task}
-      onPress={() =>
-        navigation.navigate('ScheduleVisitDetail', {
-          visitId: task.claimNo,
-        })
-      }
-    />
+  const renderTaskCard = useCallback(
+    ({ item: task }: { item: TaskAlertItem }) => (
+      <TaskAlertCard
+        task={task}
+        onPress={() =>
+          navigation.navigate('ScheduleVisitDetail', {
+            visitId: task.claimNo,
+          })
+        }
+      />
+    ),
+    [navigation]
   );
 
   const renderTabBar = useCallback(() => {
     const tabs: TabItem[] = [
       {
-        key: 'overdue',
-        title: 'Overdue',
-        count: overdueList.length,
-        theme: 'danger',
-        icon: AlertCircle,
+        key: 'pending',
+        title: 'Pending',
+        count: pendingList.length,
+        theme: 'warning',
+        icon: Clock,
       },
       {
-        key: 'at_risk',
-        title: 'At Risk',
-        count: atRiskList.length,
-        theme: 'warning',
-        icon: AlertTriangle,
+        key: 'in_progress',
+        title: 'In Progress',
+        count: inProgressList.length,
+        theme: 'primary',
+        icon: PlayCircle,
+      },
+      {
+        key: 'completed',
+        title: 'Completed',
+        count: completedList.length,
+        theme: 'success',
+        icon: CheckCircle2,
+      },
+      {
+        key: 'rejected',
+        title: 'Rejected',
+        count: rejectedList.length,
+        theme: 'danger',
+        icon: XCircle,
       },
     ];
 
     return (
       <TabBar
+        scrollable
         tabs={tabs}
         activeIndex={index}
         onTabChange={(newIndex) => setIndex(newIndex)}
       />
     );
-  }, [index, overdueList.length, atRiskList.length]);
+  }, [
+    index,
+    pendingList.length,
+    inProgressList.length,
+    completedList.length,
+    rejectedList.length,
+  ]);
 
   const renderScene = useCallback(
     ({ route }: { route: Route }) => {
-      switch (route.key) {
-        case 'overdue':
-          return (
-            <MdFlatList<TaskAlertItem>
-              isLoading={loading}
-              data={overdueList}
-              refresh={loadApiTasks}
-              renderItem={renderTaskCard}
-              keyExtractor={(item) => `overdue-${item.id}`}
-              renderSkeleton={() => <TaskAlertCardSkeleton />}
-              contentContainerStyle={overdueStyles.scrollContent}
-              ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-              empty={{
-                onAction: loadApiTasks,
-                actionLabel: 'Refresh',
-                title: 'No Overdue Tasks',
-                message: 'All tasks are currently within their SLA timeline.',
-              }}
-            />
-          );
-        case 'at_risk':
-          return (
-            <MdFlatList<TaskAlertItem>
-              isLoading={loading}
-              data={atRiskList}
-              refresh={loadApiTasks}
-              renderItem={renderTaskCard}
-              keyExtractor={(item) => `at_risk-${item.id}`}
-              renderSkeleton={() => <TaskAlertCardSkeleton />}
-              contentContainerStyle={overdueStyles.scrollContent}
-              ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-              empty={{
-                onAction: loadApiTasks,
-                actionLabel: 'Refresh',
-                title: 'No At-Risk Tasks',
-                message: 'No tasks are currently approaching critical deadlines.',
-              }}
-            />
-          );
-        default:
-          return null;
-      }
+      const listConfig: Record<
+        TaskListStatus,
+        { data: TaskAlertItem[]; title: string; message: string }
+      > = {
+        pending: {
+          data: pendingList,
+          title: 'No Pending Tasks',
+          message: 'No pending tasks at the moment.',
+        },
+        in_progress: {
+          data: inProgressList,
+          title: 'No In-Progress Tasks',
+          message: 'No tasks are currently in progress.',
+        },
+        completed: {
+          data: completedList,
+          title: 'No Completed Tasks',
+          message: 'No completed tasks found.',
+        },
+        rejected: {
+          data: rejectedList,
+          title: 'No Rejected Tasks',
+          message: 'No rejected tasks found.',
+        },
+      };
+
+      const cfg = listConfig[route.key as TaskListStatus];
+      if (!cfg) return null;
+
+      return (
+        <MdFlatList<TaskAlertItem>
+          isLoading={loading}
+          data={cfg.data}
+          refresh={loadApiTasks}
+          renderItem={renderTaskCard}
+          keyExtractor={(item) => `${route.key}-${item.id}`}
+          renderSkeleton={() => <TaskAlertCardSkeleton />}
+          contentContainerStyle={overdueStyles.scrollContent}
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          empty={{
+            onAction: loadApiTasks,
+            actionLabel: 'Refresh',
+            title: cfg.title,
+            message: cfg.message,
+          }}
+        />
+      );
     },
-    [loading, overdueList, atRiskList, loadApiTasks, renderTaskCard]
+    [
+      loading,
+      pendingList,
+      inProgressList,
+      completedList,
+      rejectedList,
+      loadApiTasks,
+      renderTaskCard,
+    ]
   );
 
   return (
     <SafeView hideTop style={overdueStyles.container}>
       {/* 1. Common Header */}
       <Header
+        title="Task List"
         statusBarHidden={true}
-        title="Overdue & At-Risk Tasks"
         onBack={() => navigation.goBack()}
       />
 
       {/* 2. TabView with Custom Pills & Swiping */}
       <TabView
         swipeEnabled={true}
+        onIndexChange={setIndex}
         renderScene={renderScene}
         renderTabBar={renderTabBar}
-        onIndexChange={setIndex}
-        initialLayout={{ width: layout.width }}
         navigationState={{ index, routes }}
+        initialLayout={{ width: layout.width }}
       />
     </SafeView>
   );

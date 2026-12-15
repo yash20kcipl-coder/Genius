@@ -1,20 +1,22 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { styles } from '../styles';
+import { Colors } from '../../../theme';
+import { makePhoneCall } from '../../../utils';
 import { Users, Phone } from 'lucide-react-native';
 import { VisitItem } from '../../../types/schedule';
-import { Colors } from '../../../theme';
-import { styles } from '../styles';
+import { View, TouchableOpacity } from 'react-native';
 import { AppText, SectionCard } from '../../../components/common';
 
 interface Props {
   coSurveyors?: VisitItem['coSurveyors'];
-  onCall: (phone?: string) => void;
 }
 
-export const CoSurveyorsCard: React.FC<Props> = ({ coSurveyors, onCall }) => {
+export const CoSurveyorsCard: React.FC<Props> = ({ coSurveyors }) => {
   if (!coSurveyors || coSurveyors.length === 0) {
     return null;
   }
+
+  const handleCall = (phoneNumber?: string) => { makePhoneCall(phoneNumber) };
 
   return (
     <SectionCard>
@@ -50,9 +52,9 @@ export const CoSurveyorsCard: React.FC<Props> = ({ coSurveyors, onCall }) => {
 
               {surveyor.phone && (
                 <TouchableOpacity
-                  style={styles.coSurveyorCallBtn}
-                  onPress={() => onCall(surveyor.phone)}
                   activeOpacity={0.7}
+                  style={styles.coSurveyorCallBtn}
+                  onPress={() => handleCall(surveyor.phone)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                   <Phone size={14} color="#0284C7" strokeWidth={2.2} />

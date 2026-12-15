@@ -1,3 +1,5 @@
+import { AssignmentStatus } from "../../GeniusCrawford/src/types";
+
 export type VisitStatus = 'completed' | 'on_time' | 'at_risk' | 'overdue' | 'upcoming';
 
 export type LOBType = 'Motor' | 'Home' | 'Health' | 'Fire' | 'Marine' | 'Engineering';
@@ -44,8 +46,20 @@ export interface VisitItem {
   lossType?: string;
   description?: string;
   insuredEmail?: string;
+  insuredAddress?: string;
   contactName?: string;
   contactPhone?: string;
+  grNo?: string;
+  activeSurveyId?: number;
+
+  totalHours?: number;
+  vehicleType?: string;
+  petrolPrice?: string;
+  hotelNights?: string;
+  journeysHours?: number;
+  journeysDistance?: number;
+  rawStartDateTime?: string,
+  resolvedStatus?: AssignmentStatus;
 }
 
 export interface AvailabilitySetting {

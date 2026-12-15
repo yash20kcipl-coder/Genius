@@ -1,4 +1,5 @@
 import { Assignment } from '../../types';
+import type { MockDocumentItem } from '../../screens/Surveyor/components/SurveyorDetailsMockSection';
 
 export const SET_PROJECT_SETTINGS = 'SET_PROJECT_SETTINGS';
 export const SET_STATUS_ENUMS = 'SET_STATUS_ENUMS';
@@ -7,6 +8,7 @@ export const SET_ASSIGNMENTS = 'SET_ASSIGNMENTS';
 export const UPDATE_ASSIGNMENT_ITEM = 'UPDATE_ASSIGNMENT_ITEM';
 export const SET_ASSIGNMENTS_LOADING = 'SET_ASSIGNMENTS_LOADING';
 export const SET_LAST_SYNC = 'SET_LAST_SYNC';
+export const SET_SURVEY_DOCUMENTS = 'SET_SURVEY_DOCUMENTS';
 
 export interface AssignmentState {
   loading: boolean;
@@ -17,6 +19,7 @@ export interface AssignmentState {
   isSurveyorApprovalRequired: boolean;
   statusEnumMap: { [name: string]: number };
   currentStatusFilter: number | number[] | null;
+  surveyDocuments: Record<number, MockDocumentItem[]>;
 }
 
 const initialState: AssignmentState = {
@@ -26,6 +29,7 @@ const initialState: AssignmentState = {
   assignments: [],
   thisMonthCount: 0,
   statusEnumMap: {},
+  surveyDocuments: {},
   currentStatusFilter: null,
   isSurveyorApprovalRequired: true,
 };
@@ -70,6 +74,14 @@ const assignmentReducer = (state = initialState, action: any): AssignmentState =
       return {
         ...state,
         lastSync: action.payload,
+      };
+    case SET_SURVEY_DOCUMENTS:
+      return {
+        ...state,
+        surveyDocuments: {
+          ...state.surveyDocuments,
+          [action.payload.surveyId]: action.payload.documents,
+        },
       };
     default:
       return state;

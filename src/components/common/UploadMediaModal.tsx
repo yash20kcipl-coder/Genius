@@ -95,7 +95,6 @@ export const UploadMediaModal: React.FC<UploadMediaModalProps> = ({
           if (!asset.uri) {
             continue;
           }
-          console.log('Asset:', JSON.stringify(asset));
           const defaultType = isVideo ? 'video/mp4' : 'image/jpeg';
           const defaultName = isVideo ? `capture_${Date.now()}.mp4` : `capture_${Date.now()}.jpg`;
 

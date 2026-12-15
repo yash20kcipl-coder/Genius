@@ -1,9 +1,9 @@
+import React from 'react';
 import {
   formatDistance,
   getVehicleModeLabel,
   openLocationSettings,
 } from '../../../utils/locationHelper';
-import React from 'react';
 import { JourneyCard } from './JourneyCard';
 import { formatDuration } from '../../../utils';
 import { StyleSheet, View } from 'react-native';
@@ -11,19 +11,21 @@ import { JourneyActionCard } from './JourneyActionCard';
 import { useJourneyActions } from './useJourneyActions';
 import { VehicleSelectionModal } from './VehicleSelectionModal';
 import { Colors, Fonts, Radius, Spacing, FontSizes, Shadow } from '../../../theme';
+import { Clock, Navigation, PlayCircle, Route, StopCircle } from 'lucide-react-native';
 import { AppText, Button, MdFlatList, PermissionModal } from '../../../components/common';
-import { Clock, MapPin, Navigation, PlayCircle, Route, StopCircle } from 'lucide-react-native';
 
 interface JourneySectionProps {
   grNo: string;
   surveyId?: number;
   showActionButton?: boolean;
+  isClaimActive?: boolean;
 }
 
 export const JourneySection: React.FC<JourneySectionProps> = ({
   grNo,
   surveyId,
   showActionButton = true,
+  isClaimActive = true,
 }) => {
   const {
     journeys,
@@ -41,6 +43,8 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
     handleStartJourney,
     handleStopJourney,
   } = useJourneyActions(grNo, surveyId);
+
+  const recordedJourneys = React.useMemo(() => journeys.filter((j) => j.status !== 'in_progress'), [journeys]);
 
   return (
     <View style={styles.container}>
@@ -71,11 +75,11 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
 
       {/* Journey History List */}
       <AppText style={styles.sectionTitle}>
-        Recorded Journeys ({journeys.length})
+        Recorded Journeys ({recordedJourneys.length})
       </AppText>
 
       <MdFlatList
-        data={journeys}
+        data={recordedJourneys}
         scrollEnabled={false}
         keyExtractor={(item) => item.id}
         nodatatext="No journeys recorded yet"
@@ -101,7 +105,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
             style={[styles.ctaButton, styles.stopButton]}
             icon={<StopCircle size={18} color={Colors.white} strokeWidth={2.2} />}
           />
-        ) : (
+        ) : isClaimActive ? (
           <Button
             size="md"
             loading={locating}
@@ -111,7 +115,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
             style={[styles.ctaButton, styles.startButton]}
             icon={<PlayCircle size={18} color={Colors.white} strokeWidth={2.2} />}
           />
-        )
+        ) : null
       ) : null}
 
       {/* Vehicle Selection Popup */}

@@ -1,9 +1,8 @@
 import {
-  initJourneysAction,
-  startJourneyAction,
   stopJourneyAction,
-  fetchAllJourneysAction,
   saveJourneyAction,
+  initJourneysAction,
+  fetchAllJourneysAction,
 } from '../../../store/actions/journey';
 import {
   formatDistance,
@@ -75,7 +74,19 @@ export const useJourneyActions = (grNo: string, surveyId?: number) => {
         );
         return;
       }
-      dispatch(startJourneyAction(grNo, point, '', vehicleMode));
+      const userId = (globalThis as any).userId;
+      const saved = await dispatch(
+        saveJourneyAction(grNo, {
+          status: 'in_progress',
+          vehicleMode,
+          startTime: new Date().toISOString(),
+          startLocation: point,
+        }, surveyId, userId));
+      if (!saved) {
+        setVehicleModalVisible(false);
+        showToast('Journey Error', 'Failed to start journey. Please try again.', 'error');
+        return;
+      }
       setVehicleModalVisible(false);
       showToast('Journey Started', 'Live location recorded.', 'success');
     } finally {
@@ -90,45 +101,57 @@ export const useJourneyActions = (grNo: string, surveyId?: number) => {
     setLocating(true);
     try {
       const { point, errorCode, errorMessage } = await getLiveJourneyLocation();
+
       if (errorCode === 'UNAUTHORIZED') {
         setPermissionModalVisible(true);
         return;
       }
       if (!point) {
+        showToast('Location Unavailable', errorMessage || 'Please turn on GPS / Location to stop the journey.', 'error');
+        return;
+      }
+
+      const userId = (globalThis as any).userId;
+      let targetJourney = activeJourney;
+
+      if (surveyId) {
+        const latestList = await dispatch(fetchAllJourneysAction(grNo, surveyId, userId));
+        targetJourney = latestList.find((j) => j.status === 'in_progress') ?? activeJourney;
+      }
+
+      const { distanceKm, isRoadDistance, routeSummary } = await getPathDistanceKm(
+        targetJourney.startLocation,
+        point,
+        targetJourney.vehicleMode
+      );
+
+      const saved = await dispatch(
+        saveJourneyAction(
+          grNo,
+          {
+            ...targetJourney,
+            status: 'completed',
+            endTime: new Date().toISOString(),
+            endLocation: point,
+            distanceKm,
+            routeSummary,
+          },
+          surveyId,
+          userId
+        )
+      );
+      if (!saved) {
         showToast(
-          'Location Unavailable',
-          errorMessage || 'Please turn on GPS / Location to stop the journey.',
+          'Journey Error',
+          'Failed to stop journey. Please try again.',
           'error'
         );
         return;
       }
-      const { distanceKm, isRoadDistance, routeSummary } = await getPathDistanceKm(
-        activeJourney.startLocation,
-        point,
-        activeJourney.vehicleMode
-      );
-      dispatch(stopJourneyAction(grNo, activeJourney.id, point, distanceKm, routeSummary));
-      if (surveyId) {
-        await dispatch(
-          saveJourneyAction(
-            grNo,
-            {
-              ...activeJourney,
-              status: 'completed',
-              endTime: new Date().toISOString(),
-              endLocation: point,
-              distanceKm,
-              routeSummary,
-            },
-            surveyId,
-            (globalThis as any).userId
-          )
-        );
-      }
       const formattedDist = formatDistance(distanceKm);
       showToast(
         'Journey Stopped',
-        `Shortest ${getVehicleModeLabel(activeJourney.vehicleMode).toLowerCase()} ${isRoadDistance ? 'road ' : ''}distance: ${formattedDist}.`,
+        `Shortest ${getVehicleModeLabel(targetJourney.vehicleMode).toLowerCase()} ${isRoadDistance ? 'road ' : ''}distance: ${formattedDist}.`,
         'success'
       );
     } finally {

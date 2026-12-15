@@ -18,10 +18,14 @@ export const fetchDashboardDataAction = (userId?: number | null, isRefresh = fal
     });
 
     try {
-      const response = await apiClient.post('/api/ClaimSurveyorInvestigator/GetSurveyorDashboard', {
+      const response = await apiClient.post('/api/mobile/Survey/GetSurveyorDashboard', {
         req: { id: userId },
         log: getLogDetails(userId),
       });
+      // const response = await apiClient.post('/api/mobile/Survey/GetTodaySurvey', {
+      //   req: { id: userId },
+      //   log: getLogDetails(userId),
+      // });
 
       const resData = response.data?.data;
       if (response.data?.status && resData) {

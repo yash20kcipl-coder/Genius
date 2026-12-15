@@ -6,11 +6,14 @@ import {
   ArrowRight,
   Clock,
   CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react-native';
 import { AppText } from '../../../components/common';
 import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { Radius, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { DashboardTaskAlertsData, DashboardPendingAssignmentsData } from '../types';
+
+const SHOW_TASK = true
 
 // ── 1. COMMAND CENTER HERO: TODAY'S SCHEDULE ─────────────────
 interface TodayScheduleHeroCardProps {
@@ -118,36 +121,69 @@ interface DashboardActionDuoProps {
 }
 
 export const DashboardActionDuo: React.FC<DashboardActionDuoProps> = ({
+  taskAlerts,
   pendingAssignments,
+  onAlertsPress,
   onPendingPress,
 }) => {
+  const taskCount = taskAlerts?.totalCount || 10;
+  const atRiskCount = taskAlerts?.atRiskCount || 5;
+  const overdueCount = taskAlerts?.overdueCount || 5;
   const pendingCount = pendingAssignments?.count ?? 0;
 
   return (
     <View style={duoStyles.sectionWrapper}>
       <AppText style={duoStyles.sectionTitle}>Needs attention</AppText>
 
-      <TouchableOpacity
-        activeOpacity={0.82}
-        onPress={onPendingPress}
-        style={duoStyles.pendingRowCard}
-      >
-        <View style={duoStyles.iconSquircle}>
-          <ClipboardList size={20} color="#B45309" strokeWidth={2.2} />
-        </View>
+      <View style={duoStyles.listGap}>
+        <TouchableOpacity
+          activeOpacity={0.82}
+          onPress={onPendingPress}
+          style={duoStyles.pendingRowCard}
+        >
+          <View style={duoStyles.iconSquircle}>
+            <ClipboardList size={20} color="#B45309" strokeWidth={2.2} />
+          </View>
 
-        <View style={duoStyles.textCol}>
-          <AppText style={duoStyles.cardTitle}>Pending surveys</AppText>
-          <AppText style={duoStyles.subtitleText} numberOfLines={1}>
-            {pendingCount === 0 ? 'No pending items' : 'Awaiting your review'}
-          </AppText>
-        </View>
+          <View style={duoStyles.textCol}>
+            <AppText style={duoStyles.cardTitle}>Pending surveys</AppText>
+            <AppText style={duoStyles.subtitleText} numberOfLines={1}>
+              {pendingCount === 0 ? 'No pending items' : 'Awaiting your review'}
+            </AppText>
+          </View>
 
-        <View style={duoStyles.rightCol}>
-          <AppText style={duoStyles.metricCount}>{pendingCount}</AppText>
-          <ChevronRight size={16} color="#94A3B8" strokeWidth={2.2} />
-        </View>
-      </TouchableOpacity>
+          <View style={duoStyles.rightCol}>
+            <AppText style={duoStyles.metricCount}>{pendingCount}</AppText>
+            <ChevronRight size={16} color="#94A3B8" strokeWidth={2.2} />
+          </View>
+        </TouchableOpacity>
+
+        {SHOW_TASK &&
+          <TouchableOpacity
+            activeOpacity={0.82}
+            onPress={onAlertsPress}
+            style={duoStyles.pendingRowCard}
+          >
+            <View style={[duoStyles.iconSquircle, duoStyles.alertIconSquircle]}>
+              <AlertTriangle size={20} color="#DC2626" strokeWidth={2.2} />
+            </View>
+
+            <View style={duoStyles.textCol}>
+              <AppText style={duoStyles.cardTitle}>Task List</AppText>
+              <AppText style={duoStyles.subtitleText} numberOfLines={1}>
+                {taskCount === 0
+                  ? 'No overdue or at-risk tasks'
+                  : `${overdueCount} overdue • ${atRiskCount} at risk`}
+              </AppText>
+            </View>
+
+            <View style={duoStyles.rightCol}>
+              <AppText style={duoStyles.metricCount}>{taskCount}</AppText>
+              <ChevronRight size={16} color="#94A3B8" strokeWidth={2.2} />
+            </View>
+          </TouchableOpacity>
+        }
+      </View>
     </View>
   );
 };
@@ -311,6 +347,9 @@ const duoStyles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: FontSizes.md,
   },
+  listGap: {
+    gap: 10,
+  },
   pendingRowCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -328,6 +367,9 @@ const duoStyles = StyleSheet.create({
     backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  alertIconSquircle: {
+    backgroundColor: '#FEE2E2',
   },
   textCol: {
     flex: 1,

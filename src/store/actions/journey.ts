@@ -18,46 +18,65 @@ import { getLogDetails } from '../../services/apiService';
 const TRAVEL_MODE_TO_ID: Record<TravelVehicleMode, number> = {
   driving: 1,
   two_wheeler: 2,
-  bus: 3,
-  train: 4,
-  walking: 5,
+  train: 3,
+  walking: 4,
+  bus: 5,
 };
 
 const ID_TO_TRAVEL_MODE: Record<number, TravelVehicleMode> = {
   1: 'driving',
   2: 'two_wheeler',
-  3: 'bus',
-  4: 'train',
-  5: 'walking',
+  3: 'train',
+  4: 'walking',
+  5: 'bus',
+};
+
+const normalizeUtcTimestamp = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = String(value).trim();
+  if (!trimmed) return undefined;
+  // Append 'Z' when the API omits the UTC designator or offset
+  if (/^\d{4}-\d{2}-\d{2}T/.test(trimmed) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+    return `${trimmed}Z`;
+  }
+  return trimmed;
 };
 
 const mapApiJourneyToItem = (raw: any, grNo: string, index = 0): JourneyItem => {
   const numericId = Number(raw?.journeyId ?? raw?.id ?? 0);
+  const hasEndLocation =
+    raw?.endLatitude !== undefined &&
+    raw?.endLatitude !== null &&
+    String(raw.endLatitude).trim() !== '' &&
+    raw?.endLongitude !== undefined &&
+    raw?.endLongitude !== null &&
+    String(raw.endLongitude).trim() !== '';
+
+  const isCompleted = hasEndLocation;
+
   return {
-    id: numericId > 0 ? `journey-${numericId}` : `journey-api-${index}-${Date.now()}`,
-    journeyId: numericId > 0 ? numericId : undefined,
-    surveyId: raw?.surveyId ? Number(raw.surveyId) : undefined,
     grNo,
-    title: raw?.title || `Surveyor Journey #${numericId || index + 1}`,
-    status: raw?.endDateTime ? 'completed' : 'in_progress',
+    journeyId: numericId > 0 ? numericId : undefined,
+    status: isCompleted ? 'completed' : 'in_progress',
+    title: raw?.title || `Surveyor Journey #${index + 1}`,
+    surveyId: raw?.surveyId ? Number(raw.surveyId) : undefined,
     vehicleMode: ID_TO_TRAVEL_MODE[Number(raw?.travelBy)] ?? 'driving',
-    startTime: raw?.startDateTime || new Date().toISOString(),
-    endTime: raw?.endDateTime || undefined,
+    endTime: isCompleted ? normalizeUtcTimestamp(raw?.endDateTime) : undefined,
+    startTime: normalizeUtcTimestamp(raw?.startDateTime) || new Date().toISOString(),
+    id: numericId > 0 ? `journey-${numericId}` : `journey-api-${index}-${Date.now()}`,
     startLocation: {
       latitude: Number(raw?.startLatitude) || 0,
       longitude: Number(raw?.startLongitude) || 0,
       address: raw?.startAddress || '',
     },
-    endLocation:
-      raw?.endLatitude !== undefined && raw?.endLongitude !== undefined
-        ? {
-          latitude: Number(raw.endLatitude) || 0,
-          longitude: Number(raw.endLongitude) || 0,
-          address: raw?.endAddress || '',
-        }
-        : undefined,
-    distanceKm:
-      raw?.journeyDistance !== undefined ? Number(raw.journeyDistance) : undefined,
+    endLocation: hasEndLocation
+      ? {
+        latitude: Number(raw.endLatitude) || 0,
+        longitude: Number(raw.endLongitude) || 0,
+        address: raw?.endAddress || '',
+      }
+      : undefined,
+    distanceKm: raw?.journeyDistance !== undefined ? Number(raw.journeyDistance) : undefined,
   };
 };
 
@@ -65,34 +84,6 @@ export const initJourneysAction = (grNo: string) => ({
   type: INIT_JOURNEYS,
   payload: grNo,
 });
-
-export const startJourneyAction = (
-  grNo: string,
-  startLocation: JourneyLocationPoint,
-  title?: string,
-  vehicleMode: TravelVehicleMode = 'driving'
-) => {
-  return (dispatch: AppDispatch, getState: () => RootState): JourneyItem => {
-    const existing = getState().journey.journeysByGr[grNo] ?? [];
-    const journeyNumber = existing.length + 1;
-    const newJourney: JourneyItem = {
-      id: `journey-${Date.now()}`,
-      grNo,
-      title: title?.trim() || `Surveyor Journey #${journeyNumber}`,
-      status: 'in_progress',
-      vehicleMode,
-      startTime: new Date().toISOString(),
-      startLocation,
-    };
-
-    dispatch({
-      type: START_JOURNEY,
-      payload: { grNo, newJourney },
-    });
-
-    return newJourney;
-  };
-};
 
 export const stopJourneyAction = (
   grNo: string,
@@ -196,9 +187,15 @@ export const fetchJourneyByIdAction = (
   };
 };
 
+export type SaveJourneyInput = Pick<
+  JourneyItem,
+  'status' | 'vehicleMode' | 'startTime' | 'startLocation'
+> &
+  Partial<JourneyItem>;
+
 export const saveJourneyAction = (
   grNo: string,
-  journey: JourneyItem,
+  journey: SaveJourneyInput,
   surveyId?: number,
   userId?: number | null
 ) => {
@@ -206,19 +203,20 @@ export const saveJourneyAction = (
     const resolvedSurveyId = surveyId ?? journey.surveyId ?? 0;
     if (!resolvedSurveyId) return false;
 
+    const isCompleted = journey.status === 'completed';
     const reqData = {
       surveyId: resolvedSurveyId,
       startDateTime: journey.startTime,
       journeyId: journey.journeyId ?? 0,
-      endAddress: journey.endLocation?.address || '',
       startAddress: journey.startLocation.address || '',
       startLatitude: String(journey.startLocation.latitude),
       travelBy: TRAVEL_MODE_TO_ID[journey.vehicleMode] ?? 1,
       startLongitude: String(journey.startLocation.longitude),
-      endDateTime: journey.endTime || new Date().toISOString(),
-      journeyDistance: Number((journey.distanceKm ?? 0).toFixed(2)),
-      endLatitude: String(journey.endLocation?.latitude ?? journey.startLocation.latitude),
-      endLongitude: String(journey.endLocation?.longitude ?? journey.startLocation.longitude),
+      endAddress: isCompleted ? journey.endLocation?.address || '' : '',
+      journeyDistance: isCompleted ? Number((journey.distanceKm ?? 0).toFixed(2)) : 0,
+      endDateTime: isCompleted ? journey.endTime || new Date().toISOString() : journey.startTime,
+      endLatitude: isCompleted && journey.endLocation ? String(journey.endLocation.latitude) : '',
+      endLongitude: isCompleted && journey.endLocation ? String(journey.endLocation.longitude) : '',
     };
 
     try {

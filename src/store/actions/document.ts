@@ -7,9 +7,11 @@ import {
 import { Platform } from 'react-native';
 import { setAuthDataAction } from './auth';
 import { AppDispatch, RootState } from '../store';
-import { getBaseUrl } from '../../config/apiConfig';
 import Storage, { STORAGE_KEYS } from '../../utils/storage';
+import { SET_SURVEY_DOCUMENTS } from '../reducers/assignment';
+import { getBaseUrl, EXTERNAL_URLS } from '../../config/apiConfig';
 import apiClient, { triggerAutoLogout } from '../../api/apiClient';
+import type { MockDocumentItem } from '../../screens/Surveyor/components/SurveyorDetailsMockSection';
 
 export interface SaveDocumentParams {
   documentId?: number;
@@ -191,8 +193,16 @@ export const saveJIRMobileAction = (reqData: SaveJIRMobileReq) => {
   };
 };
 
+const resolveDocType = (name: string, mime?: string): MockDocumentItem['type'] => {
+  const lower = `${name} ${mime || ''}`.toLowerCase();
+  if (lower.includes('.pdf') || lower.includes('pdf')) return 'pdf';
+  if (/\.(mp4|mov|avi|mkv|3gp)|video/.test(lower)) return 'video';
+  if (/\.(xls|xlsx|csv)|spreadsheet|excel/.test(lower)) return 'excel';
+  return 'image';
+};
+
 export const getAllClaimJIRDocumentBySurveyIdAction = (surveyId: number) => {
-  return async (): Promise<any> => {
+  return async (dispatch: AppDispatch): Promise<any> => {
     const response = await apiClient.post(
       '/api/mobile/Survey/GetAllClaimJIRDocumentBySurveyId',
       {
@@ -200,6 +210,48 @@ export const getAllClaimJIRDocumentBySurveyIdAction = (surveyId: number) => {
         log: getLogDetails(),
       }
     );
-    return response.data;
+    const res = response.data;
+    const rawDocs =
+      res?.status && Array.isArray(res.data) && Array.isArray(res.data[0]?.document)
+        ? res.data[0].document
+        : [];
+
+    const validDocs: MockDocumentItem[] = rawDocs
+      .filter((doc: any) => {
+        const path = doc.documentPath || doc.filePath || '';
+        const name = doc.documentName || doc.fileName || '';
+        return (
+          path.trim() !== '' &&
+          path !== EXTERNAL_URLS.S3_BASE_URL &&
+          name.trim() !== '' &&
+          !path.includes('mock://') &&
+          !path.includes('dummy')
+        );
+      })
+      .map((doc: any) => {
+        const rawPath = doc.documentPath || doc.filePath || '';
+        const fullUri = rawPath.startsWith('http')
+          ? rawPath
+          : `${getBaseUrl()}${rawPath.startsWith('/') ? rawPath.slice(1) : rawPath}`;
+        const docName = doc.documentName || doc.fileName || 'document';
+
+        return {
+          documentId: Number(doc.documentId || doc.id || 0),
+          surveyId,
+          name: docName,
+          type: resolveDocType(docName, doc.documentType || doc.fileType),
+          size: doc.fileSize || doc.documentSize || '',
+          uri: fullUri,
+          uploadedDateTime: doc.uploadedDateTime || '',
+          status: doc.documentStatusName || 'Approved',
+        };
+      });
+
+    dispatch({
+      type: SET_SURVEY_DOCUMENTS,
+      payload: { surveyId, documents: validDocs },
+    });
+
+    return res;
   };
 };

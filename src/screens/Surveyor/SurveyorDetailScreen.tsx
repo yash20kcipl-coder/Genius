@@ -33,13 +33,10 @@ import {
   AlertTriangle,
   RotateCcw,
 } from 'lucide-react-native';
-import { getAllClaimJIRDocumentBySurveyIdAction } from '../../store/actions/document';
 import {
   getMeetingListByClaimIdMobileAction,
   getMeetingTokenAction,
 } from '../../store/actions/meeting';
-import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '../../store/store';
 import {
   setInProgressAction,
   acceptAssignmentAction,
@@ -47,10 +44,11 @@ import {
   fetchSurveyDetailsAction,
 } from '../../store/actions/assignment';
 import { showToast } from '../../store/actions/toast';
+import { useDispatch, useSelector } from 'react-redux';
 import { Header } from '../../components/common/Header';
 import MeetingModal from '../../components/MeetingModal';
-import { AppText, BottomDock, TabBar } from '../../components/common';
 import React, { useState, useEffect, useRef } from 'react';
+import { AppDispatch, RootState } from '../../store/store';
 import { SafeView } from '../../components/common/SafeView';
 import { JourneySection } from './components/JourneySection';
 import { ScrollView } from '../../components/common/ScrollView';
@@ -58,11 +56,13 @@ import { getBaseUrl, EXTERNAL_URLS } from '../../config/apiConfig';
 import { RootStackParamList, AssignmentStatus } from '../../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppText, BottomDock, TabBar } from '../../components/common';
 import { generateVideoSdkToken } from '../../services/videoSdkService';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import RejectReasonModal from '../../components/common/RejectReasonModal';
 import { checkInternetConnection } from '../../services/offlineSyncService';
 import { viewFileInApp, formatUploadedDate } from '../../services/fileViewerService';
+import { getAllClaimJIRDocumentBySurveyIdAction } from '../../store/actions/document';
 import {
   View, StyleSheet, TouchableOpacity, Image, Platform, Linking, Modal, PermissionsAndroid,
   ActivityIndicator
@@ -706,7 +706,11 @@ export default function SurveyorDetailScreen({ navigation, route }: Props) {
         ]}
       >
         {activeTab === 1 ? (
-          <JourneySection grNo={grNo} surveyId={assignment?.surveyId} />
+          <JourneySection
+            grNo={grNo}
+            surveyId={assignment?.surveyId}
+            isClaimActive={!isCompleted}
+          />
         ) : (
           <>
             {/* A. Hero Overview Card — Aligned with Real GR Details */}

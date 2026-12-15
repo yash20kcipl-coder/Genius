@@ -2,12 +2,14 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import {
   ChevronRight,
-  AlertCircle,
-  AlertTriangle,
+  CheckCircle2,
   Clock,
+  MapPin,
+  PlayCircle,
+  XCircle,
 } from 'lucide-react-native';
-import { TaskAlertItem } from '../OverdueTasksScreen';
-import { Fonts, FontSizes } from '../../../theme';
+import { TaskAlertItem, TaskListStatus } from '../OverdueTasksScreen';
+import { Fonts, FontSizes, getAccentBorder } from '../../../theme';
 import { AppText } from '../../../components/common';
 
 interface TaskAlertCardProps {
@@ -15,58 +17,91 @@ interface TaskAlertCardProps {
   onPress: () => void;
 }
 
+const STATUS_CONFIG: Record<
+  TaskListStatus,
+  {
+    label: string;
+    color: string;
+    badgeBg: string;
+    timeColor: string;
+    chevronColor: string;
+    Icon: React.ComponentType<any>;
+  }
+> = {
+  pending: {
+    label: 'Pending',
+    color: '#D97706',
+    badgeBg: '#FEF3C7',
+    timeColor: '#92400E',
+    chevronColor: '#94A3B8',
+    Icon: Clock,
+  },
+  in_progress: {
+    label: 'In Progress',
+    color: '#2563EB',
+    badgeBg: '#EFF6FF',
+    timeColor: '#1E40AF',
+    chevronColor: '#94A3B8',
+    Icon: PlayCircle,
+  },
+  completed: {
+    label: 'Completed',
+    color: '#16A34A',
+    badgeBg: '#DCFCE7',
+    timeColor: '#166534',
+    chevronColor: '#94A3B8',
+    Icon: CheckCircle2,
+  },
+  rejected: {
+    label: 'Rejected',
+    color: '#DC2626',
+    badgeBg: '#FEE2E2',
+    timeColor: '#991B1B',
+    chevronColor: '#94A3B8',
+    Icon: XCircle,
+  },
+};
+
 export const TaskAlertCard: React.FC<TaskAlertCardProps> = ({ task, onPress }) => {
-  const isOverdue = task.status === 'overdue';
+  const cfg = STATUS_CONFIG[task.status] ?? STATUS_CONFIG.pending;
+  const StatusIcon = cfg.Icon;
 
   return (
     <TouchableOpacity
-      style={[
-        styles.card,
-        isOverdue ? styles.overdueBorder : styles.atRiskBorder,
-      ]}
+      style={[styles.card, getAccentBorder(cfg.color)]}
       activeOpacity={0.85}
       onPress={onPress}
     >
-      {/* Badge Top Row */}
+      {/* Badge & Chevron Row */}
       <View style={styles.cardTopRow}>
-        {isOverdue ? (
-          <AlertCircle size={15} color="#EF4444" strokeWidth={2.4} />
-        ) : (
-          <AlertTriangle size={15} color="#D97706" strokeWidth={2.4} />
-        )}
-        <AppText style={isOverdue ? styles.badgeTextOverdue : styles.badgeTextAtRisk}>
-          {isOverdue ? 'Overdue' : 'At Risk'}
-        </AppText>
-        <AppText style={isOverdue ? styles.slaDurationOverdue : styles.slaDurationAtRisk}>
-          {task.slaDuration}
-        </AppText>
+        <View style={[styles.statusBadge, { backgroundColor: cfg.badgeBg }]}>
+          <StatusIcon size={13} color={cfg.color} strokeWidth={2.4} />
+          <AppText style={[styles.badgeText, { color: cfg.color }]}>
+            {cfg.label}
+          </AppText>
+        </View>
+        <ChevronRight size={18} color={cfg.chevronColor} strokeWidth={2.2} />
       </View>
 
-      {/* Claim Row with Chevron */}
-      <View style={styles.claimRow}>
-        <AppText style={styles.claimNumber}>{task.claimNo}</AppText>
-        <ChevronRight
-          size={18}
-          color={isOverdue ? '#F87171' : '#FBBF24'}
-          strokeWidth={2.2}
-        />
-      </View>
+      {/* Claim Reference */}
+      <AppText style={styles.claimNumber}>{task.claimNo}</AppText>
 
-      {/* Metadata Row: LOB | Location */}
-      <AppText style={styles.metaText} numberOfLines={1}>
-        {task.location}
-      </AppText>
+      {/* Location Row */}
+      <View style={styles.metaRow}>
+        <MapPin size={13} color="#64748B" strokeWidth={2} />
+        <AppText style={styles.metaText} numberOfLines={1}>
+          {task.location}
+        </AppText>
+      </View>
 
       {/* Footer Time Row */}
-      <View style={styles.timeRow}>
-        <Clock
-          size={14}
-          color={isOverdue ? '#EF4444' : '#D97706'}
-          strokeWidth={2}
-        />
-        <AppText style={isOverdue ? styles.timeTextOverdue : styles.timeTextAtRisk}>
-          {task.formattedTime}
-        </AppText>
+      <View style={styles.footerRow}>
+        <View style={styles.timeRow}>
+          <Clock size={13} color={cfg.color} strokeWidth={2} />
+          <AppText style={[styles.timeText, { color: cfg.timeColor }]}>
+            {task.formattedTime}
+          </AppText>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -74,87 +109,73 @@ export const TaskAlertCard: React.FC<TaskAlertCardProps> = ({ task, onPress }) =
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF', // Pure white background
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 14,
     ...Platform.select({
       ios: {
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.06,
-        shadowRadius: 6,
+        shadowRadius: 8,
       },
       android: {
         elevation: 2,
       },
     }),
   },
-  overdueBorder: {
-    borderColor: '#FECDD3',
-  },
-  atRiskBorder: {
-    borderColor: '#FDE68A',
-  },
   cardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  badgeText: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.bold,
+  },
+  claimNumber: {
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.extraBold,
+    color: '#0F172A',
+    letterSpacing: -0.2,
     marginBottom: 6,
   },
-  badgeTextOverdue: {
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 12,
+  },
+  metaText: {
+    flex: 1,
     fontSize: FontSizes.sm,
-    fontFamily: Fonts.bold,
-    color: '#EF4444',
+    color: '#64748B',
+    fontFamily: Fonts.medium,
   },
-  badgeTextAtRisk: {
-    fontSize: FontSizes.sm,
-    fontFamily: Fonts.bold,
-    color: '#D97706',
-  },
-  slaDurationOverdue: {
-    fontSize: FontSizes.xs,
-    fontFamily: Fonts.semiBold,
-    color: '#EF4444',
-    marginLeft: 2,
-  },
-  slaDurationAtRisk: {
-    fontSize: FontSizes.xs,
-    fontFamily: Fonts.semiBold,
-    color: '#D97706',
-    marginLeft: 2,
-  },
-  claimRow: {
+  footerRow: {
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    paddingTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  claimNumber: {
-    fontSize: FontSizes.sm,
-    fontFamily: Fonts.bold,
-    color: '#1E3A8A',
-    letterSpacing: -0.2,
-  },
-  metaText: {
-    fontSize: FontSizes.sm,
-    color: '#64748B',
-    marginBottom: 10,
-    fontFamily: Fonts.regular,
   },
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  timeTextOverdue: {
+  timeText: {
     fontSize: FontSizes.xs,
-    fontFamily: Fonts.medium,
-    color: '#DC2626',
-  },
-  timeTextAtRisk: {
-    fontSize: FontSizes.xs,
-    fontFamily: Fonts.medium,
-    color: '#B45309',
+    fontFamily: Fonts.semiBold,
   },
 });

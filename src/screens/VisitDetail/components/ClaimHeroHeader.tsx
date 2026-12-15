@@ -19,13 +19,14 @@ import {
   renderLobIcon,
 } from '../../Schedule/components/ScheduleVisitCard';
 import { AppText } from '../../../components/common';
-import { VisitItem, VisitStatus } from '../../../types/schedule';
+import { AssignmentStatus } from '../../../types';
+import { VisitItem } from '../../../types/schedule';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LayoutChangeEvent, TouchableOpacity, View } from 'react-native';
 
 interface TopBarProps {
   onBack: () => void;
-  onOpenOptions: () => void;
+  onOpenOptions?: () => void;
 }
 
 export const ClaimPinnedTopBar: React.FC<TopBarProps> = ({
@@ -68,22 +69,31 @@ export const ClaimPinnedTopBar: React.FC<TopBarProps> = ({
 
 interface HeroBodyProps {
   visit: VisitItem;
-  currentStatus: VisitStatus;
+  surveyStatus: AssignmentStatus;
   scrollY: SharedValue<number>;
   collapsibleHeight: number;
   onMeasureHeight: (height: number) => void;
-  onOpenStatusModal: () => void;
 }
+
+const ASSIGNMENT_STATUS_BADGES: Record<
+  AssignmentStatus,
+  { bg: string; text: string; label: string }
+> = {
+  pending: { bg: '#FEF3C7', text: '#D97706', label: 'Pending' },
+  accepted: { bg: '#E0F2FE', text: '#0284C7', label: 'Accepted' },
+  in_progress: { bg: '#EFF6FF', text: '#2563EB', label: 'In Progress' },
+  completed: { bg: '#DCFCE7', text: '#16A34A', label: 'Completed' },
+  rejected: { bg: '#FEE2E2', text: '#DC2626', label: 'Rejected' },
+};
 
 export const ClaimHeroCollapsibleBody: React.FC<HeroBodyProps> = ({
   visit,
-  currentStatus,
+  surveyStatus,
   scrollY,
   collapsibleHeight,
   onMeasureHeight,
-  onOpenStatusModal,
 }) => {
-  const statusBadge = getStatusBadge(currentStatus);
+  const statusBadge = ASSIGNMENT_STATUS_BADGES[surveyStatus] ?? ASSIGNMENT_STATUS_BADGES.pending;
   const lobStyle = getLobBadge(visit.lob);
 
   const handleLayout = (e: LayoutChangeEvent) => {
@@ -124,27 +134,29 @@ export const ClaimHeroCollapsibleBody: React.FC<HeroBodyProps> = ({
     >
       <AppText style={styles.heroClaimLabel}>CLAIM REFERENCE</AppText>
       <AppText style={styles.heroClaimId} numberOfLines={1}>
-        {visit.claimId}
+        {visit.grNo}
       </AppText>
 
-      <View style={styles.heroInsurerRow}>
-        <Building2 size={14} color="#BFDBFE" strokeWidth={2} />
-        <AppText style={styles.heroInsurerText} numberOfLines={1}>
-          {visit.insuranceCompany}
-        </AppText>
-      </View>
+      {visit.insuranceCompany ? (
+        <View style={styles.heroInsurerRow}>
+          <Building2 size={14} color="#BFDBFE" strokeWidth={2} />
+          <AppText style={styles.heroInsurerText} numberOfLines={1}>
+            {visit.insuranceCompany}
+          </AppText>
+        </View>
+      ) : (
+        <View style={{ height: 8, width: "100%" }} />
+      )}
 
       <View style={styles.heroBadgeRow}>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={onOpenStatusModal}
+        <View
           style={[styles.heroStatusPill, { backgroundColor: statusBadge.bg }]}
         >
           <Check size={12} color={statusBadge.text} strokeWidth={2.6} />
           <AppText style={[styles.heroStatusText, { color: statusBadge.text }]}>
             {statusBadge.label}
           </AppText>
-        </TouchableOpacity>
+        </View>
 
         <View style={[styles.heroLobPill, { backgroundColor: lobStyle.bg }]}>
           {renderLobIcon(visit.lob, lobStyle.text)}

@@ -9,67 +9,75 @@ import {
   JourneySummaryCard,
   CoSurveyorsCard,
   AdminInstructionsCard,
+  BottomActionDock,
 } from '../components';
 import React from 'react';
 import { styles } from '../styles';
 import Animated from 'react-native-reanimated';
+import { AssignmentStatus } from '../../../types';
 import { VisitStatus, VisitItem } from '../../../types/schedule';
-
 
 interface Props {
   visit: VisitItem;
-  onOpenMap: () => void;
   topInsetOffset?: number;
   currentStatus: VisitStatus;
-  onStartNavigation: () => void;
-  onCall: (phone?: string) => void;
-  onSendSMS: (phone?: string) => void;
+  surveyStatus: AssignmentStatus;
+  elapsedSeconds: number;
+  onStartSurvey: () => void;
+  onComplete: () => void;
+  onUploadReport: () => void;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }
 
 export const OverviewSection: React.FC<Props> = ({
   visit,
-  onCall,
   onScroll,
-  onSendSMS,
-  onOpenMap,
   currentStatus,
-  onStartNavigation,
+  surveyStatus,
+  elapsedSeconds,
+  onStartSurvey,
+  onComplete,
+  onUploadReport,
   topInsetOffset = 0,
 }) => {
   return (
-    <Animated.ScrollView
-      scrollEventThrottle={16}
-      onScroll={onScroll as any}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={[styles.scrollContent, { paddingTop: topInsetOffset }]}
-    >
-      {/* 1. Visit Time & Loss Summary */}
-      <InspectionOverviewHeroCard
-        visit={visit}
-        currentStatus={currentStatus}
-        slaUrgencyHours={(visit as any).slaUrgencyHours}
+    <View style={{ flex: 1 }}>
+      <Animated.ScrollView
+        style={{ flex: 1 }}
+        scrollEventThrottle={16}
+        onScroll={onScroll as any}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: topInsetOffset }]}
+      >
+        {/* 1. Visit Time & Loss Summary */}
+        <InspectionOverviewHeroCard
+          visit={visit}
+          currentStatus={currentStatus}
+          slaUrgencyHours={(visit as any).slaUrgencyHours}
+        />
+
+        {/* 2. Insured Customer + 3. Site Location */}
+        <CustomerLocationCard visit={visit} />
+
+        {/* 4. Journey Summary */}
+        <JourneySummaryCard visit={visit} />
+
+        {/* 5. Collapsible Admin Instructions & Co-Surveyors */}
+        <AdminInstructionsCard instructions={visit.adminInstructions} />
+
+        <CoSurveyorsCard coSurveyors={visit.coSurveyors} />
+
+        <View style={{ height: 84 }} />
+      </Animated.ScrollView>
+
+      <BottomActionDock
+        surveyStatus={surveyStatus}
+        elapsedSeconds={elapsedSeconds}
+        onStartSurvey={onStartSurvey}
+        onComplete={onComplete}
+        onUploadReport={onUploadReport}
       />
-
-      {/* 2. Insured Customer + 3. Site Location */}
-      <CustomerLocationCard
-        visit={visit}
-        onCall={onCall}
-        onSendSMS={onSendSMS}
-        onOpenMap={onOpenMap}
-        onStartNavigation={onStartNavigation}
-      />
-
-      {/* 4. Journey Summary */}
-      <JourneySummaryCard grNo={visit.claimId || visit.id} />
-
-      {/* 5. Collapsible Admin Instructions & Co-Surveyors */}
-      <AdminInstructionsCard instructions={visit.adminInstructions} />
-
-      <CoSurveyorsCard coSurveyors={visit.coSurveyors} onCall={onCall} />
-
-      <View style={{ height: 84 }} />
-    </Animated.ScrollView>
+    </View>
   );
 };
 

@@ -13,8 +13,8 @@ export type RootStackParamList = {
   Notifications: undefined;
   Profile: undefined;
   TodaySurvey: undefined;
-  ScheduleVisitDetail?: { visitId?: string };
-  VisitDetail?: { visitId?: string };
+  ScheduleVisitDetail?: Partial<Assignment> & { visitId?: string };
+  VisitDetail?: Partial<Assignment> & { visitId?: string };
   Availability: undefined;
   ScheduleSync: undefined;
   OverdueTasks: undefined;

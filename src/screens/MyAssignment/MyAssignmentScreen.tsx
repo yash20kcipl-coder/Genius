@@ -89,8 +89,8 @@ export default function MyAssignmentScreen({ navigation }: Props) {
     [assignments, activeTab]
   );
 
-  const handleCardPress = (grNo: string, status: AssignmentStatus) => {
-    navigation.navigate('SurveyorDetail', { grNo, status });
+  const handleCardPress = (visit: any) => {
+    navigation.navigate('ScheduleVisitDetail', { ...visit });
   };
 
   const total = counts.in_progress + counts.pending + counts.completed;
@@ -192,7 +192,7 @@ export default function MyAssignmentScreen({ navigation }: Props) {
           renderItem={({ item }) => (
             <AssignmentCard
               assignment={item}
-              onPress={() => handleCardPress(item.grNo, item.status)}
+              onPress={() => handleCardPress(item)}
             />
           )}
           ListEmptyComponent={

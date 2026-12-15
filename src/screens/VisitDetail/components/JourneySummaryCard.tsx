@@ -1,52 +1,18 @@
-import dayjs from 'dayjs';
-import React, { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import React from 'react';
+import { VisitItem } from '../../../types';
 import { StyleSheet, View } from 'react-native';
-import { RootState } from '../../../store/store';
 import { AppText, SectionCard } from '../../../components/common';
 import { BedDouble, Car, Fuel, Route } from 'lucide-react-native';
 import { Colors, Fonts, FontSizes, Radius } from '../../../theme';
 
 interface Props {
-  grNo: string;
+  visit: VisitItem;
 }
 
-export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
-  const journeys = useSelector(
-    (state: RootState) => state.journey.journeysByGr[grNo] ?? []
-  );
-
-  const summary = useMemo(() => {
-    const totalDistance = journeys.reduce(
-      (sum, j) => sum + (Number(j.distanceKm) || 0),
-      0
-    );
-
-    const totalMinutes = journeys.reduce((sum, j) => {
-      if (!j.startTime || !j.endTime) return sum;
-      const diff = dayjs(j.endTime).diff(dayjs(j.startTime), 'minute');
-      return sum + (diff > 0 ? diff : 0);
-    }, 0);
-
-    const hoursValue =
-      totalMinutes > 0
-        ? (totalMinutes / 60).toFixed(1).replace(/\.0$/, '')
-        : '0';
-
-    const lastVehicle = journeys.find((j) => j.vehicleMode)?.vehicleMode;
-    const formattedVehicle = lastVehicle
-      ? lastVehicle.charAt(0).toUpperCase() + lastVehicle.slice(1)
-      : '—';
-
-    return {
-      distance: totalDistance > 0 ? totalDistance.toFixed(1).replace(/\.0$/, '') : '0',
-      hours: hoursValue,
-      vehicleType: formattedVehicle,
-      petrolPrice: '₹0',
-      hotelNights: '0',
-    };
-  }, [journeys]);
-
+export const JourneySummaryCard: React.FC<Props> = ({ visit }) => {
+  if (!(visit.journeysDistance || visit.journeysHours || visit.vehicleType || visit.petrolPrice || visit.hotelNights)) {
+    return null;
+  }
   return (
     <SectionCard style={localStyles.card}>
       {/* Header */}
@@ -55,8 +21,8 @@ export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
           <Route size={16} color={Colors.primary} strokeWidth={2.2} />
         </View>
         <View style={localStyles.headerTextGroup}>
-          <AppText style={localStyles.title}>Journey summary</AppText>
-          <AppText style={localStyles.subtitle}>Recorded after completion</AppText>
+          <AppText style={localStyles.title}>Expense summary</AppText>
+          {/* <AppText style={localStyles.subtitle}>Recorded after completion</AppText> */}
         </View>
       </View>
 
@@ -65,7 +31,7 @@ export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
         <View style={localStyles.statBox}>
           <AppText style={localStyles.statLabel}>Distance</AppText>
           <View style={localStyles.statValueRow}>
-            <AppText style={localStyles.statValue}>{summary.distance}</AppText>
+            <AppText style={localStyles.statValue}>{visit.journeysDistance}</AppText>
             <AppText style={localStyles.statUnit}> km</AppText>
           </View>
         </View>
@@ -73,7 +39,7 @@ export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
         <View style={localStyles.statBox}>
           <AppText style={localStyles.statLabel}>Journey time</AppText>
           <View style={localStyles.statValueRow}>
-            <AppText style={localStyles.statValue}>{summary.hours}</AppText>
+            <AppText style={localStyles.statValue}>{visit.journeysHours}</AppText>
             <AppText style={localStyles.statUnit}> hrs</AppText>
           </View>
         </View>
@@ -86,7 +52,7 @@ export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
             <Car size={16} color={Colors.primary} strokeWidth={2.1} />
           </View>
           <AppText style={localStyles.rowLabel}>Vehicle type</AppText>
-          <AppText style={localStyles.rowValue}>{summary.vehicleType}</AppText>
+          <AppText style={localStyles.rowValue}>{visit.vehicleType}</AppText>
         </View>
 
         <View style={localStyles.rowDivider} />
@@ -96,7 +62,7 @@ export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
             <Fuel size={16} color="#EA580C" strokeWidth={2.1} />
           </View>
           <AppText style={localStyles.rowLabel}>Petrol price</AppText>
-          <AppText style={localStyles.rowValue}>{summary.petrolPrice}</AppText>
+          <AppText style={localStyles.rowValue}>{visit.petrolPrice}</AppText>
         </View>
 
         <View style={localStyles.rowDivider} />
@@ -106,7 +72,7 @@ export const JourneySummaryCard: React.FC<Props> = ({ grNo }) => {
             <BedDouble size={16} color="#7C3AED" strokeWidth={2.1} />
           </View>
           <AppText style={localStyles.rowLabel}>Hotel nights</AppText>
-          <AppText style={localStyles.rowValue}>{summary.hotelNights}</AppText>
+          <AppText style={localStyles.rowValue}>{visit.hotelNights}</AppText>
         </View>
       </View>
     </SectionCard>

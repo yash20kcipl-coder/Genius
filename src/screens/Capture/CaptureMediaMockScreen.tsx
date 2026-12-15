@@ -1,11 +1,12 @@
-import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../../store/store';
-import React, { useState, useRef } from 'react';
+import dayjs from 'dayjs';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../../store/store';
+import React, { useMemo, useState, useRef } from 'react';
 import { showToast } from '../../store/actions/toast';
 import { Header } from '../../components/common/Header';
 import { SafeView } from '../../components/common/SafeView';
 import { RootStackParamList, UploadFile } from '../../types';
-import { getFileCategory } from '../../utils';
+import { getFileCategory, TravelVehicleMode, VEHICLE_MODE_LABELS } from '../../utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { updateVisitStatusAction } from '../../store/actions/schedule';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,7 +14,17 @@ import { addMockDocumentAction } from '../../store/actions/mockSurveyor';
 import { Colors, Spacing, Radius, Shadow, Fonts, FontSizes } from '../../theme';
 import { View, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { CheckCircle2, UploadCloud } from 'lucide-react-native';
-import { AppModal, AppText, AppTextInput, BottomDock, Button, DocumentItemCard, ScrollView, UploadMediaModal } from '../../components/common';
+import { AppModal, AppText, AppTextInput, BottomDock, Button, DocumentItemCard, ScrollView, SectionCard, UploadMediaModal } from '../../components/common';
+
+const DEFAULT_PETROL_PRICE = '100';
+
+const TRAVEL_MODE_TO_ID: Record<TravelVehicleMode, number> = {
+  driving: 1,
+  two_wheeler: 2,
+  bus: 3,
+  train: 4,
+  walking: 5,
+};
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaptureMediaMock'>;
 
@@ -72,8 +83,62 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
   const grNo = route.params?.grNo ?? '';
   const visitId = route.params?.visitId;
   const dispatch = useDispatch<AppDispatch>();
+  const journeys = useSelector(
+    (state: RootState) => (grNo ? state.journey.journeysByGr[grNo] ?? [] : [])
+  );
   const [cameraChoiceVisible, setCameraChoiceVisible] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<(UploadFile & { documentId?: number; date?: string; status?: string })[]>([]);
+
+  const journeyDefaults = useMemo(() => {
+    const totalDistanceKm = journeys.reduce(
+      (sum, j) => sum + (Number(j.distanceKm) || 0),
+      0
+    );
+
+    const totalMinutes = journeys.reduce((sum, j) => {
+      if (!j.startTime || !j.endTime) {
+        return sum;
+      }
+      const diff = dayjs(j.endTime).diff(dayjs(j.startTime), 'minute');
+      return sum + (diff > 0 ? diff : 0);
+    }, 0);
+
+    const startTimestamps = journeys
+      .map((j) => dayjs(j.startTime))
+      .filter((d) => d.isValid());
+    const endTimestamps = journeys
+      .map((j) => dayjs(j.endTime || j.startTime))
+      .filter((d) => d.isValid());
+
+    let computedNights = 0;
+    if (startTimestamps.length > 0 && endTimestamps.length > 0) {
+      const minStart = startTimestamps.reduce((a, b) => (b.isBefore(a) ? b : a));
+      const maxEnd = endTimestamps.reduce((a, b) => (b.isAfter(a) ? b : a));
+      computedNights = Math.max(
+        0,
+        maxEnd.startOf('day').diff(minStart.startOf('day'), 'day')
+      );
+    }
+
+    // START_JOURNEY prepends new journeys, so the oldest/first saved journey is at the end
+    const firstJourney = journeys[journeys.length - 1];
+    const firstVehicleMode = firstJourney?.vehicleMode ?? null;
+
+    return {
+      hotelNights: String(computedNights),
+      journeyHours:
+        totalMinutes > 0 ? (totalMinutes / 60).toFixed(1).replace(/\.0$/, '') : '0',
+      distanceKm:
+        totalDistanceKm > 0 ? totalDistanceKm.toFixed(1).replace(/\.0$/, '') : '0',
+      vehicleMode: firstVehicleMode,
+    };
+  }, [journeys]);
+
+  const [petrolPrice, setPetrolPrice] = useState(DEFAULT_PETROL_PRICE);
+  const [hotelNights, setHotelNights] = useState(journeyDefaults.hotelNights);
+  const [journeyHours, setJourneyHours] = useState(journeyDefaults.journeyHours);
+  const [distanceKm, setDistanceKm] = useState(journeyDefaults.distanceKm);
+  const vehicleMode = journeyDefaults.vehicleMode;
 
   const [remark, setRemark] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -138,6 +203,14 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
   const handleSubmit = async () => {
     setSubmitting(true);
 
+    const travelSummaryPayload = {
+      petrolPrice: Number(petrolPrice) || 0,
+      hotelNights: Number(hotelNights) || 0,
+      journeyHours: Number(journeyHours) || 0,
+      distanceKm: Number(distanceKm) || 0,
+      vehicleType: vehicleMode ? TRAVEL_MODE_TO_ID[vehicleMode] : 0,
+    };
+
     setTimeout(() => {
       setSubmitting(false);
       if (visitId) {
@@ -145,7 +218,7 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
       }
       showToast(
         'Success',
-        'Report submitted successfully! The newly attached files are linked to the claim survey.',
+        `Report submitted successfully! (${travelSummaryPayload.distanceKm} km · ${travelSummaryPayload.journeyHours} hrs)`,
         'success'
       );
       if (visitId) {
@@ -205,16 +278,91 @@ export default function CaptureMediaMockScreen({ navigation, route }: Props) {
             <View style={styles.filesList}>
               {uploadedFiles.map((file, index) => (
                 <DocumentItemCard
-                  key={`${file.documentId || index}-${index}`}
-                  name={file.name}
                   uri={file.uri}
+                  name={file.name}
                   date={file.date}
                   status={file.status || 'Approved'}
+                  key={`${file.documentId || index}-${index}`}
                 />
               ))}
             </View>
           )}
         </View>
+
+        {/* Travel & Expense Details */}
+        <SectionCard>
+          <AppText style={styles.sectionTitle}>Travel & expense details</AppText>
+
+          <View style={styles.travelGrid}>
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Petrol price</AppText>
+              <View style={styles.travelInputBox}>
+                <AppText style={styles.inputAdornment}>₹</AppText>
+                <AppTextInput
+                  value={petrolPrice}
+                  onChangeText={setPetrolPrice}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+              </View>
+            </View>
+
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Hotel nights</AppText>
+              <View style={styles.travelInputBox}>
+                <AppTextInput
+                  value={hotelNights}
+                  onChangeText={setHotelNights}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+              </View>
+            </View>
+
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Journey hours</AppText>
+              <View style={styles.travelInputBox}>
+                <AppTextInput
+                  value={journeyHours}
+                  onChangeText={setJourneyHours}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+                <AppText style={styles.inputSuffix}>hrs</AppText>
+              </View>
+            </View>
+
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Distance</AppText>
+              <View style={styles.travelInputBox}>
+                <AppTextInput
+                  value={distanceKm}
+                  onChangeText={setDistanceKm}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+                <AppText style={styles.inputSuffix}>km</AppText>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.vehicleGroup}>
+            <AppText style={styles.travelLabel}>Vehicle type</AppText>
+            <View style={styles.travelInputBox}>
+              <AppText style={styles.travelInputValue}>
+                {vehicleMode ? VEHICLE_MODE_LABELS[vehicleMode] : '—'}
+              </AppText>
+            </View>
+          </View>
+        </SectionCard>
 
         {/* Remark */}
         <View style={styles.section}>
@@ -407,5 +555,56 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#0059DF',
     borderRadius: Radius.full,
+  },
+  travelGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 14,
+  },
+  travelField: {
+    width: '48%',
+    gap: 6,
+  },
+  travelLabel: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.medium,
+    color: '#475569',
+  },
+  travelInputBox: {
+    height: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 14,
+    backgroundColor: '#F8FAFF',
+    paddingHorizontal: 14,
+    gap: 6,
+  },
+  travelInputInner: {
+    flex: 1,
+    paddingVertical: 0,
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.bold,
+    color: '#0F172A',
+  },
+  inputAdornment: {
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.semiBold,
+    color: '#64748B',
+  },
+  inputSuffix: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.medium,
+    color: '#94A3B8',
+  },
+  vehicleGroup: {
+    gap: 6,
+  },
+  travelInputValue: {
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.bold,
+    color: '#0F172A',
   },
 });

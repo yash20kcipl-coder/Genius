@@ -234,10 +234,10 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
 
   // State
   const [activeTab, setActiveTab] = useState<number>(0);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(2540); // 42m 20s
   const [status, setStatus] = useState<AssignmentStatus>(initialStatus);
   const [selectedSurveyId, setSelectedSurveyId] = useState<number>(101);
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(2540); // 42m 20s
-  const [refreshing, setRefreshing] = useState<boolean>(false);
 
   // Modals
   const [rejectModalVisible, setRejectModalVisible] = useState(false);

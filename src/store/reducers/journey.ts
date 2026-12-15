@@ -94,9 +94,14 @@ const journeyReducer = (state = initialState, action: any): JourneyState => {
       };
     case SET_JOURNEYS_FOR_GR: {
       const { grNo, journeys } = action.payload;
-      const activeLocal = (state.journeysByGr[grNo] ?? []).filter(
-        (j) => j.status === 'in_progress'
+      const hasServerInProgress = journeys.some(
+        (j: JourneyItem) => j.status === 'in_progress'
       );
+      const activeLocal = hasServerInProgress
+        ? []
+        : (state.journeysByGr[grNo] ?? []).filter(
+            (j) => j.status === 'in_progress' && !j.journeyId
+          );
       return {
         ...state,
         journeysByGr: {

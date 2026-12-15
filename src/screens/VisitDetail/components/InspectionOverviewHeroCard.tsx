@@ -22,6 +22,7 @@ export const InspectionOverviewHeroCard: React.FC<Props> = ({
   const dayLabel = parsedDate.isValid() ? parsedDate.format('ddd').toUpperCase() : 'DAY';
   const monthYearLabel = parsedDate.isValid() ? parsedDate.format('MMM YYYY').toUpperCase() : '';
 
+
   return (
     <SectionCard>
       {/* Visit Time Banner */}
@@ -36,15 +37,16 @@ export const InspectionOverviewHeroCard: React.FC<Props> = ({
             VISIT TIME{monthYearLabel ? ` · ${monthYearLabel}` : ''}
           </AppText>
           <AppText style={localStyles.timeRange}>
-            {visit.time}
-            {visit.endTime ? ` – ${visit.endTime}` : ''}
+            {visit.time} {visit.endTime ? ` – ${visit.endTime}` : ''}
           </AppText>
-          <View style={localStyles.distanceRow}>
-            <Compass size={12} color="#16A34A" strokeWidth={2.3} />
-            <AppText style={localStyles.distanceText}>
-              {visit.travelToNext?.duration ? `${visit.distance} · ${visit.travelToNext.duration} away` : visit.distance}
-            </AppText>
-          </View>
+          {visit.travelToNext?.duration &&
+            <View style={localStyles.distanceRow}>
+              <Compass size={12} color="#16A34A" strokeWidth={2.3} />
+              <AppText style={localStyles.distanceText}>
+                {visit.travelToNext?.duration ? `${visit.distance} · ${visit.travelToNext.duration} away` : visit.distance}
+              </AppText>
+            </View>
+          }
         </View>
       </View>
 
@@ -91,7 +93,7 @@ const localStyles = StyleSheet.create({
   },
   calendarBadge: {
     width: 50,
-    height: 55,
+    height: 50,
     borderRadius: 12,
     paddingVertical: 4,
     alignItems: 'center',

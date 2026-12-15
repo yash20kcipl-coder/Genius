@@ -3,32 +3,21 @@ import {
   Compass,
   Mail,
   MapPin,
-  MessageSquare,
   Navigation,
   Phone,
-  Send,
 } from 'lucide-react-native';
-import { sendEmail } from '../../../utils';
 import { VisitItem } from '../../../types/schedule';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { AppText, SectionCard } from '../../../components/common';
 import { Colors, Fonts, FontSizes, Radius, Shadow } from '../../../theme';
+import { makePhoneCall, openMapLocation, sendEmail, sendSMS, startNavigation } from '../../../utils';
 
 interface Props {
   visit: VisitItem;
-  onCall: (phone?: string) => void;
-  onSendSMS: (phone?: string) => void;
-  onOpenMap: () => void;
-  onStartNavigation: () => void;
 }
 
-export const CustomerLocationCard: React.FC<Props> = ({
-  visit,
-  onCall,
-  onSendSMS,
-  onOpenMap,
-  onStartNavigation,
-}) => {
+export const CustomerLocationCard: React.FC<Props> = ({ visit }) => {
+
   const initials = (visit.insuredName || 'U')
     .trim()
     .split(/\s+/)
@@ -40,13 +29,22 @@ export const CustomerLocationCard: React.FC<Props> = ({
   const fullAddress =
     typeof visit.lossLocation === 'string'
       ? visit.lossLocation
-      : `${visit.lossLocation.address}, ${visit.lossLocation.city}, ${visit.lossLocation.state}${visit.lossLocation.pincode ? ' – ' + visit.lossLocation.pincode : ''
-      }`;
+      : `${[visit.lossLocation.address, visit.lossLocation.city, visit.lossLocation.state]
+        .filter(Boolean)
+        .join(', ')}${visit.lossLocation.pincode ? ' – ' + visit.lossLocation.pincode : ''}`;
 
   // Split optional role in parentheses e.g. "Anil Verma (Workshop Manager)"
   const contactMatch = visit.contactName?.match(/^(.*?)\s*\((.*?)\)$/);
   const contactDisplayName = contactMatch ? contactMatch[1] : visit.contactName;
   const contactRole = contactMatch ? contactMatch[2] : undefined;
+
+  const handleCall = (phoneNumber?: string) => {
+    makePhoneCall(phoneNumber || visit.insuredPhone);
+  };
+
+  const handleSendSMS = (phoneNumber?: string) => {
+    sendSMS(phoneNumber || visit.insuredPhone);
+  };
 
   return (
     <>
@@ -66,34 +64,37 @@ export const CustomerLocationCard: React.FC<Props> = ({
 
         {/* Contact Details Sub-box */}
         <View style={localStyles.contactBox}>
-          <View style={localStyles.phoneRow}>
-            <View style={localStyles.contactLeft}>
-              <Phone size={15} color="#64748B" strokeWidth={2} />
-              <AppText style={localStyles.phoneText}>{visit.insuredPhone}</AppText>
-            </View>
+          {visit.insuredPhone &&
+            <View style={localStyles.phoneRow}>
+              <View style={localStyles.contactLeft}>
+                <Phone size={15} color="#64748B" strokeWidth={2} />
+                <AppText style={localStyles.phoneText}>{visit.insuredPhone}</AppText>
+              </View>
 
-            <View style={localStyles.contactActions}>
-              <TouchableOpacity
-                style={localStyles.smsCircleBtn}
-                onPress={() => onSendSMS(visit.insuredPhone)}
+              <View style={localStyles.contactActions}>
+                {/* <TouchableOpacity
                 activeOpacity={0.75}
+                style={localStyles.smsCircleBtn}
+                onPress={() => handleSendSMS(visit.insuredPhone)}
                 hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               >
                 <MessageSquare size={15} color="#334155" strokeWidth={2} />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
 
-              <TouchableOpacity
-                style={localStyles.callCircleBtn}
-                onPress={() => onCall(visit.insuredPhone)}
-                activeOpacity={0.8}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              >
-                <Phone size={15} color="#FFFFFF" strokeWidth={2.2} />
-              </TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  style={localStyles.callCircleBtn}
+                  onPress={() => handleCall(visit.insuredPhone)}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  <Phone size={15} color="#FFFFFF" strokeWidth={2.2} />
+                </TouchableOpacity>
+
+              </View>
             </View>
-          </View>
+          }
 
-          {visit.insuredEmail ? (
+          {visit.insuredEmail && (
             <>
               <View style={localStyles.boxDivider} />
               <TouchableOpacity
@@ -109,7 +110,29 @@ export const CustomerLocationCard: React.FC<Props> = ({
                 </View>
 
                 <View style={localStyles.mailCircleBtn}>
-                  <Send size={14} color="#334155" strokeWidth={2} />
+                  <Mail size={14} color="#334155" strokeWidth={2} />
+                </View>
+              </TouchableOpacity>
+            </>
+          )}
+
+          {visit.insuredAddress ? (
+            <>
+              <View style={localStyles.boxDivider} />
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={localStyles.addressRow}
+                onPress={() => startNavigation({ address: visit.insuredAddress }, visit.insuredName)}
+              >
+                <View style={localStyles.addressLeft}>
+                  <MapPin size={15} color="#64748B" strokeWidth={2} />
+                  <AppText style={localStyles.customerAddressText}>
+                    {visit.insuredAddress}
+                  </AppText>
+                </View>
+
+                <View style={localStyles.mailCircleBtn}>
+                  <Navigation size={14} color="#334155" strokeWidth={2} />
                 </View>
               </TouchableOpacity>
             </>
@@ -121,9 +144,9 @@ export const CustomerLocationCard: React.FC<Props> = ({
       <SectionCard style={localStyles.locationCard}>
         {/* Stylized Map Visual Banner */}
         <TouchableOpacity
-          style={localStyles.mapBanner}
           activeOpacity={0.9}
-          onPress={onOpenMap}
+          style={localStyles.mapBanner}
+          onPress={() => openMapLocation(visit.lossLocation, visit.insuredName)}
         >
           <View style={localStyles.mapParkPatch} />
           <View style={localStyles.mapWaterPatch} />
@@ -137,11 +160,11 @@ export const CustomerLocationCard: React.FC<Props> = ({
 
           <View style={localStyles.mapDistancePill}>
             <Compass size={12} color="#16A34A" strokeWidth={2.3} />
-            <AppText style={localStyles.mapDistanceText}>
+            {/* <AppText style={localStyles.mapDistanceText}>
               {visit.travelToNext?.duration
                 ? `${visit.distance} · ${visit.travelToNext.duration}`
                 : visit.distance}
-            </AppText>
+            </AppText> */}
           </View>
         </TouchableOpacity>
 
@@ -172,7 +195,7 @@ export const CustomerLocationCard: React.FC<Props> = ({
                 <TouchableOpacity
                   activeOpacity={0.8}
                   style={localStyles.siteCallBtn}
-                  onPress={() => onCall(visit.contactPhone)}
+                  onPress={() => handleCall(visit.contactPhone)}
                 >
                   <Phone size={13} color={Colors.primary} strokeWidth={2.3} />
                   <AppText style={localStyles.siteCallText}>Call</AppText>
@@ -184,18 +207,18 @@ export const CustomerLocationCard: React.FC<Props> = ({
           {/* Map Action Buttons */}
           <View style={localStyles.mapButtonsRow}>
             <TouchableOpacity
-              style={localStyles.openMapBtn}
-              onPress={onOpenMap}
               activeOpacity={0.75}
+              style={localStyles.openMapBtn}
+              onPress={() => openMapLocation(visit.lossLocation, visit.insuredName)}
             >
               <MapPin size={15} color={Colors.primary} strokeWidth={2.2} />
               <AppText style={localStyles.openMapText}>Open Maps</AppText>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={localStyles.navigateBtn}
-              onPress={onStartNavigation}
               activeOpacity={0.82}
+              style={localStyles.navigateBtn}
+              onPress={() => startNavigation(visit.lossLocation, visit.insuredName || 'Survey Site')}
             >
               <Navigation size={15} color="#FFFFFF" strokeWidth={2.2} />
               <AppText style={localStyles.navigateText}>Navigate</AppText>
@@ -316,6 +339,25 @@ const localStyles = StyleSheet.create({
     fontSize: FontSizes.sm,
     fontFamily: Fonts.semiBold,
     color: Colors.primary,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  addressLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  customerAddressText: {
+    flex: 1,
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.medium,
+    color: '#334155',
+    lineHeight: 18,
   },
   locationCard: {
     padding: 0,

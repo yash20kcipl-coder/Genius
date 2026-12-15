@@ -11,6 +11,7 @@ export { OptionsMenuModal } from './OptionsMenuModal';
 export { JourneySummaryCard } from './JourneySummaryCard';
 export { InsuredContactCard } from './InsuredContactCard';
 export type { StatusOption } from './StatusSelectionModal';
+export { VisitDetailSkeleton } from './VisitDetailSkeleton';
 export { CustomerLocationCard } from './CustomerLocationCard';
 export { AdminInstructionsCard } from './AdminInstructionsCard';
 export { InspectionOverviewHeroCard } from './InspectionOverviewHeroCard';
