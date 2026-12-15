@@ -106,7 +106,7 @@ export const DashboardHeroSection: React.FC<DashboardHeroSectionProps> = ({
         eyebrow: 'Next stop',
         title: todaySchedule?.nextVisitLocation || 'Scheduled Site',
         subtitle: `${todaySchedule?.nextVisitTime || '--:--'} · Visit ${currentVisitIndex} of ${totalVisits}`,
-        primaryLabel: 'View details',
+        primaryLabel: 'Schedule',
         // secondaryLabel: 'Show route',
         secondaryLabel: '',
       },
@@ -180,7 +180,7 @@ export const DashboardHeroSection: React.FC<DashboardHeroSectionProps> = ({
               <AppText style={styles.ringCountText}>
                 {completedVisits}/{totalVisits}
               </AppText>
-              <AppText style={styles.ringLabelText}>done</AppText>
+              <AppText style={styles.ringLabelText}>Done</AppText>
             </View>
           </Animated.View>
         )}
@@ -272,16 +272,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ringCountText: {
-    fontSize: FontSizes.lg,
-    color: '#FFFFFF',
-    fontFamily: Fonts.extraBold,
     lineHeight: 16,
+    color: '#FFFFFF',
+    fontSize: FontSizes.md,
+    fontFamily: Fonts.extraBold,
   },
   ringLabelText: {
-    fontSize: FontSizes.xs,
-    color: '#BFDBFE',
-    fontFamily: Fonts.medium,
     lineHeight: 12,
+    color: '#BFDBFE',
+    fontSize: FontSizes.s9,
+    fontFamily: Fonts.medium,
   },
   dateBadgeBox: {
     width: 58,

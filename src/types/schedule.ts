@@ -36,7 +36,7 @@ export interface VisitItem {
   insuredName: string; // e.g. 'Ramesh Patel'
   insuredPhone: string; // e.g. '+91 98765 43210'
   distance: string; // e.g. '2.4 km'
-  lob: LOBType;
+  lob?: LOBType;
   status: VisitStatus;
   date: string; // YYYY-MM-DD
   lossLocation: LossLocation;

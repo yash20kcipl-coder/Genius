@@ -47,48 +47,70 @@ export const ShimmerPlaceholder = ({ style, width, height, borderRadius = 4 }: S
 export const AssignmentCardSkeleton = () => {
   return (
     <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <View>
-          <ShimmerPlaceholder width={60} height={12} style={{ marginBottom: 6 }} />
-          <ShimmerPlaceholder width={140} height={16} />
+        {/* Top Row: LOB Pill + Status Pill */}
+        <View style={styles.topRow}>
+          <ShimmerPlaceholder width={64} height={22} borderRadius={999} />
+          <ShimmerPlaceholder width={84} height={22} borderRadius={999} />
         </View>
-        <ShimmerPlaceholder width={80} height={18} borderRadius={12} />
+
+        {/* GR NO. + Number */}
+        <View style={styles.grBlock}>
+          <ShimmerPlaceholder width={46} height={10} borderRadius={4} style={{ marginBottom: 5 }} />
+          <ShimmerPlaceholder width={175} height={18} borderRadius={6} />
+        </View>
+
+        {/* Insurer / Title */}
+        <ShimmerPlaceholder width="65%" height={15} borderRadius={6} style={{ marginTop: 8 }} />
+
+        {/* Location */}
+        <View style={styles.locationRow}>
+          <ShimmerPlaceholder width={14} height={14} borderRadius={7} />
+          <ShimmerPlaceholder width="72%" height={13} borderRadius={5} />
+        </View>
+
+        {/* Footer Row */}
+        <View style={styles.footerRow}>
+          <ShimmerPlaceholder width={150} height={13} borderRadius={5} />
+          <ShimmerPlaceholder width={14} height={14} borderRadius={7} />
+        </View>
       </View>
-      
-      <ShimmerPlaceholder width="80%" height={16} style={{ marginTop: 16 }} />
-      <ShimmerPlaceholder width="95%" height={14} style={{ marginTop: 8 }} />
-      
-      <View style={styles.locationRow}>
-        <ShimmerPlaceholder width={18} height={18} borderRadius={9} style={{ marginRight: 6 }} />
-        <ShimmerPlaceholder width={180} height={14} />
-      </View>
-      
-      <ShimmerPlaceholder width="100%" height={48} borderRadius={5} style={{ marginTop: 8 }} />
-    </View>
-  );
+      );
 };
 
-const styles = StyleSheet.create({
-  shimmer: {
-    backgroundColor: '#E5E7EB',
+      const styles = StyleSheet.create({
+        shimmer: {
+        backgroundColor: '#E5E7EB',
   },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+      card: {
+        backgroundColor: '#FFFFFF',
+      borderRadius: 24,
+      padding: 16,
+      marginBottom: 8,
+      borderWidth: 0.5,
+      borderColor: '#E2E8F0',
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+        topRow: {
+        flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10,
   },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 16,
+      grBlock: {
+        marginTop: 2,
+  },
+      locationRow: {
+        flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginTop: 10,
+      marginBottom: 12,
+  },
+      footerRow: {
+        flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: 10,
+      borderTopWidth: 1,
+      borderTopColor: '#F1F5F9',
   },
 });

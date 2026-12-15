@@ -1,57 +1,46 @@
-import React, { useState, useRef, useEffect } from 'react';
-import * as ImagePicker from 'react-native-image-picker';
-import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, Animated, Image, Linking, PermissionsAndroid, Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path, Circle } from 'react-native-svg';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList, UploadFile } from '../../types';
-import { Colors, Typography, Spacing, Radius, Shadow, Fonts, FontSizes } from '../../theme';
+import dayjs from 'dayjs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store/store';
-import { endSurveyActionThunk } from '../../store/actions/assignment';
+import React, { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { showToast } from '../../store/actions/toast';
-import { getBaseUrl, EXTERNAL_URLS } from '../../config/apiConfig';
+import { Header } from '../../components/common/Header';
+import { SafeView } from '../../components/common/SafeView';
+import { RootStackParamList, UploadFile } from '../../types';
+import { TravelVehicleMode, VEHICLE_MODE_LABELS } from '../../utils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { updateVisitStatusAction } from '../../store/actions/schedule';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { endSurveyActionThunk } from '../../store/actions/assignment';
 import {
   saveDocumentAction,
   saveJIRMobileAction,
   getAllClaimJIRDocumentBySurveyIdAction,
 } from '../../store/actions/document';
-import { viewFileInApp, formatUploadedDate } from '../../services/fileViewerService';
-import { enqueueOfflineUpload, processOfflineQueue, getOfflineQueue, checkInternetConnection, saveFilePermanently } from '../../services/offlineSyncService';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Header } from '../../components/common/Header';
-import { SafeView } from '../../components/common/SafeView';
-import { AppText, AppTextInput, BottomDock, ConfirmationModal } from '../../components/common';
+import {
+  enqueueOfflineUpload,
+  processOfflineQueue,
+  getOfflineQueue,
+  checkInternetConnection,
+  saveFilePermanently,
+} from '../../services/offlineSyncService';
+import { getBaseUrl, EXTERNAL_URLS } from '../../config/apiConfig';
+import { Colors, Spacing, Radius, Shadow, Fonts, FontSizes } from '../../theme';
+import { View, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import { CheckCircle2, UploadCloud } from 'lucide-react-native';
+import { AppModal, AppText, AppTextInput, BottomDock, Button, DocumentItemCard, ScrollView, SectionCard, UploadMediaModal } from '../../components/common';
+
+const DEFAULT_PETROL_PRICE = '100';
+
+const TRAVEL_MODE_TO_ID: Record<TravelVehicleMode, number> = {
+  driving: 1,
+  two_wheeler: 2,
+  bus: 3,
+  train: 4,
+  walking: 5,
+};
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CaptureMedia'>;
-
-// Inline SVGs for vector icons
-
-const CameraIcon = ({ color = '#FFFFFF', size = 20 }: { color?: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <Path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-    <Circle cx="12" cy="13" r="4" />
-  </Svg>
-);
-
-const PlusIcon = ({ color = '#FFFFFF', size = 14 }: { color?: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-    <Path d="M12 5v14M5 12h14" />
-  </Svg>
-);
-
-const CloseIcon = ({ color = '#6B7280', size = 12 }: { color?: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <Path d="M18 6L6 18M6 6l12 12" />
-  </Svg>
-);
-
-const PlayIcon = ({ color = '#FFFFFF', size = 16 }: { color?: string; size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <Path d="M5 3l14 9-14 9V3z" fill={color} />
-  </Svg>
-);
 
 interface UploadProgressModalProps {
   visible: boolean;
@@ -61,7 +50,10 @@ interface UploadProgressModalProps {
 }
 
 function UploadProgressModal({
-  visible, progress, uploadStatus, onCancel,
+  visible,
+  progress,
+  uploadStatus,
+  onCancel,
 }: UploadProgressModalProps) {
   const progressAnim = useRef(new Animated.Value(0)).current;
 
@@ -69,313 +61,205 @@ function UploadProgressModal({
     if (visible) {
       Animated.timing(progressAnim, {
         toValue: progress / 100,
-        duration: 400,
+        duration: 300,
         useNativeDriver: false,
       }).start();
     }
   }, [progress, visible]);
 
   return (
-    <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalCard}>
-          <View style={styles.modalHeader}>
-            <View>
-              <AppText style={styles.modalTitle}>{uploadStatus}</AppText>
-              <AppText style={styles.modalSubtitle}>
-                {progress}% completed
-              </AppText>
-            </View>
-            <TouchableOpacity onPress={onCancel} style={styles.cancelBtn} activeOpacity={0.7}>
-              <CloseIcon color="#FF4D4D" size={14} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.progressTrack}>
-            <Animated.View
-              style={[
-                styles.progressBar,
-                {
-                  width: progressAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['0%', '100%'],
-                  }),
-                },
-              ]}
-            />
-          </View>
-        </View>
+    <AppModal
+      type="center"
+      visible={visible}
+      onClose={onCancel}
+      title={uploadStatus}
+      subtitle={`${progress}% completed`}
+    >
+      <View style={styles.progressTrack}>
+        <Animated.View
+          style={[
+            styles.progressBar,
+            {
+              width: progressAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: ['0%', '100%'],
+              }),
+            },
+          ]}
+        />
       </View>
-    </Modal>
-  );
-}
-
-// Generic file preview thumbnail
-function FileThumbnail({
-  file,
-  onRemove,
-  onPress,
-}: {
-  file: UploadFile;
-  onRemove: () => void;
-  onPress?: (file: UploadFile) => void;
-}) {
-  const isPdf = file.name.toLowerCase().endsWith('.pdf');
-  const isVideo = file.name.toLowerCase().endsWith('.mp4') || file.name.toLowerCase().endsWith('.mov');
-
-  // Supported image formats
-  const isImage = file.name.toLowerCase().endsWith('.png') ||
-    file.name.toLowerCase().endsWith('.jpg') ||
-    file.name.toLowerCase().endsWith('.jpeg') ||
-    file.name.toLowerCase().endsWith('.webp') ||
-    file.name.toLowerCase().endsWith('.gif');
-
-  const handlePress = () => {
-    if (onPress) {
-      onPress(file);
-    }
-  };
-
-  const getExtension = () => {
-    const parts = file.name.split('.');
-    return parts.length > 1 ? parts[parts.length - 1].toUpperCase() : 'DOC';
-  };
-
-  return (
-    <View style={styles.thumbnail}>
-      <TouchableOpacity
-        style={styles.thumbnailInner}
-        onPress={handlePress}
-        activeOpacity={0.85}
-      >
-        {isPdf ? (
-          <View style={styles.pdfBadgeContainer}>
-            <Svg width={32} height={32} viewBox="0 0 24 24" fill="none">
-              <Path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#EF4444" />
-              <Path d="M15 2v5h5z" fill="#FCA5A5" />
-            </Svg>
-            <AppText style={styles.pdfLabelText}>PDF</AppText>
-          </View>
-        ) : isVideo ? (
-          <View style={styles.videoContainer}>
-            {file.uri.startsWith('mock://') ? (
-              <View style={[styles.thumbnailImg, { backgroundColor: '#374151' }]} />
-            ) : (
-              <Image source={{ uri: file.uri }} style={styles.thumbnailImg} />
-            )}
-            <View style={styles.videoPlayOverlay}>
-              <PlayIcon color="#FFFFFF" size={12} />
-            </View>
-          </View>
-        ) : isImage ? (
-          file.uri.startsWith('mock://') ? (
-            <View style={[styles.thumbnailImg, { backgroundColor: '#D1D5DB' }]} />
-          ) : (
-            <Image source={{ uri: file.uri }} style={styles.thumbnailImg} />
-          )
-        ) : (
-          // Generic document view (e.g. .xlsx, .docx, .txt)
-          <View style={[styles.pdfBadgeContainer, { backgroundColor: '#E0F2FE' }]}>
-            <Svg width={32} height={32} viewBox="0 0 24 24" fill="none">
-              <Path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#0284C7" />
-              <Path d="M15 2v5h5z" fill="#7DD3FC" />
-            </Svg>
-            <AppText style={[styles.pdfLabelText, { color: '#0369A1' }]}>{getExtension()}</AppText>
-          </View>
-        )}
-        <TouchableOpacity style={styles.removeBtn} onPress={onRemove} activeOpacity={0.7}>
-          <CloseIcon color="#9CA3AF" size={8} />
-        </TouchableOpacity>
-      </TouchableOpacity>
-      <AppText style={styles.thumbnailLabel} numberOfLines={1}>
-        {file.name}
-      </AppText>
-    </View>
-  );
-}
-
-// Upload section card
-function UploadSection({
-  title,
-  files,
-  onSelect,
-  onRemove,
-  placeholder,
-  hasCameraButton,
-}: {
-  title: string;
-  files: UploadFile[];
-  onSelect: () => void;
-  onRemove: (index: number) => void;
-  placeholder: string;
-  hasCameraButton?: boolean;
-}) {
-  return (
-    <View style={styles.section}>
-      {hasCameraButton ? (
-        // Camera-style header (for photos/videos quick capture)
-        <View style={styles.sectionHeaderRow}>
-          <AppText style={styles.sectionTitle}>{title}</AppText>
-          <TouchableOpacity
-            style={styles.cameraIconBtn}
-            onPress={onSelect}
-            activeOpacity={0.8}
-          >
-            <CameraIcon color={Colors.white} size={20} />
-          </TouchableOpacity>
-        </View>
-      ) : (
-        // File picker style
-        <>
-          <AppText style={styles.sectionTitle}>{title}</AppText>
-          <View style={styles.filePickerRow}>
-            <TouchableOpacity
-              style={styles.filePickerInput}
-              onPress={onSelect}
-              activeOpacity={0.7}
-            >
-              <AppText style={styles.filePickerPlaceholder}>{placeholder}</AppText>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.selectBtn}
-              onPress={onSelect}
-              activeOpacity={0.8}
-            >
-              <PlusIcon color={Colors.white} size={12} />
-              <AppText style={styles.selectBtnText}>Select</AppText>
-            </TouchableOpacity>
-          </View>
-        </>
-      )}
-
-      {files.length > 0 && (
-        <View style={styles.thumbnailRow}>
-          {files.map((file, index) => (
-            <FileThumbnail
-              key={index}
-              file={file}
-              onRemove={() => onRemove(index)}
-            />
-          ))}
-        </View>
-      )}
-    </View>
+    </AppModal>
   );
 }
 
 export default function CaptureMediaScreen({ navigation, route }: Props) {
-  const { grNo } = route.params;
   const insets = useSafeAreaInsets();
+  const grNo = route.params?.grNo ?? '';
+  const visitId = route.params?.visitId;
   const dispatch = useDispatch<AppDispatch>();
-  const assignments = useSelector((state: RootState) => state.assignment.assignments);
-  const assignment = assignments.find((a) => a.grNo === grNo);
-
+  const assignment = useSelector((state: RootState) =>
+    state.assignment.assignments.find((a) =>
+      visitId ? a.id === visitId : Boolean(grNo) && a.grNo === grNo
+    )
+  );
+  const surveyId = assignment?.surveyId || 0;
+  const investigatorId = Number(assignment?.id || visitId || 0);
+  const journeys = useSelector(
+    (state: RootState) => (grNo ? state.journey.journeysByGr[grNo] ?? [] : [])
+  );
+  const [cameraChoiceVisible, setCameraChoiceVisible] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<(UploadFile & { documentId?: number; date?: string; status?: string })[]>([]);
+
+  const journeyDefaults = useMemo(() => {
+    const totalDistanceKm = journeys.reduce(
+      (sum, j) => sum + (Number(j.distanceKm) || 0),
+      0
+    );
+
+    const totalMinutes = journeys.reduce((sum, j) => {
+      if (!j.startTime || !j.endTime) {
+        return sum;
+      }
+      const diff = dayjs(j.endTime).diff(dayjs(j.startTime), 'minute');
+      return sum + (diff > 0 ? diff : 0);
+    }, 0);
+
+    const startTimestamps = journeys
+      .map((j) => dayjs(j.startTime))
+      .filter((d) => d.isValid());
+    const endTimestamps = journeys
+      .map((j) => dayjs(j.endTime || j.startTime))
+      .filter((d) => d.isValid());
+
+    let computedNights = 0;
+    if (startTimestamps.length > 0 && endTimestamps.length > 0) {
+      const minStart = startTimestamps.reduce((a, b) => (b.isBefore(a) ? b : a));
+      const maxEnd = endTimestamps.reduce((a, b) => (b.isAfter(a) ? b : a));
+      computedNights = Math.max(
+        0,
+        maxEnd.startOf('day').diff(minStart.startOf('day'), 'day')
+      );
+    }
+
+    // START_JOURNEY prepends new journeys, so the oldest/first saved journey is at the end
+    const firstJourney = journeys[journeys.length - 1];
+    const firstVehicleMode = firstJourney?.vehicleMode ?? null;
+
+    return {
+      hotelNights: String(computedNights),
+      journeyHours:
+        totalMinutes > 0 ? (totalMinutes / 60).toFixed(1).replace(/\.0$/, '') : '0',
+      distanceKm:
+        totalDistanceKm > 0 ? totalDistanceKm.toFixed(1).replace(/\.0$/, '') : '0',
+      vehicleMode: firstVehicleMode,
+    };
+  }, [journeys]);
+
+  const [petrolPrice, setPetrolPrice] = useState(DEFAULT_PETROL_PRICE);
+  const [hotelNights, setHotelNights] = useState(journeyDefaults.hotelNights);
+  const [journeyHours, setJourneyHours] = useState(journeyDefaults.journeyHours);
+  const [distanceKm, setDistanceKm] = useState(journeyDefaults.distanceKm);
+  const vehicleMode = journeyDefaults.vehicleMode;
+
   const [remark, setRemark] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadStatus, setUploadStatus] = useState('Uploading...');
-  const [cameraChoiceVisible, setCameraChoiceVisible] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [activePreviewFile, setActivePreviewFile] = useState<UploadFile | null>(null);
 
-  const fetchExistingDocs = async () => {
-    if (assignment?.surveyId) {
-      const cacheKey = `@cached_jir_docs_${assignment.surveyId}`;
-      let serverDocs: any[] = [];
+  const fetchExistingDocs = useCallback(async () => {
+    if (!surveyId) return;
 
-      // 1. Instantly load cache if available
-      try {
-        const cached = await AsyncStorage.getItem(cacheKey);
-        if (cached) {
-          serverDocs = JSON.parse(cached);
-          setUploadedFiles(serverDocs);
-        }
-      } catch (cacheErr) {
-        console.error('Failed to load cached JIR documents:', cacheErr);
-      }
+    const cacheKey = `@cached_jir_docs_${surveyId}`;
+    let serverDocs: (UploadFile & { documentId?: number; date?: string; status?: string })[] = [];
 
-      // 2. Fetch live data if online
-      const isOnline = await checkInternetConnection();
-      if (isOnline) {
-        try {
-          const res = await dispatch(getAllClaimJIRDocumentBySurveyIdAction(assignment.surveyId));
-          if (res && res.status && Array.isArray(res.data) && res.data[0] && Array.isArray(res.data[0].document)) {
-            serverDocs = res.data[0].document
-              .filter((doc: any) => {
-                const path = doc.documentPath || doc.filePath || '';
-                const name = doc.documentName || doc.fileName || '';
-                return (
-                  path.trim() !== '' &&
-                  path !== EXTERNAL_URLS.S3_BASE_URL &&
-                  name.trim() !== '' &&
-                  !path.includes('mock://') &&
-                  !path.includes('dummy')
-                );
-              })
-              .map((doc: any) => {
-                const rawPath = doc.documentPath || doc.filePath || '';
-                const fullUri = rawPath.startsWith('http')
-                  ? rawPath
-                  : `${getBaseUrl()}${rawPath.startsWith('/') ? rawPath.slice(1) : rawPath}`;
-
-                return {
-                  uri: fullUri,
-                  name: doc.documentName || doc.fileName || 'document',
-                  type: doc.documentType || doc.fileType || 'application/octet-stream',
-                  documentId: doc.documentId || doc.id || 0,
-                  date: doc.uploadedDateTime,
-                  status: doc.documentStatusName,
-                };
-              });
-            setUploadedFiles(serverDocs);
-            await AsyncStorage.setItem(cacheKey, JSON.stringify(serverDocs));
-          }
-        } catch (err) {
-          console.error('Failed to fetch existing JIR documents from server:', err);
-        }
-      }
-
-      // 3. Fetch offline pending uploads for this specific surveyId (should always run)
-      try {
-        const offlineQueue = await getOfflineQueue();
-        const offlineDocs = offlineQueue
-          .filter((item) => item.surveyId === assignment.surveyId)
-          .map((item) => ({
-            uri: item.file.uri,
-            name: item.file.name,
-            type: item.file.type,
-            documentId: 0,
-            date: new Date(Number(item.id.split('_')[0])).toISOString(),
-            status: 'Pending Offline Sync',
-          }));
-
-        setUploadedFiles([...serverDocs, ...offlineDocs]);
-      } catch (err) {
-        console.error('Failed to load offline pending documents:', err);
+    try {
+      const cached = await AsyncStorage.getItem(cacheKey);
+      if (cached) {
+        serverDocs = JSON.parse(cached);
         setUploadedFiles(serverDocs);
       }
+    } catch (cacheErr) {
+      console.error('Failed to load cached JIR documents:', cacheErr);
     }
-  };
 
-  // Fetch already-uploaded JIR documents on mount and start background sync check
+    const isOnline = await checkInternetConnection();
+    if (isOnline) {
+      try {
+        const res = await dispatch(getAllClaimJIRDocumentBySurveyIdAction(surveyId));
+        if (
+          res &&
+          res.status &&
+          Array.isArray(res.data) &&
+          res.data[0] &&
+          Array.isArray(res.data[0].document)
+        ) {
+          serverDocs = res.data[0].document
+            .filter((doc: any) => {
+              const path = doc.documentPath || doc.filePath || '';
+              const name = doc.documentName || doc.fileName || '';
+              return (
+                path.trim() !== '' &&
+                path !== EXTERNAL_URLS.S3_BASE_URL &&
+                name.trim() !== '' &&
+                !path.includes('mock://') &&
+                !path.includes('dummy')
+              );
+            })
+            .map((doc: any) => {
+              const rawPath = doc.documentPath || doc.filePath || '';
+              const fullUri = rawPath.startsWith('http')
+                ? rawPath
+                : `${getBaseUrl()}${rawPath.startsWith('/') ? rawPath.slice(1) : rawPath}`;
+
+              return {
+                uri: fullUri,
+                name: doc.documentName || doc.fileName || 'document',
+                type: doc.documentType || doc.fileType || 'application/octet-stream',
+                documentId: doc.documentId || doc.id || 0,
+                date: doc.uploadedDateTime,
+                status: doc.documentStatusName,
+              };
+            });
+          setUploadedFiles(serverDocs);
+          await AsyncStorage.setItem(cacheKey, JSON.stringify(serverDocs));
+        }
+      } catch (err) {
+        console.error('Failed to fetch existing JIR documents from server:', err);
+      }
+    }
+
+    try {
+      const offlineQueue = await getOfflineQueue();
+      const offlineDocs = offlineQueue
+        .filter((item) => item.surveyId === surveyId)
+        .map((item) => ({
+          uri: item.file.uri,
+          name: item.file.name,
+          type: item.file.type,
+          documentId: 0,
+          date: new Date(Number(item.id.split('_')[0])).toISOString(),
+          status: 'Pending Offline Sync',
+        }));
+
+      setUploadedFiles([...serverDocs, ...offlineDocs]);
+    } catch (err) {
+      console.error('Failed to load offline pending documents:', err);
+      setUploadedFiles(serverDocs);
+    }
+  }, [dispatch, surveyId]);
+
   useEffect(() => {
     fetchExistingDocs();
-
-    // Periodic check to refresh files list every 10 seconds (in case background sync uploaded them)
     const interval = setInterval(() => {
       fetchExistingDocs();
     }, 10000);
-
     return () => clearInterval(interval);
-  }, [assignment?.surveyId]);
+  }, [fetchExistingDocs]);
 
-  // Upload a file immediately on selection: SaveDocument → SaveJIRMobile
   const uploadFileImmediately = async (file: UploadFile) => {
-    if (!assignment) return;
-
     const currentUserId = (globalThis as any).userId || 0;
 
-    // Convert content:// URIs to local permanent file:// URIs so Release APK Android fetch/FormData can read it reliably
     let readyUri = file.uri;
     if (file.uri.startsWith('content://')) {
       try {
@@ -385,13 +269,12 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       }
     }
 
-    // Check connection first before showing spinner or calling API
     const isOnline = await checkInternetConnection();
     if (!isOnline) {
       try {
         await enqueueOfflineUpload({
-          surveyId: assignment.surveyId || 0,
-          claimSurveyorInvestigatorId: Number(assignment.id),
+          surveyId,
+          claimSurveyorInvestigatorId: investigatorId,
           userId: currentUserId,
           file: {
             uri: readyUri,
@@ -402,7 +285,7 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
         await fetchExistingDocs();
         showToast(
           'Saved Offline',
-          `You are offline. "${file.name}" has been saved locally and will automatically upload when network connection is restored.`,
+          `"${file.name}" saved locally and will upload when online.`,
           'info'
         );
       } catch (queueErr) {
@@ -417,7 +300,6 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
     setUploadStatus(`Uploading ${file.name}...`);
 
     try {
-      // Step 1: Upload via SaveDocument
       setUploadProgress(30);
       const docRes = await dispatch(
         saveDocumentAction({
@@ -435,30 +317,27 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       setUploadProgress(70);
       setUploadStatus('Linking document...');
 
-      // Step 2: Get documentId from response and call SaveJIRMobile
       const documentId = docRes?.data?.documentId || docRes?.data?.id || docRes?.data || 0;
       if (documentId) {
         await dispatch(
           saveJIRMobileAction({
-            claimSurveyorInvestigatorId: Number(assignment.id),
+            claimSurveyorInvestigatorId: investigatorId,
             documentId: typeof documentId === 'number' ? documentId : Number(documentId),
-            surveyId: assignment.surveyId || 0,
+            surveyId,
           })
         );
       }
 
       setUploadProgress(100);
-
-      // Re-fetch files to sync with server status and date
       await fetchExistingDocs();
-
       setUploading(false);
-    } catch (err: any) {
+      showToast('Uploaded', `"${file.name}" uploaded successfully!`, 'success');
+    } catch (err) {
       setUploading(false);
       try {
         await enqueueOfflineUpload({
-          surveyId: assignment.surveyId || 0,
-          claimSurveyorInvestigatorId: Number(assignment.id),
+          surveyId,
+          claimSurveyorInvestigatorId: investigatorId,
           userId: currentUserId,
           file: {
             uri: readyUri,
@@ -467,116 +346,38 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
           },
         });
         await fetchExistingDocs();
-        processOfflineQueue().then(() => fetchExistingDocs());
+        void processOfflineQueue().then(() => fetchExistingDocs());
+        showToast(
+          'Queued Offline',
+          `"${file.name}" queued for automatic upload.`,
+          'info'
+        );
       } catch (queueErr) {
-        showToast('Upload Failed', `Could not upload or store "${file.name}" offline.`, 'error');
-        console.error('Offline queuing failed:', queueErr);
+        showToast('Upload Failed', `Could not upload "${file.name}".`, 'error');
+        console.error('Upload and offline queuing failed:', err, queueErr);
       }
     }
   };
 
-  const handleSelectDocument = async () => {
-    try {
-      const result = await pick({
-        type: [types.allFiles],
-        allowMultiSelection: true,
-      });
-
-      for (const file of result) {
-        if (file.size && file.size > 10 * 1024 * 1024) {
-          showToast(
-            'File Too Large',
-            `"${file.name || 'Selected file'}" exceeds the 10 MB limit (current: ${(file.size / (1024 * 1024)).toFixed(2)} MB). Please select a smaller file.`,
-            'error'
-          );
-          continue;
-        }
-        const uploadFile: UploadFile = {
-          uri: file.uri,
-          name: file.name || `document_${Date.now()}`,
-          type: file.type || 'application/octet-stream',
-        };
-        await uploadFileImmediately(uploadFile);
-      }
-    } catch (err) {
-      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
-        // User cancelled the picker
-      } else {
-        showToast('Error', 'Failed to pick file', 'error');
-        console.error('File picking error:', err);
-      }
-    }
-  };
-
-  const launchCameraWithMode = async (mode: 'photo' | 'video') => {
-    try {
-      const result = await ImagePicker.launchCamera({
-        mediaType: mode,
-        videoQuality: 'high',
-        quality: 0.8,
-      });
-      if (result.didCancel || !result.assets) return;
-
-      for (const asset of result.assets) {
-        const isVideoAsset = mode === 'video' ||
-          (asset.type && asset.type.startsWith('video/')) ||
-          (asset.fileName && /\.(mp4|mov|avi|3gp|mkv)$/i.test(asset.fileName)) ||
-          (asset.uri && /\.(mp4|mov|avi|3gp|mkv)$/i.test(asset.uri));
-        const defaultName = isVideoAsset ? `capture_${Date.now()}.mp4` : `capture_${Date.now()}.jpg`;
-        const defaultType = isVideoAsset ? 'video/mp4' : 'image/jpeg';
-
-        const uploadFile: UploadFile = {
-          uri: asset.uri || '',
-          name: asset.fileName || defaultName,
-          type: asset.type || defaultType,
-        };
-        await uploadFileImmediately(uploadFile);
-      }
-    } catch (err) {
-      showToast('Error', `Failed to launch camera in ${mode} mode`, 'error');
-      console.error('Launch camera error:', err);
-    }
-  };
-
-  const handleCameraCapture = async () => {
-    try {
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.requestMultiple([
-          PermissionsAndroid.PERMISSIONS.CAMERA,
-          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-        ]);
-        const cameraGranted = granted[PermissionsAndroid.PERMISSIONS.CAMERA] === PermissionsAndroid.RESULTS.GRANTED;
-        const audioGranted = granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === PermissionsAndroid.RESULTS.GRANTED;
-
-        if (!cameraGranted) {
-          showToast('Permission Denied', 'Camera permission is required to capture photos.', 'error');
-          return;
-        }
-      }
-
-      setCameraChoiceVisible(true);
-    } catch (err) {
-      showToast('Error', 'Failed to capture media', 'error');
-      console.error('Camera error:', err);
-    }
-  };
-
-  const handleRemoveFile = (index: number) => {
-    setUploadedFiles(prev => prev.filter((_, idx) => idx !== index));
+  const handleCameraCapture = () => {
+    setCameraChoiceVisible(true);
   };
 
   const handleSubmit = async () => {
-    if (!assignment) {
-      showToast('Error', 'Assignment not found.', 'error');
-      return;
-    }
-
     setSubmitting(true);
 
+    const travelSummaryPayload = {
+      petrolPrice: Number(petrolPrice) || 0,
+      hotelNights: Number(hotelNights) || 0,
+      journeyHours: Number(journeyHours) || 0,
+      distanceKm: Number(distanceKm) || 0,
+      vehicleType: vehicleMode ? TRAVEL_MODE_TO_ID[vehicleMode] : 0,
+    };
+
     try {
-      // End the survey if not already completed
-      if (assignment.status !== 'completed') {
-        const errorMsg = await dispatch(endSurveyActionThunk(assignment.id, remark));
+      const targetId = assignment?.id || visitId;
+      if (targetId && assignment?.status !== 'completed') {
+        const errorMsg = await dispatch(endSurveyActionThunk(targetId, remark));
         if (errorMsg !== null) {
           setSubmitting(false);
           showToast('Error', `Failed to end survey: ${errorMsg}`, 'error');
@@ -584,8 +385,16 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
         }
       }
 
+      if (visitId) {
+        dispatch(updateVisitStatusAction(visitId, 'completed'));
+      }
+
       setSubmitting(false);
-      showToast('Success', 'Report submitted successfully!', 'success');
+      showToast(
+        'Success',
+        `Report submitted successfully! (${travelSummaryPayload.distanceKm} km · ${travelSummaryPayload.journeyHours} hrs)`,
+        'success'
+      );
       navigation.popToTop();
     } catch (err: any) {
       setSubmitting(false);
@@ -599,497 +408,316 @@ export default function CaptureMediaScreen({ navigation, route }: Props) {
       {/* Header */}
       <Header
         statusBarHidden
-        title={`GR No. ${grNo}`}
         onBack={() => navigation.goBack()}
+        title={grNo ? `GR No. ${grNo}` : 'Upload Media'}
       />
 
       <ScrollView
+        isKeyboardAware
         style={styles.scroll}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
           { paddingBottom: insets.bottom + 100 },
         ]}
-        showsVerticalScrollIndicator={false}
       >
-        {/* Upload Document Section */}
+        {/* Upload Media & Documents Card */}
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
-            <AppText style={styles.sectionTitle}>Upload Document</AppText>
-            <TouchableOpacity
-              style={styles.cameraIconBtn}
-              onPress={handleCameraCapture}
-              activeOpacity={0.8}
-            >
-              <CameraIcon color={Colors.white} size={20} />
-            </TouchableOpacity>
+            <View style={styles.sectionTitleGroup}>
+              <AppText style={styles.sectionTitle}>Attachments & Media</AppText>
+              <View style={styles.countPill}>
+                <AppText style={styles.countPillText}>{uploadedFiles.length}</AppText>
+              </View>
+            </View>
           </View>
 
-          <View style={styles.filePickerRow}>
-            <TouchableOpacity
-              style={styles.filePickerInput}
-              onPress={handleSelectDocument}
-              activeOpacity={0.7}
-            >
-              <AppText style={styles.filePickerPlaceholder}>Browse Files</AppText>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.selectBtn}
-              onPress={handleSelectDocument}
-              activeOpacity={0.8}
-            >
-              <PlusIcon color={Colors.white} size={12} />
-              <AppText style={styles.selectBtnText}>Select</AppText>
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={styles.dropzoneCard}
+            onPress={handleCameraCapture}
+            activeOpacity={0.75}
+          >
+            <View style={styles.dropzoneIconWrap}>
+              <UploadCloud size={22} color={Colors.primary} strokeWidth={2} />
+            </View>
+            <AppText style={styles.dropzoneTitle}>
+              Upload Documents, Photo, or Video
+            </AppText>
+            <AppText style={styles.dropzoneSubtitle}>
+              Tap to choose PDF, Office docs, camera photo, or video clip
+            </AppText>
+          </TouchableOpacity>
 
           {uploadedFiles.length > 0 && (
-            <View style={styles.tableContainer}>
-              <View style={styles.tableHeader}>
-                <AppText style={[styles.headerCell, { flex: 3 }]}>Document Name</AppText>
-                <AppText style={[styles.headerCell, { flex: 2, textAlign: 'center' }]}>Uploaded Date</AppText>
-                <AppText style={[styles.headerCell, { flex: 1.5, textAlign: 'right' }]}>Document Status</AppText>
-              </View>
-              {uploadedFiles.map((file, index) => {
-                const isPdf = file.name.toLowerCase().endsWith('.pdf');
-                const isVideo = file.name.toLowerCase().endsWith('.mp4') || file.name.toLowerCase().endsWith('.mov');
-                const isImage = file.name.toLowerCase().endsWith('.png') ||
-                  file.name.toLowerCase().endsWith('.jpg') ||
-                  file.name.toLowerCase().endsWith('.jpeg') ||
-                  file.name.toLowerCase().endsWith('.webp') ||
-                  file.name.toLowerCase().endsWith('.gif');
-                const isExcel = file.name.toLowerCase().endsWith('.xls') || file.name.toLowerCase().endsWith('.xlsx');
-
-                const statusName = file.status || 'Pending';
-                const isApproved = statusName.toLowerCase() === 'approved';
-                const statusColor = isApproved ? '#10B981' : '#F59E0B';
-                const statusBg = isApproved ? '#ECFDF5' : '#FEF3C7';
-
-                return (
-                  <TouchableOpacity
-                    key={`${file.documentId || index}-${index}`}
-                    style={styles.tableRow}
-                    onPress={() => {
-                      if (assignment?.status !== 'completed') {
-                        viewFileInApp(file.uri, file.name);
-                      }
-                    }}
-                    activeOpacity={assignment?.status === 'completed' ? 1 : 0.7}
-                  >
-                    <View style={[styles.rowCell, { flex: 3, flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
-                      <View style={styles.miniThumbnail}>
-                        {isImage ? (
-                          file.uri.startsWith('mock://') ? (
-                            <View style={[styles.miniThumbnailImg, { backgroundColor: '#D1D5DB' }]} />
-                          ) : (
-                            <Image source={{ uri: file.uri }} style={styles.miniThumbnailImg} />
-                          )
-                        ) : isPdf ? (
-                          <View style={[styles.miniThumbnailImg, { backgroundColor: '#FEE2E2', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#EF4444', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>PDF</AppText>
-                          </View>
-                        ) : isVideo ? (
-                          <View style={[styles.miniThumbnailImg, { backgroundColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#4B5563', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>VID</AppText>
-                          </View>
-                        ) : isExcel ? (
-                          <View style={[styles.miniThumbnailImg, { backgroundColor: '#D1FAE5', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#10B981', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>XLS</AppText>
-                          </View>
-                        ) : (
-                          <View style={[styles.miniThumbnailImg, { backgroundColor: '#E0F2FE', justifyContent: 'center', alignItems: 'center' }]}>
-                            <AppText style={{ color: '#0284C7', fontSize: FontSizes.s9, fontFamily: Fonts.bold }}>DOC</AppText>
-                          </View>
-                        )}
-                      </View>
-                      <AppText style={styles.fileNameText} numberOfLines={2}>{file.name}</AppText>
-                    </View>
-
-                    <View style={[styles.rowCell, { flex: 2, justifyContent: 'center', alignItems: 'center' }]}>
-                      <AppText style={styles.dateText}>{formatUploadedDate(file.date)}</AppText>
-                    </View>
-
-                    <View style={[styles.rowCell, { flex: 1.5, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }]}>
-                      <View style={[styles.statusBadge, { backgroundColor: statusBg, borderColor: statusColor }]}>
-                        <AppText style={[styles.statusText, { color: statusColor }]}>{statusName}</AppText>
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
+            <View style={styles.filesList}>
+              {uploadedFiles.map((file, index) => (
+                <DocumentItemCard
+                  uri={file.uri}
+                  name={file.name}
+                  date={file.date}
+                  status={file.status || 'Approved'}
+                  key={`${file.documentId || index}-${index}`}
+                />
+              ))}
             </View>
           )}
         </View>
 
+        {/* Travel & Expense Details */}
+        <SectionCard>
+          <AppText style={styles.sectionTitle}>Travel & expense details</AppText>
+
+          <View style={styles.travelGrid}>
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Petrol price</AppText>
+              <View style={styles.travelInputBox}>
+                <AppText style={styles.inputAdornment}>₹</AppText>
+                <AppTextInput
+                  value={petrolPrice}
+                  onChangeText={setPetrolPrice}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+              </View>
+            </View>
+
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Hotel nights</AppText>
+              <View style={styles.travelInputBox}>
+                <AppTextInput
+                  value={hotelNights}
+                  onChangeText={setHotelNights}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+              </View>
+            </View>
+
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Journey hours</AppText>
+              <View style={styles.travelInputBox}>
+                <AppTextInput
+                  value={journeyHours}
+                  onChangeText={setJourneyHours}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+                <AppText style={styles.inputSuffix}>hrs</AppText>
+              </View>
+            </View>
+
+            <View style={styles.travelField}>
+              <AppText style={styles.travelLabel}>Distance</AppText>
+              <View style={styles.travelInputBox}>
+                <AppTextInput
+                  value={distanceKm}
+                  onChangeText={setDistanceKm}
+                  keyboardType="numeric"
+                  placeholder="0"
+                  placeholderTextColor="#94A3B8"
+                  style={styles.travelInputInner}
+                />
+                <AppText style={styles.inputSuffix}>km</AppText>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.vehicleGroup}>
+            <AppText style={styles.travelLabel}>Vehicle type</AppText>
+            <View style={styles.travelInputBox}>
+              <AppText style={styles.travelInputValue}>
+                {vehicleMode ? VEHICLE_MODE_LABELS[vehicleMode] : '—'}
+              </AppText>
+            </View>
+          </View>
+        </SectionCard>
+
         {/* Remark */}
         <View style={styles.section}>
-          <AppText style={styles.sectionTitle}>Remark</AppText>
+          <View style={styles.remarkHeader}>
+            <AppText style={styles.sectionTitle}>Survey Remarks</AppText>
+            <AppText style={styles.optionalTag}>Optional</AppText>
+          </View>
           <AppTextInput
-            style={styles.remarkInput}
-            placeholder="Write Remarks"
-            placeholderTextColor="#9CA3AF"
             multiline
-            numberOfLines={5}
             value={remark}
-            onChangeText={setRemark}
+            numberOfLines={5}
             textAlignVertical="top"
+            onChangeText={setRemark}
+            style={styles.remarkInput}
+            placeholderTextColor="#94A3B8"
+            placeholder="Add inspection notes or observations..."
           />
         </View>
       </ScrollView>
 
       {/* Submit Button */}
       <BottomDock>
-        <TouchableOpacity
-          style={[styles.submitButton, { flex: 1 }, submitting && { opacity: 0.6 }]}
+        <Button
+          size="md"
+          loading={submitting}
           onPress={handleSubmit}
-          activeOpacity={0.85}
-          disabled={submitting}
-        >
-          <AppText style={styles.submitButtonText}>
-            {submitting ? 'loading...' : 'Complete Survey'}
-          </AppText>
-        </TouchableOpacity>
+          style={styles.submitButton}
+          textStyle={styles.submitButtonText}
+          title={submitting ? 'Submitting...' : 'Complete Survey'}
+          icon={<CheckCircle2 size={18} color={Colors.white} strokeWidth={2.3} />}
+        />
       </BottomDock>
 
       {/* Upload Progress Modal */}
       <UploadProgressModal
-        visible={uploading}
         progress={uploadProgress}
         uploadStatus={uploadStatus}
         onCancel={() => setUploading(false)}
+        visible={uploading && !cameraChoiceVisible}
       />
 
-      {/* In-App Preview Modal */}
-      <Modal
-        visible={activePreviewFile !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setActivePreviewFile(null)}
-      >
-        <View style={styles.previewOverlay}>
-          <View style={styles.previewContainer}>
-            <View style={styles.previewHeader}>
-              <AppText style={styles.previewTitle} numberOfLines={1}>
-                {activePreviewFile?.name || 'File Preview'}
-              </AppText>
-              <TouchableOpacity
-                onPress={() => setActivePreviewFile(null)}
-                style={styles.previewCloseBtn}
-                activeOpacity={0.7}
-              >
-                <CloseIcon color="#374151" size={16} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.previewBody}>
-              {activePreviewFile ? (() => {
-                const name = activePreviewFile.name.toLowerCase();
-                const isPdf = name.endsWith('.pdf');
-                const isImage = name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.webp') || name.endsWith('.gif');
-
-                if (isPdf) {
-                  return (
-                    <View style={styles.pdfPreviewContainer}>
-                      <Svg width={80} height={80} viewBox="0 0 24 24" fill="none">
-                        <Path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#EF4444" />
-                        <Path d="M15 2v5h5z" fill="#FCA5A5" />
-                      </Svg>
-                      <AppText style={styles.pdfPreviewText}>PDF Document</AppText>
-                      <AppText style={styles.pdfPreviewSub}>{activePreviewFile.name}</AppText>
-                      <TouchableOpacity
-                        style={styles.openExternalBtn}
-                        onPress={() => {
-                          if (activePreviewFile.uri) {
-                            Linking.openURL(activePreviewFile.uri).catch(err =>
-                              console.error('Failed to open external link', err)
-                            );
-                          }
-                        }}
-                      >
-                        <AppText style={styles.openExternalText}>Open in System Viewer</AppText>
-                      </TouchableOpacity>
-                    </View>
-                  );
-                } else if (isImage) {
-                  return activePreviewFile.uri.startsWith('mock://') ? (
-                    <View style={[styles.previewImg, { backgroundColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' }]}>
-                      <AppText style={{ color: '#4B5563' }}>Mock File Preview</AppText>
-                    </View>
-                  ) : (
-                    <Image
-                      source={{ uri: activePreviewFile.uri }}
-                      style={styles.previewImg}
-                      resizeMode="contain"
-                    />
-                  );
-                } else {
-                  // Generic document preview (e.g. .xlsx, .docx)
-                  const ext = name.split('.').pop()?.toUpperCase() || 'DOC';
-                  return (
-                    <View style={styles.pdfPreviewContainer}>
-                      <Svg width={80} height={80} viewBox="0 0 24 24" fill="none">
-                        <Path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#0284C7" />
-                        <Path d="M15 2v5h5z" fill="#7DD3FC" />
-                      </Svg>
-                      <AppText style={[styles.pdfPreviewText, { color: '#0284C7' }]}>{ext} Document</AppText>
-                      <AppText style={styles.pdfPreviewSub}>{activePreviewFile.name}</AppText>
-                      <TouchableOpacity
-                        style={[styles.openExternalBtn, { backgroundColor: '#0284C7' }]}
-                        onPress={() => {
-                          if (activePreviewFile.uri) {
-                            Linking.openURL(activePreviewFile.uri).catch(err =>
-                              console.error('Failed to open external link', err)
-                            );
-                          }
-                        }}
-                      >
-                        <AppText style={styles.openExternalText}>Open in System Viewer</AppText>
-                      </TouchableOpacity>
-                    </View>
-                  );
-                }
-              })() : null}
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      <ConfirmationModal
+      <UploadMediaModal
         visible={cameraChoiceVisible}
-        title="Capture Media"
-        message="Would you like to take a photo or record a video?"
-        confirmText="Take Photo"
-        secondaryActionText="Record Video"
-        cancelText="Cancel"
-        onConfirm={() => {
-          setCameraChoiceVisible(false);
-          launchCameraWithMode('photo');
-        }}
-        onSecondaryActionPress={() => {
-          setCameraChoiceVisible(false);
-          launchCameraWithMode('video');
-        }}
         onClose={() => setCameraChoiceVisible(false)}
+        onFilesSelected={async (files) => {
+          for (const file of files) {
+            await uploadFileImmediately(file);
+          }
+        }}
       />
     </SafeView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#EEF2F6' },
+  safeArea: { flex: 1, backgroundColor: '#F4F7FB' },
   scroll: { flex: 1 },
   scrollContent: {
     padding: Spacing.lg,
     paddingBottom: 100,
-    gap: 12,
+    gap: 14,
   },
   section: {
-    backgroundColor: Colors.white,
-    borderRadius: 10,
-    padding: Spacing.lg,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    gap: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: Radius.xl,
+    borderColor: '#E2E8F0',
+    backgroundColor: Colors.white,
+    ...Shadow.card,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  sectionTitleGroup: {
+    gap: 8,
+    marginBottom: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   sectionTitle: {
-    fontSize: FontSizes.sm,
-    fontFamily: Fonts.bold,
-    color: '#1F2937',
-    marginBottom: 4,
-  },
-  cameraIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#0059DF',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  filePickerRow: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  filePickerInput: {
-    flex: 1,
-    height: 44,
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 5,
-    paddingHorizontal: 12,
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-  },
-  filePickerPlaceholder: {
     fontSize: FontSizes.md,
-    color: '#9CA3AF',
+    fontFamily: Fonts.bold,
+    color: '#0F172A',
   },
-  selectBtn: {
+  countPill: {
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: Radius.full,
+    backgroundColor: '#E8EFFC',
+  },
+  countPillText: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.bold,
+    color: Colors.primary,
+  },
+  addMediaBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0059DF',
-    paddingHorizontal: 16,
-    height: 44,
-    borderRadius: 5,
+    gap: 5,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radius.full,
+  },
+  addMediaBtnText: {
+    color: Colors.white,
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.bold,
+  },
+  dropzoneCard: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#CBD5E1',
+    borderRadius: Radius.lg,
+    backgroundColor: '#F8FAFF',
+    paddingVertical: 20,
+    paddingHorizontal: Spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
   },
-  selectBtnText: { color: Colors.white, fontSize: FontSizes.md, fontFamily: Fonts.semiBold },
-  thumbnailRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 12,
-  },
-  thumbnail: {
-    width: 68,
-    alignItems: 'center',
-  },
-  thumbnailInner: {
-    width: 64,
-    height: 64,
-    borderRadius: 5,
-    backgroundColor: '#F3F4F6',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'visible',
+  dropzoneIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.full,
+    backgroundColor: '#EFF6FF',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    position: 'relative',
-  },
-  pdfBadgeContainer: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#FEE2E2',
-    justifyContent: 'center',
+    borderColor: '#DBEAFE',
     alignItems: 'center',
-    borderRadius: 5,
-    position: 'relative',
-  },
-  pdfLabelText: {
-    position: 'absolute',
-    color: '#FFFFFF',
-    fontSize: FontSizes.s8,
-    fontFamily: Fonts.extraBold,
-    bottom: 8,
-  },
-  videoContainer: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 5,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  videoPlayOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
     justifyContent: 'center',
-    alignItems: 'center',
+    marginBottom: 4,
   },
-  thumbnailImg: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 5,
-  },
-  removeBtn: {
-    position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    zIndex: 10,
-  },
-  thumbnailLabel: {
-    fontSize: FontSizes.s9,
-    color: '#4B5563',
-    marginTop: 4,
+  dropzoneTitle: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.bold,
+    color: '#0F172A',
     textAlign: 'center',
   },
-  remarkInput: {
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 5,
-    padding: Spacing.md,
-    height: 110,
-    fontSize: FontSizes.md,
-    color: '#1F2937',
-    backgroundColor: Colors.white,
-    marginTop: 8,
+  dropzoneSubtitle: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.regular,
+    color: '#64748B',
+    textAlign: 'center',
   },
-  bottomContainer: {
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: 24,
-    paddingTop: 12,
-    backgroundColor: Colors.white,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+  remarkHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  optionalTag: {
+    fontSize: FontSizes.xs,
+    fontFamily: Fonts.medium,
+    color: '#64748B',
+  },
+  remarkInput: {
+    minHeight: 110,
+    borderWidth: .5,
+    color: '#0F172A',
+    padding: Spacing.md,
+    fontSize: FontSizes.sm,
+    borderRadius: Radius.lg,
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFF',
   },
   submitButton: {
-    backgroundColor: '#10B981',
-    height: 48,
-    borderRadius: 5,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 8,
+    flex: 1,
+    marginBottom: 0,
+    marginHorizontal: 0,
+    borderRadius: Radius.md,
+    backgroundColor: "#059669",
   },
   submitButtonText: {
     color: Colors.white,
-    fontSize: FontSizes.sm,
-    fontFamily: Fonts.semiBold,
-  },
-  // Modal
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: Colors.overlayDark,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-  },
-  modalCard: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.xl,
-    padding: Spacing.xl,
-    width: '100%',
-    ...Shadow.button,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  modalTitle: {
     fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
-    color: '#1F2937',
-    marginBottom: 4,
   },
-  modalSubtitle: {
-    fontSize: FontSizes.sm,
-    color: '#4B5563',
-  },
-  cancelBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: '#FF4D4D',
-    justifyContent: 'center',
-    alignItems: 'center',
+  filesList: {
+    gap: Spacing.sm,
   },
   progressTrack: {
     height: 8,
@@ -1102,147 +730,55 @@ const styles = StyleSheet.create({
     backgroundColor: '#0059DF',
     borderRadius: Radius.full,
   },
-  // In-App Preview Modal Styles
-  previewOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-  },
-  previewContainer: {
-    backgroundColor: Colors.white,
-    borderRadius: 12,
-    width: '100%',
-    maxHeight: '90%',
-    overflow: 'hidden',
-  },
-  previewHeader: {
+  travelGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    rowGap: 14,
   },
-  previewTitle: {
+  travelField: {
+    width: '48%',
+    gap: 6,
+  },
+  travelLabel: {
     fontSize: FontSizes.sm,
-    fontFamily: Fonts.bold,
-    color: '#1F2937',
+    fontFamily: Fonts.medium,
+    color: '#475569',
+  },
+  travelInputBox: {
+    height: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 14,
+    backgroundColor: '#F8FAFF',
+    paddingHorizontal: 14,
+    gap: 6,
+  },
+  travelInputInner: {
     flex: 1,
-    marginRight: 12,
-  },
-  previewCloseBtn: {
-    padding: 6,
-    borderRadius: 16,
-    backgroundColor: '#F3F4F6',
-  },
-  previewBody: {
-    padding: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: 280,
-  },
-  previewImg: {
-    width: '100%',
-    height: 380,
-    borderRadius: 8,
-  },
-  pdfPreviewContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  pdfPreviewText: {
-    fontSize: FontSizes.lg,
+    paddingVertical: 0,
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
-    color: '#1F2937',
-    marginTop: 16,
+    color: '#0F172A',
   },
-  pdfPreviewSub: {
-    fontSize: FontSizes.sm,
-    color: '#6B7280',
-    textAlign: 'center',
-    marginTop: 8,
-    paddingHorizontal: 12,
-  },
-  openExternalBtn: {
-    marginTop: 24,
-    backgroundColor: '#0059DF',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 6,
-  },
-  openExternalText: {
-    color: Colors.white,
+  inputAdornment: {
     fontSize: FontSizes.md,
     fontFamily: Fonts.semiBold,
+    color: '#64748B',
   },
-  tableContainer: {
-    marginTop: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
-    overflow: 'hidden',
+  inputSuffix: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.medium,
+    color: '#94A3B8',
   },
-  tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
+  vehicleGroup: {
+    gap: 6,
   },
-  headerCell: {
-    fontSize: FontSizes.xs,
+  travelInputValue: {
+    fontSize: FontSizes.md,
     fontFamily: Fonts.bold,
-    color: '#374151',
-  },
-  tableRow: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    backgroundColor: Colors.white,
-  },
-  rowCell: {
-    justifyContent: 'center',
-  },
-  miniThumbnail: {
-    width: 32,
-    height: 32,
-    borderRadius: 4,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  miniThumbnailImg: {
-    width: '100%',
-    height: '100%',
-  },
-  fileNameText: {
-    fontSize: FontSizes.xs,
-    fontFamily: Fonts.semiBold,
-    color: '#1F2937',
-    flex: 1,
-  },
-  dateText: {
-    fontSize: FontSizes.s9,
-    color: '#4B5563',
-    textAlign: 'center',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-  },
-  statusText: {
-    fontSize: FontSizes.s9,
-    fontFamily: Fonts.bold,
+    color: '#0F172A',
   },
 });

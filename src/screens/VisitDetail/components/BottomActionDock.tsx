@@ -3,16 +3,20 @@ import {
   ArrowRight,
   Check,
   Upload,
+  X,
 } from 'lucide-react-native';
 import { styles } from '../styles';
 import { formatTimer } from '../../../utils';
 import { AssignmentStatus } from '../../../types';
 import { AppText, BottomDock } from '../../../components/common';
-import { View, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, View, TouchableOpacity } from 'react-native';
 
 interface Props {
   surveyStatus: AssignmentStatus;
   elapsedSeconds: number;
+  actionLoading?: boolean;
+  onAccept?: () => void;
+  onReject?: () => void;
   onStartSurvey: () => void;
   onComplete: () => void;
   onUploadReport: () => void;
@@ -21,6 +25,9 @@ interface Props {
 export const BottomActionDock: React.FC<Props> = ({
   surveyStatus,
   elapsedSeconds,
+  actionLoading = false,
+  onAccept,
+  onReject,
   onStartSurvey,
   onComplete,
   onUploadReport,
@@ -54,8 +61,44 @@ export const BottomActionDock: React.FC<Props> = ({
     );
   }
 
-  if (surveyStatus === 'completed') {
+  if (surveyStatus === 'completed' || surveyStatus === 'rejected') {
     return null;
+  }
+
+  if (surveyStatus === 'pending' && (onAccept || onReject)) {
+    return (
+      <BottomDock>
+        {onReject && (
+          <TouchableOpacity
+            style={styles.rejectRequestBtn}
+            onPress={onReject}
+            disabled={actionLoading}
+            activeOpacity={0.75}
+          >
+            <X size={16} color="#DC2626" strokeWidth={2.4} />
+            <AppText style={styles.rejectRequestBtnText}>Reject Request</AppText>
+          </TouchableOpacity>
+        )}
+
+        {onAccept && (
+          <TouchableOpacity
+            style={styles.acceptRequestBtn}
+            onPress={onAccept}
+            disabled={actionLoading}
+            activeOpacity={0.8}
+          >
+            {actionLoading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Check size={16} color="#FFFFFF" strokeWidth={2.5} />
+                <AppText style={styles.acceptRequestBtnText}>Accept Request</AppText>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
+      </BottomDock>
+    );
   }
 
   return (

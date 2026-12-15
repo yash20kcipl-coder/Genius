@@ -113,10 +113,10 @@ const AnimatedTabItem: React.FC<AnimatedTabItemProps> = ({
         {/* Cross-fading icon stack (inactive #64748B -> active #FFFFFF) */}
         <View style={styles.iconStack}>
           <Animated.View style={inactiveIconStyle}>
-            <IconComponent size={18} color="#64748B" strokeWidth={2} />
+            <IconComponent size={16} color="#64748B" strokeWidth={2} />
           </Animated.View>
           <Animated.View style={[styles.activeIconOverlay, activeIconStyle]}>
-            <IconComponent size={18} color="#FFFFFF" strokeWidth={2.3} />
+            <IconComponent size={16} color="#FFFFFF" strokeWidth={2.3} />
           </Animated.View>
         </View>
 
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   activeLabel: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.s9,
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
     letterSpacing: -0.1,

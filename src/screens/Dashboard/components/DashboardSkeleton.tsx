@@ -28,123 +28,58 @@ export const DashboardSkeleton: React.FC<Props> = ({ showSkeletonHeader = false 
         </View>
       )}
 
-      {/* Hero Schedule Card Skeleton */}
-      <View style={skeletonStyles.heroCard}>
-        <View style={skeletonStyles.heroTopRow}>
-          <ShimmerPlaceholder width={110} height={18} borderRadius={9} />
-          <ShimmerPlaceholder width={85} height={18} borderRadius={9} />
-        </View>
-        <View style={skeletonStyles.heroMainRow}>
-          <ShimmerPlaceholder width={44} height={44} borderRadius={14} style={{ marginRight: 12 }} />
-          <View style={{ flex: 1 }}>
-            <ShimmerPlaceholder width={130} height={22} style={{ marginBottom: 6 }} />
-            <ShimmerPlaceholder width={180} height={13} />
+      {/* 1. Needs attention (DashboardActionDuo) Skeleton */}
+      <View style={skeletonStyles.sectionBlock}>
+        <ShimmerPlaceholder width={120} height={15} borderRadius={5} style={{ marginBottom: 10 }} />
+        <View style={skeletonStyles.attentionRowCard}>
+          <ShimmerPlaceholder width={42} height={42} borderRadius={12} />
+          <View style={skeletonStyles.attentionTextCol}>
+            <ShimmerPlaceholder width={120} height={14} borderRadius={5} style={{ marginBottom: 6 }} />
+            <ShimmerPlaceholder width={145} height={11} borderRadius={4} />
+          </View>
+          <View style={skeletonStyles.attentionRightCol}>
+            <ShimmerPlaceholder width={24} height={20} borderRadius={6} />
+            <ShimmerPlaceholder width={14} height={14} borderRadius={7} />
           </View>
         </View>
       </View>
 
-      {/* Actionable Duo Skeleton */}
-      <View style={skeletonStyles.duoRow}>
-        <View style={[skeletonStyles.duoCard, { backgroundColor: '#FEF2F2', borderColor: '#FECACA' }]}>
-          <ShimmerPlaceholder width={28} height={28} borderRadius={8} style={{ marginBottom: 6 }} />
-          <ShimmerPlaceholder width={36} height={18} style={{ marginBottom: 4 }} />
-          <ShimmerPlaceholder width={68} height={11} style={{ marginBottom: 4 }} />
-          <ShimmerPlaceholder width={80} height={11} borderRadius={4} />
-        </View>
-
-        <View style={[skeletonStyles.duoCard, { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }]}>
-          <ShimmerPlaceholder width={28} height={28} borderRadius={8} style={{ marginBottom: 6 }} />
-          <ShimmerPlaceholder width={36} height={18} style={{ marginBottom: 4 }} />
-          <ShimmerPlaceholder width={68} height={11} style={{ marginBottom: 4 }} />
-          <ShimmerPlaceholder width={80} height={11} borderRadius={4} />
-        </View>
-      </View>
-
-      {/* Weekly Calendar Skeleton */}
-      <View style={{ marginTop: 12, marginBottom: 10 }}>
-        <ShimmerPlaceholder width={140} height={16} />
+      {/* 2. This Week (WeeklyCalendar) Skeleton */}
+      <View style={skeletonStyles.sectionHeaderRow}>
+        <ShimmerPlaceholder width={88} height={16} borderRadius={5} />
+        <ShimmerPlaceholder width={96} height={14} borderRadius={5} />
       </View>
       <View style={skeletonStyles.calendarCard}>
         <View style={skeletonStyles.calendarRow}>
           {[1, 2, 3, 4, 5, 6, 7].map((item) => (
             <View key={item} style={skeletonStyles.dayCard}>
-              <ShimmerPlaceholder width={18} height={9} style={{ marginBottom: 6 }} />
-              <ShimmerPlaceholder width={16} height={14} style={{ marginBottom: 6 }} />
+              <ShimmerPlaceholder width={20} height={9} borderRadius={4} style={{ marginBottom: 6 }} />
+              <ShimmerPlaceholder width={18} height={15} borderRadius={5} style={{ marginBottom: 6 }} />
               <ShimmerPlaceholder width={16} height={12} borderRadius={6} />
             </View>
           ))}
         </View>
         <View style={skeletonStyles.calendarStrip}>
-          <ShimmerPlaceholder width={160} height={12} />
-          <ShimmerPlaceholder width={60} height={12} />
+          <ShimmerPlaceholder width={150} height={12} borderRadius={4} />
+          <ShimmerPlaceholder width={64} height={12} borderRadius={4} />
         </View>
       </View>
 
-      {/* Performance Snapshot Skeleton */}
+      {/* 3. Performance (PerformanceSnapshot) Skeleton */}
       <View style={skeletonStyles.sectionHeaderRow}>
-        <ShimmerPlaceholder width={150} height={16} />
-        <ShimmerPlaceholder width={76} height={20} borderRadius={10} />
+        <ShimmerPlaceholder width={104} height={16} borderRadius={5} />
       </View>
       <View style={skeletonStyles.perfCardContainer}>
-        <View style={skeletonStyles.perfColumnsRow}>
-          {[1, 2, 3].map((item, idx) => (
-            <React.Fragment key={item}>
-              {idx > 0 && <View style={skeletonStyles.perfDivider} />}
-              <View style={skeletonStyles.perfColumn}>
-                <ShimmerPlaceholder width={28} height={28} borderRadius={8} style={{ marginBottom: 6 }} />
-                <ShimmerPlaceholder width={70} height={10} style={{ marginBottom: 6 }} />
-                <ShimmerPlaceholder width={44} height={18} style={{ marginBottom: 6 }} />
-                <ShimmerPlaceholder width={60} height={4} borderRadius={2} style={{ marginBottom: 6 }} />
-                <ShimmerPlaceholder width={55} height={10} />
-              </View>
-            </React.Fragment>
-          ))}
-        </View>
-      </View>
-
-      {/* Quick Actions Skeleton */}
-      <View style={skeletonStyles.quickActionsHeaderRow}>
-        <ShimmerPlaceholder width={120} height={16} />
-        <ShimmerPlaceholder width={70} height={18} borderRadius={9} />
-      </View>
-      <View style={skeletonStyles.actionsCardContainer}>
-        {/* Row 1 */}
-        <View style={skeletonStyles.actionsTilesRow}>
-          <View style={skeletonStyles.actionTile}>
-            <ShimmerPlaceholder width={36} height={36} borderRadius={10} style={skeletonStyles.actionIconBox} />
-            <View style={skeletonStyles.actionTextCol}>
-              <ShimmerPlaceholder width={75} height={12} style={skeletonStyles.actionTitleLine} />
-              <ShimmerPlaceholder width={55} height={10} />
-            </View>
+        <ShimmerPlaceholder width={90} height={90} borderRadius={45} />
+        <View style={skeletonStyles.perfRightCol}>
+          <View style={skeletonStyles.perfMetricRow}>
+            <ShimmerPlaceholder width={90} height={13} borderRadius={4} />
+            <ShimmerPlaceholder width={42} height={18} borderRadius={5} />
           </View>
-          <View style={skeletonStyles.actionVerticalDivider} />
-          <View style={skeletonStyles.actionTile}>
-            <ShimmerPlaceholder width={36} height={36} borderRadius={10} style={skeletonStyles.actionIconBox} />
-            <View style={skeletonStyles.actionTextCol}>
-              <ShimmerPlaceholder width={75} height={12} style={skeletonStyles.actionTitleLine} />
-              <ShimmerPlaceholder width={55} height={10} />
-            </View>
-          </View>
-        </View>
-
-        <View style={skeletonStyles.actionHorizontalDivider} />
-
-        {/* Row 2 */}
-        <View style={skeletonStyles.actionsTilesRow}>
-          <View style={skeletonStyles.actionTile}>
-            <ShimmerPlaceholder width={36} height={36} borderRadius={10} style={skeletonStyles.actionIconBox} />
-            <View style={skeletonStyles.actionTextCol}>
-              <ShimmerPlaceholder width={75} height={12} style={skeletonStyles.actionTitleLine} />
-              <ShimmerPlaceholder width={55} height={10} />
-            </View>
-          </View>
-          <View style={skeletonStyles.actionVerticalDivider} />
-          <View style={skeletonStyles.actionTile}>
-            <ShimmerPlaceholder width={36} height={36} borderRadius={10} style={skeletonStyles.actionIconBox} />
-            <View style={skeletonStyles.actionTextCol}>
-              <ShimmerPlaceholder width={75} height={12} style={skeletonStyles.actionTitleLine} />
-              <ShimmerPlaceholder width={55} height={10} />
-            </View>
+          <View style={skeletonStyles.perfRowDivider} />
+          <View style={skeletonStyles.perfMetricRow}>
+            <ShimmerPlaceholder width={64} height={13} borderRadius={4} />
+            <ShimmerPlaceholder width={28} height={18} borderRadius={5} />
           </View>
         </View>
       </View>
@@ -171,54 +106,34 @@ const skeletonStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  heroCard: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
-    borderWidth: 1,
-    borderRadius: 18,
-    padding: 14,
-    marginBottom: 10,
+  sectionBlock: {
+    marginBottom: 16,
   },
-  heroTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  heroMainRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  duoRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 10,
-  },
-  duoCard: {
-    flex: 1,
-    borderRadius: 14,
-    padding: 10,
-    borderWidth: 1,
-    minHeight: 104,
-    justifyContent: 'space-between',
-  },
-  compactCard: {
+  attentionRowCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 0.5,
     borderColor: '#E2E8F0',
+    padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
+  },
+  attentionTextCol: {
+    flex: 1,
+  },
+  attentionRightCol: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   calendarCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: 20,
+    borderWidth: 0.5,
     borderColor: '#E2E8F0',
-    padding: 11,
-    marginBottom: 16,
+    padding: 12,
+    marginBottom: 18,
   },
   calendarRow: {
     flexDirection: 'row',
@@ -227,7 +142,7 @@ const skeletonStyles = StyleSheet.create({
   },
   dayCard: {
     flex: 1,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 12,
     alignItems: 'center',
     backgroundColor: '#F8FAFC',
@@ -239,7 +154,7 @@ const skeletonStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 10,
-    paddingTop: 9,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
   },
@@ -247,76 +162,31 @@ const skeletonStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 14,
     marginBottom: 10,
   },
   perfCardContainer: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: 0.5,
     borderColor: '#E2E8F0',
-    paddingVertical: 14,
-    paddingHorizontal: 10,
+    padding: 16,
     marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
   },
-  perfColumnsRow: {
+  perfRightCol: {
+    flex: 1,
+  },
+  perfMetricRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 8,
   },
-  perfColumn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  perfDivider: {
-    width: 1,
-    height: 72,
-    backgroundColor: '#F1F5F9',
-  },
-  quickActionsHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 14,
-    marginBottom: 10,
-  },
-  actionsCardContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 0.5,
-    borderColor: '#E2E8F0',
-    overflow: 'hidden',
-  },
-  actionsTilesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionTile: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 11,
-  },
-  actionVerticalDivider: {
-    width: 1,
-    height: 44,
-    backgroundColor: '#F1F5F9',
-  },
-  actionHorizontalDivider: {
+  perfRowDivider: {
     height: 1,
-    width: '100%',
     backgroundColor: '#F1F5F9',
-  },
-  actionIconBox: {
-    marginRight: 9,
-  },
-  actionTextCol: {
-    flex: 1,
-  },
-  actionTitleLine: {
-    marginBottom: 4,
   },
 });
 

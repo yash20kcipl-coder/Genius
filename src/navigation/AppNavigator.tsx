@@ -18,7 +18,6 @@ import {
 import SurveyorDetailScreen from '../screens/Surveyor/SurveyorDetailScreen';
 import SurveyorDetailMockScreen from '../screens/Surveyor/SurveyorDetailMockScreen';
 import CaptureMediaScreen from '../screens/Capture/CaptureMediaScreen';
-import CaptureMediaMockScreen from '../screens/Capture/CaptureMediaMockScreen';
 
 // Schedule, Visit & Task Screens
 import TodaySurveyScreen from '../screens/TodaySurvey';
@@ -57,7 +56,6 @@ export default function AppNavigator() {
         <Stack.Screen name="SurveyorDetail" component={SurveyorDetailScreen} options={SLIDE_RIGHT} />
         <Stack.Screen name="SurveyorDetailMock" component={SurveyorDetailMockScreen} options={SLIDE_RIGHT} />
         <Stack.Screen name="CaptureMedia" component={CaptureMediaScreen} options={SLIDE_RIGHT} />
-        <Stack.Screen name="CaptureMediaMock" component={CaptureMediaMockScreen} options={SLIDE_RIGHT} />
 
         {/* Schedule, Visits & Tasks */}
         <Stack.Screen name="TodaySurvey" component={TodaySurveyScreen} options={SLIDE_RIGHT} />

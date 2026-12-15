@@ -39,10 +39,10 @@ export const DaySection: React.FC<DaySectionProps> = ({
   const renderTimelineItem = ({ item: visit, index }: { item: VisitItem; index: number }) => {
     const nextVisit = visits[index + 1];
     const isLast = index === visits.length - 1;
+    const hasTime = Boolean(visit.time?.trim());
     const nodeColor = getNodeColor(index, visit.status);
-    const isNextUp = index === 0 && visit.status === 'on_time';
-    const isSameTimeAsNext = nextVisit && nextVisit.time === visit.time;
-    const concurrentVisits = visits.filter((v) => v.id !== visit.id && v.time === visit.time);
+    const isSameTimeAsNext = Boolean(hasTime && nextVisit && nextVisit.time === visit.time);
+    const concurrentVisits = hasTime ? visits.filter((v) => v.id !== visit.id && v.time === visit.time) : [];
     const isConcurrent = concurrentVisits.length > 0;
 
     return (
@@ -58,33 +58,30 @@ export const DaySection: React.FC<DaySectionProps> = ({
         {/* Content Column */}
         <View style={styles.contentColumn}>
           {/* Time Row */}
-          <View style={styles.timeRow}>
-            <View style={styles.timeTagBox}>
-              <Clock size={13} color="#1E293B" strokeWidth={2.2} />
-              <AppText style={styles.timeText}>
-                {visit.time}
-                {visit.endTime ? ` – ${visit.endTime}` : ''}
-              </AppText>
-            </View>
-
-            <View style={styles.timeRowRightBadges}>
-              {isConcurrent && (
-                <View style={styles.concurrentPill}>
-                  <Layers size={11} color="#B45309" strokeWidth={2.4} />
-                  <AppText style={styles.concurrentText}>
-                    Concurrent ({concurrentVisits.length + 1})
+          {(hasTime || isConcurrent) && (
+            <View style={styles.timeRow}>
+              {hasTime && (
+                <View style={styles.timeTagBox}>
+                  <Clock size={13} color="#1E293B" strokeWidth={2.2} />
+                  <AppText style={styles.timeText}>
+                    {visit.time}
+                    {visit.endTime ? ` – ${visit.endTime}` : ''}
                   </AppText>
                 </View>
               )}
 
-              {!isNextUp && (
-                <View style={styles.activeTagPill}>
-                  <View style={styles.activePulsingDot} />
-                  <AppText style={styles.activeTagText}>NEXT UP</AppText>
+              {/* {isConcurrent && (
+                <View style={styles.timeRowRightBadges}>
+                  <View style={styles.concurrentPill}>
+                    <Layers size={11} color="#B45309" strokeWidth={2.4} />
+                    <AppText style={styles.concurrentText}>
+                      Concurrent ({concurrentVisits.length + 1})
+                    </AppText>
+                  </View>
                 </View>
-              )}
+              )} */}
             </View>
-          </View>
+          )}
 
           {/* Reusable Visit Card */}
           <ScheduleVisitCard
@@ -117,7 +114,7 @@ export const DaySection: React.FC<DaySectionProps> = ({
           icon: <Clock size={36} color={Colors.primary} strokeWidth={1.8} />,
           message: `There are no survey inspection visits scheduled for ${dateTitle}.`,
         }}
-        ListHeaderComponent={(visits.length > 0) ? (<DaySummaryCard dateTitle={dateTitle} visits={visits} />) : undefined}
+      // ListHeaderComponent={(visits.length > 0) ? (<DaySummaryCard dateTitle={dateTitle} visits={visits} />) : undefined}
       />
     </View>
   );

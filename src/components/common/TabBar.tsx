@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     }),
   },
   segmentText: {
-    fontSize: FontSizes.sm,
+    fontSize: FontSizes.xs,
     fontFamily: Fonts.semiBold,
     letterSpacing: -0.2,
   },
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E2E8F0',
   },
   countBadgeText: {
-    fontSize: FontSizes.s9,
+    fontSize: FontSizes.s8,
     fontFamily: Fonts.extraBold,
   },
   countBadgeTextActive: {

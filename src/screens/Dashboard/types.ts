@@ -32,6 +32,8 @@ export interface CalendarDayItem {
 
 export interface DashboardPerformanceData {
   slaAdherencePercentage: number | '';
+  slaTargetPercentage?: number;
+  isSlaAboveTarget?: boolean;
   claimsClosed: {
     current: number | '';
     total: number | '';

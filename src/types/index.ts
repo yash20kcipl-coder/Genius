@@ -8,8 +8,7 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   SurveyorDetail: { grNo: string; status: AssignmentStatus };
   SurveyorDetailMock?: { grNo?: string; status?: AssignmentStatus };
-  CaptureMedia: { grNo: string };
-  CaptureMediaMock?: { grNo?: string; visitId?: string };
+  CaptureMedia?: { grNo?: string; visitId?: string };
   Notifications: undefined;
   Profile: undefined;
   TodaySurvey: undefined;

@@ -1,24 +1,115 @@
 import RNFS from 'react-native-fs';
+import apiClient from '../api/apiClient';
+import { AppDispatch, store } from '../store/store';
 import Storage, { STORAGE_KEYS } from '../utils/storage';
 import { checkInternetConnection } from '../utils/networkHelper';
-import { AppDispatch, store } from '../store/store';
-import { saveDocumentAction, saveJIRMobileAction } from '../store/actions/document';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { saveDocumentAction, saveJIRMobileAction } from '../store/actions/document';
 
 export interface OfflineUploadItem {
   id: string; // Unique queue item ID
-  surveyId: number;
-  claimSurveyorInvestigatorId: number;
   userId: number;
+  surveyId: number;
+  retryCount: number;
+  claimSurveyorInvestigatorId: number;
   file: {
     uri: string; // Local permanent path (file://...)
     name: string;
     type: string;
   };
-  retryCount: number;
 }
 
 const OFFLINE_QUEUE_KEY = '@pending_offline_uploads';
+const OFFLINE_ACTION_QUEUE_KEY = '@pending_offline_actions';
+
+export type OfflineActionType = 'ACCEPT_REJECT' | 'START_SURVEY' | 'END_SURVEY';
+
+export interface OfflineActionItem {
+  id: string;
+  type: OfflineActionType;
+  payload: Record<string, any>;
+  createdAt: string;
+  retryCount: number;
+}
+
+const OFFLINE_ACTION_ENDPOINTS: Record<OfflineActionType, string> = {
+  ACCEPT_REJECT: '/api/mobile/Survey/SurveyAcceptReject',
+  START_SURVEY: '/api/mobile/Survey/StartSurvey',
+  END_SURVEY: '/api/mobile/Survey/EndSurvey',
+};
+
+export const enqueueOfflineAction = async (
+  type: OfflineActionType,
+  payload: Record<string, any>
+): Promise<OfflineActionItem> => {
+  const queueJson = await AsyncStorage.getItem(OFFLINE_ACTION_QUEUE_KEY);
+  const queue: OfflineActionItem[] = queueJson ? JSON.parse(queueJson) : [];
+
+  const newItem: OfflineActionItem = {
+    id: `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
+    type,
+    payload,
+    createdAt: new Date().toISOString(),
+    retryCount: 0,
+  };
+
+  queue.push(newItem);
+  await AsyncStorage.setItem(OFFLINE_ACTION_QUEUE_KEY, JSON.stringify(queue));
+  return newItem;
+};
+
+export const getOfflineActionQueue = async (): Promise<OfflineActionItem[]> => {
+  try {
+    const queueJson = await AsyncStorage.getItem(OFFLINE_ACTION_QUEUE_KEY);
+    return queueJson ? JSON.parse(queueJson) : [];
+  } catch (error) {
+    console.error('Failed to read offline action queue:', error);
+    return [];
+  }
+};
+
+let isProcessingActionQueue = false;
+
+export const processOfflineActionQueue = async (): Promise<number> => {
+  if (isProcessingActionQueue) return 0;
+  isProcessingActionQueue = true;
+
+  try {
+    const isOnline = await checkInternetConnection();
+    if (!isOnline) return 0;
+
+    const token =
+      (globalThis as any).token ||
+      (await Storage.get(STORAGE_KEYS.TOKEN));
+    if (!token) return 0;
+
+    const queue = await getOfflineActionQueue();
+    if (queue.length === 0) return 0;
+
+    let successCount = 0;
+    const remaining: OfflineActionItem[] = [];
+
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      const endpoint = OFFLINE_ACTION_ENDPOINTS[item.type];
+      if (!endpoint) continue;
+
+      try {
+        await apiClient.post(endpoint, item.payload);
+        successCount++;
+      } catch (error) {
+        console.error(`Failed to sync offline action ${item.type}:`, error);
+        remaining.push({ ...item, retryCount: item.retryCount + 1 }, ...queue.slice(i + 1));
+        break;
+      }
+    }
+
+    await AsyncStorage.setItem(OFFLINE_ACTION_QUEUE_KEY, JSON.stringify(remaining));
+    return successCount;
+  } finally {
+    isProcessingActionQueue = false;
+  }
+};
 
 /**
  * Save a temporary picked file into a permanent offline directory

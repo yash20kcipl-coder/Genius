@@ -23,6 +23,9 @@ interface Props {
   currentStatus: VisitStatus;
   surveyStatus: AssignmentStatus;
   elapsedSeconds: number;
+  actionLoading?: boolean;
+  onAccept?: () => void;
+  onReject?: () => void;
   onStartSurvey: () => void;
   onComplete: () => void;
   onUploadReport: () => void;
@@ -35,6 +38,9 @@ export const OverviewSection: React.FC<Props> = ({
   currentStatus,
   surveyStatus,
   elapsedSeconds,
+  actionLoading,
+  onAccept,
+  onReject,
   onStartSurvey,
   onComplete,
   onUploadReport,
@@ -73,6 +79,9 @@ export const OverviewSection: React.FC<Props> = ({
       <BottomActionDock
         surveyStatus={surveyStatus}
         elapsedSeconds={elapsedSeconds}
+        actionLoading={actionLoading}
+        onAccept={onAccept}
+        onReject={onReject}
         onStartSurvey={onStartSurvey}
         onComplete={onComplete}
         onUploadReport={onUploadReport}

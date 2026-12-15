@@ -19,6 +19,7 @@ import { RootStackParamList, MainTabParamList } from '../../types';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fetchDashboardDataAction } from '../../store/actions/dashboard';
+import { fetchProjectSettingsAction } from '../../store/actions/assignment';
 import { CompositeScreenProps, useFocusEffect } from '@react-navigation/native';
 
 type Props = CompositeScreenProps<
@@ -68,9 +69,10 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
 
   useFocusEffect(
     useCallback(() => {
+      const userId = (globalThis as any).userId;
+      if (userId) { void dispatch(fetchProjectSettingsAction(userId)); }
       onRefresh(false);
-    }, [onRefresh])
-  );
+    }, [dispatch, onRefresh]));
 
   return (
     <SafeView hideTop style={styles.safeArea}>
@@ -82,7 +84,14 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
         onPrimaryActionPress={(variant) => {
           const visitId = (todaySchedule as any).visitId;
           if (variant === 'today_visits' || variant === 'next_visit') {
-            navigation.navigate('ScheduleVisitDetail', visitId ? { visitId } : undefined);
+            if (visitId) {
+              navigation.navigate('ScheduleVisitDetail', { visitId });
+            } else {
+              navigation.navigate('Schedule', {
+                selectedDate: moment().format('YYYY-MM-DD'),
+                initialView: 'day',
+              });
+            }
           } else {
             navigation.navigate('Schedule', {
               selectedDate: moment().format('YYYY-MM-DD'),
@@ -164,7 +173,7 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
             <PerformanceSnapshot data={performance} />
 
             {/* 5. Dual-Tone Quick Actions */}
-            <QuickActions
+            {/* <QuickActions
               actions={[
                 {
                   id: 'start-survey',
@@ -190,7 +199,7 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
                   navigation.navigate('LogExpense');
                 }
               }}
-            />
+            /> */}
           </>
         )}
       </ScrollView>

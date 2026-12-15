@@ -23,7 +23,7 @@ export interface ScheduleVisitCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export const getLobBadge = (lob: string) => {
+export const getLobBadge = (lob?: string) => {
   switch (lob) {
     case 'Motor':
       return {
@@ -79,7 +79,7 @@ export const getStatusBadge = (status: string) => {
   }
 };
 
-export const renderLobIcon = (lob: string, color: string) => {
+export const renderLobIcon = (lob: string | undefined, color: string) => {
   switch (lob) {
     case 'Motor':
       return <Car size={13} color={color} strokeWidth={2.4} />;
@@ -101,8 +101,22 @@ export const ScheduleVisitCard: React.FC<ScheduleVisitCardProps> = ({
   onNavigate,
   style,
 }) => {
-  const lobStyle = getLobBadge(visit.lob);
+  const lobName = visit.lob?.trim() || '';
+  const lobStyle = getLobBadge(lobName);
   const statusStyle = getStatusBadge(visit.status);
+  const statusLabel = visit.adminInstructions?.trim() || '';
+  const claimRef = (visit.grNo || visit.claimId || '').trim();
+  const hasCompanyInfo = Boolean(
+    visit.insuranceCompany?.trim() || visit.insuredName?.trim()
+  );
+  const locationText =
+    visit.lossLocation?.address || visit.lossLocation?.city || '';
+  const hasCoordinates =
+    Boolean(visit.lossLocation?.latitude) &&
+    Boolean(visit.lossLocation?.longitude);
+  const canNavigate = Boolean(
+    onNavigate && (hasCoordinates || locationText)
+  );
 
   return (
     <TouchableOpacity
@@ -116,82 +130,98 @@ export const ScheduleVisitCard: React.FC<ScheduleVisitCardProps> = ({
     >
       <View style={styles.cardMainContent}>
         {/* Top Badges Row */}
-        <View style={styles.cardTopRow}>
-          {/* LOB Tag */}
-          <View
-            style={[
-              styles.lobBadge,
-              {
-                backgroundColor: lobStyle.bg,
-                borderColor: lobStyle.border,
-              },
-            ]}
-          >
-            {renderLobIcon(visit.lob, lobStyle.text)}
-            <AppText
-              style={[
-                styles.lobBadgeText,
-                { color: lobStyle.text },
-              ]}
-            >
-              {visit.lob}
-            </AppText>
-          </View>
+        {(Boolean(lobName) || Boolean(claimRef) || Boolean(statusLabel)) && (
+          <View style={styles.cardTopRow}>
+            {/* LOB Tag */}
+            {Boolean(lobName) && (
+              <View
+                style={[
+                  styles.lobBadge,
+                  {
+                    backgroundColor: lobStyle.bg,
+                    borderColor: lobStyle.border,
+                  },
+                ]}
+              >
+                {renderLobIcon(lobName, lobStyle.text)}
+                <AppText
+                  style={[
+                    styles.lobBadgeText,
+                    { color: lobStyle.text },
+                  ]}
+                >
+                  {lobName}
+                </AppText>
+              </View>
+            )}
 
-          {/* Claim ID Pill */}
-          <View style={styles.claimIdPill}>
-            <AppText style={styles.claimIdText} numberOfLines={1}>
-              #{visit.claimId.split('-').pop() || visit.claimId}
-            </AppText>
-          </View>
+            {/* Claim ID Pill */}
+            {Boolean(claimRef) && (
+              <View style={styles.claimIdPill}>
+                <AppText style={styles.claimIdText} numberOfLines={1}>
+                  {claimRef}
+                </AppText>
+              </View>
+            )}
 
-          {/* Status Tag */}
-          <View
-            style={[
-              styles.statusBadge,
-              {
-                backgroundColor: statusStyle.bg,
-                borderColor: statusStyle.border,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.statusDot,
-                { backgroundColor: statusStyle.text },
-              ]}
-            />
-            <AppText
-              style={[
-                styles.statusBadgeText,
-                { color: statusStyle.text },
-              ]}
-            >
-              {statusStyle.label}
-            </AppText>
+            {/* Status Tag */}
+            {Boolean(statusLabel) && (
+              <View
+                style={[
+                  styles.statusBadge,
+                  {
+                    backgroundColor: statusStyle.bg,
+                    borderColor: statusStyle.border,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.statusDot,
+                    { backgroundColor: statusStyle.text },
+                  ]}
+                />
+                <AppText
+                  style={[
+                    styles.statusBadgeText,
+                    { color: statusStyle.text },
+                  ]}
+                >
+                  {statusLabel}
+                </AppText>
+              </View>
+            )}
           </View>
-        </View>
+        )}
 
         {/* Insurer & Insured Name */}
-        <View style={styles.companyInfoRow}>
-          <AppText style={styles.companyName} numberOfLines={1}>
-            {visit.insuranceCompany}
-          </AppText>
-          <AppText style={styles.insuredName} numberOfLines={1}>
-            Insured: <AppText style={styles.insuredBold}>{visit.insuredName}</AppText>
-          </AppText>
-        </View>
+        {hasCompanyInfo && (
+          <View style={styles.companyInfoRow}>
+            {Boolean(visit.insuranceCompany?.trim()) && (
+              <AppText style={styles.companyName} numberOfLines={1}>
+                {visit.insuranceCompany}
+              </AppText>
+            )}
+            {Boolean(visit.insuredName?.trim()) && (
+              <AppText style={styles.insuredName} numberOfLines={1}>
+                Insured: <AppText style={styles.insuredBold}>{visit.insuredName}</AppText>
+              </AppText>
+            )}
+          </View>
+        )}
 
         {/* Loss Location Snippet */}
-        {visit.lossLocation && (
+        {Boolean(locationText) && (
           <View style={styles.locationRow}>
             <MapPin size={14} color={Colors.primary} strokeWidth={2.2} style={styles.locIcon} />
             <AppText style={styles.locationText} numberOfLines={1}>
-              {visit.lossLocation.address}, {visit.lossLocation.city}
+              {locationText}
             </AppText>
-            <AppText style={styles.distanceBadge}>
-              {visit.distance} away
-            </AppText>
+            {Boolean(visit.distance?.trim()) && (
+              <AppText style={styles.distanceBadge}>
+                {visit.distance} away
+              </AppText>
+            )}
           </View>
         )}
 
@@ -199,11 +229,11 @@ export const ScheduleVisitCard: React.FC<ScheduleVisitCardProps> = ({
         <View style={styles.cardActionFooter}>
           <View style={styles.actionButtonsGroup}>
             {/* 1-Tap Call */}
-            {onCall && (
+            {Boolean(onCall && visit.insuredPhone?.trim()) && (
               <TouchableOpacity
                 style={styles.actionBtn}
                 activeOpacity={0.7}
-                onPress={() => onCall(visit.insuredPhone)}
+                onPress={() => onCall?.(visit.insuredPhone)}
               >
                 <Phone size={12} color={Colors.primary} strokeWidth={2.2} />
                 <AppText style={styles.actionBtnText}>Call Insured</AppText>
@@ -211,10 +241,10 @@ export const ScheduleVisitCard: React.FC<ScheduleVisitCardProps> = ({
             )}
 
             {/* 1-Tap Navigate */}
-            {onNavigate && (
+            {canNavigate && (
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() => onNavigate(visit)}
+                onPress={() => onNavigate?.(visit)}
                 style={[styles.actionBtn, styles.navigateBtn]}
               >
                 <Navigation size={12} color="#059669" strokeWidth={2.2} />

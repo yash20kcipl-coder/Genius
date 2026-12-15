@@ -44,13 +44,13 @@ export const DaySummaryCard: React.FC<DaySummaryCardProps> = ({
       onTime,
       atRisk,
       upcoming,
-      totalDist: totalDist > 0 ? `${totalDist.toFixed(1)} km` : '0 km',
+      totalDist: totalDist > 0 ? `${totalDist.toFixed(1)} km` : '',
       totalTransit:
         totalTransitMins > 0
           ? totalTransitMins >= 60
             ? `${Math.floor(totalTransitMins / 60)}h ${totalTransitMins % 60}m`
             : `${totalTransitMins} min`
-          : '35 min',
+          : '',
     };
   }, [visits]);
 
@@ -85,19 +85,25 @@ export const DaySummaryCard: React.FC<DaySummaryCardProps> = ({
           <AppText style={styles.metricLabel}>Inspections</AppText>
         </View>
 
-        <View style={styles.metricDivider} />
+        {Boolean(summaryStats.totalDist) && (
+          <>
+            <View style={styles.metricDivider} />
+            <View style={styles.metricItem}>
+              <AppText style={styles.metricValue}>{summaryStats.totalDist}</AppText>
+              <AppText style={styles.metricLabel}>Total Route</AppText>
+            </View>
+          </>
+        )}
 
-        <View style={styles.metricItem}>
-          <AppText style={styles.metricValue}>{summaryStats.totalDist}</AppText>
-          <AppText style={styles.metricLabel}>Total Route</AppText>
-        </View>
-
-        <View style={styles.metricDivider} />
-
-        <View style={styles.metricItem}>
-          <AppText style={styles.metricValue}>{summaryStats.totalTransit}</AppText>
-          <AppText style={styles.metricLabel}>Est. Transit</AppText>
-        </View>
+        {Boolean(summaryStats.totalTransit) && (
+          <>
+            <View style={styles.metricDivider} />
+            <View style={styles.metricItem}>
+              <AppText style={styles.metricValue}>{summaryStats.totalTransit}</AppText>
+              <AppText style={styles.metricLabel}>Est. Transit</AppText>
+            </View>
+          </>
+        )}
       </View>
 
       {/* Status Breakdown Pills */}

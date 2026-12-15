@@ -8,13 +8,13 @@ import {
 import { getStatusDotColor } from '../styles';
 import React, { useMemo, useCallback } from 'react';
 import { VisitItem } from '../../../types/schedule';
+import { AppText } from '../../../components/common';
 import { NoData } from '../../../components/common/NoData';
 import { makePhoneCall, startNavigation } from '../../../utils';
-import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 import { ScrollView } from '../../../components/common/ScrollView';
 import { VisitStatusLegend } from '../components/VisitStatusLegend';
 import { ScheduleVisitCard } from '../components/ScheduleVisitCard';
-import { AppText } from '../../../components/common';
+import { Colors, Radius, Spacing, Shadow, Fonts, FontSizes } from '../../../theme';
 
 export interface MonthSectionProps {
   currentMonth: string; // e.g. "2026-09-01"
@@ -167,20 +167,6 @@ export const MonthSection: React.FC<MonthSectionProps> = ({
             <View style={styles.metricItem}>
               <AppText style={styles.metricValue}>{monthStats.pending}</AppText>
               <AppText style={styles.metricLabel}>Pending</AppText>
-            </View>
-
-            <View style={styles.metricDivider} />
-
-            <View style={styles.metricItem}>
-              <AppText
-                style={[
-                  styles.metricValue,
-                  monthStats.atRisk > 0 && { color: '#DC2626' },
-                ]}
-              >
-                {monthStats.atRisk}
-              </AppText>
-              <AppText style={styles.metricLabel}>At Risk / SLA</AppText>
             </View>
 
             <View style={styles.metricDivider} />

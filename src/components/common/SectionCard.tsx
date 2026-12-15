@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderColor: '#E2E8F0',
     backgroundColor: Colors.white,
-    ...Shadow.card,
+    // ...Shadow.card,
   },
 });
 

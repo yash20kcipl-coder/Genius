@@ -7,15 +7,15 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import { getStatusDotColor } from '../styles';
+import { AppText } from '../../../components/common';
 import { NoData } from '../../../components/common/NoData';
 import React, { useState, useMemo, useCallback } from 'react';
-import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
+import { makePhoneCall, startNavigation } from '../../../utils';
 import { VisitItem, VisitStatus } from '../../../types/schedule';
 import { ScrollView } from '../../../components/common/ScrollView';
 import { VisitStatusLegend } from '../components/VisitStatusLegend';
 import { ScheduleVisitCard } from '../components/ScheduleVisitCard';
-import { makePhoneCall, startNavigation } from '../../../utils';
-import { AppText } from '../../../components/common';
+import { Colors, Radius, Spacing, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 
 export interface WeekSectionProps {
   startDate: string; // e.g. "2026-09-07"
@@ -25,13 +25,16 @@ export interface WeekSectionProps {
   onSelectVisit: (visit: VisitItem) => void;
 }
 
-const TIME_SLOTS = [
-  { label: '09:00', hour: 9 },
-  { label: '11:00', hour: 11 },
-  { label: '01:00', hour: 13 },
-  { label: '03:00', hour: 15 },
-  { label: '05:00', hour: 17 },
-];
+const parseVisitHour = (time?: string): number | null => {
+  if (!time) return null;
+  const match = time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (!match) return null;
+  let h = parseInt(match[1], 10);
+  const isPM = match[3].toUpperCase() === 'PM';
+  if (isPM && h !== 12) h += 12;
+  if (!isPM && h === 12) h = 0;
+  return h;
+};
 
 const STATUS_SEVERITY: Record<VisitStatus, number> = {
   overdue: 5,
@@ -128,17 +131,42 @@ export const WeekSection: React.FC<WeekSectionProps> = ({
     }
   };
 
+  // Dynamic time slots derived from the active week's visits
+  const timeSlots = useMemo(() => {
+    const weekDateSet = new Set(days.map((d) => d.dateStr));
+    const hourSet = new Set<number>();
+    let hasUnscheduledTime = false;
+
+    visits.forEach((v) => {
+      if (!weekDateSet.has(v.date)) return;
+      const h = parseVisitHour(v.time);
+      if (h === null) {
+        hasUnscheduledTime = true;
+      } else {
+        hourSet.add(h);
+      }
+    });
+
+    const slots = Array.from(hourSet)
+      .sort((a, b) => a - b)
+      .map((hour) => ({
+        label: dayjs().hour(hour).minute(0).format('h A'),
+        hour,
+      }));
+
+    if (hasUnscheduledTime) {
+      slots.push({ label: '—', hour: -1 });
+    }
+
+    return slots;
+  }, [days, visits]);
+
   // Find all visits for a specific day and time slot
   const getVisitsForSlot = (dateStr: string, slotHour: number) => {
     return visits.filter((v) => {
       if (v.date !== dateStr) return false;
-      const match = v.time.match(/(\d+):(\d+)\s*(AM|PM)/i);
-      if (!match) return false;
-      let h = parseInt(match[1], 10);
-      const isPM = match[3].toUpperCase() === 'PM';
-      if (isPM && h !== 12) h += 12;
-      if (!isPM && h === 12) h = 0;
-      return h >= slotHour && h < slotHour + 2;
+      const h = parseVisitHour(v.time);
+      return slotHour === -1 ? h === null : h === slotHour;
     });
   };
 
@@ -200,15 +228,6 @@ export const WeekSection: React.FC<WeekSectionProps> = ({
             <View style={styles.metricItem}>
               <AppText style={styles.metricValue}>{weekStats.onTime + weekStats.upcoming}</AppText>
               <AppText style={styles.metricLabel}>Pending</AppText>
-            </View>
-
-            <View style={styles.metricDivider} />
-
-            <View style={styles.metricItem}>
-              <AppText style={[styles.metricValue, weekStats.atRisk > 0 && { color: '#DC2626' }]}>
-                {weekStats.atRisk}
-              </AppText>
-              <AppText style={styles.metricLabel}>At Risk / SLA</AppText>
             </View>
 
             <View style={styles.metricDivider} />
@@ -276,105 +295,115 @@ export const WeekSection: React.FC<WeekSectionProps> = ({
           </View>
 
           {/* Time Slot Rows */}
-          {TIME_SLOTS.map((slot, sIdx) => {
-            const isLastSlot = sIdx === TIME_SLOTS.length - 1;
+          {timeSlots.length === 0 ? (
+            <View style={styles.emptyGridRow}>
+              <AppText style={styles.emptyGridText}>
+                No visits scheduled this week
+              </AppText>
+            </View>
+          ) : (
+            timeSlots.map((slot, sIdx) => {
+              const isLastSlot = sIdx === timeSlots.length - 1;
 
-            return (
-              <View
-                key={slot.label}
-                style={[styles.slotRow, isLastSlot && { borderBottomWidth: 0 }]}
-              >
-                {/* Left Time Label */}
-                <View style={styles.timeAxisGutter}>
-                  <AppText style={styles.timeLabelText}>{slot.label}</AppText>
-                </View>
+              return (
+                <View
+                  key={slot.label}
+                  style={[styles.slotRow, isLastSlot && { borderBottomWidth: 0 }]}
+                >
+                  {/* Left Time Label */}
+                  <View style={styles.timeAxisGutter}>
+                    <AppText style={styles.timeLabelText}>{slot.label}</AppText>
+                  </View>
 
-                {/* 7 Columns for this slot */}
-                {days.map((d) => {
-                  const slotVisits = getVisitsForSlot(d.dateStr, slot.hour);
-                  const isDaySelected = d.dateStr === selectedDate;
+                  {/* 7 Columns for this slot */}
+                  {days.map((d) => {
+                    const slotVisits = getVisitsForSlot(d.dateStr, slot.hour);
+                    const isDaySelected = d.dateStr === selectedDate;
 
-                  // Find the most critical visit in this slot to drive alert coloring (never mask risk)
-                  const mostUrgentVisit =
-                    slotVisits.length > 0
-                      ? [...slotVisits].sort(
-                        (a, b) =>
-                          (STATUS_SEVERITY[b.status] || 0) -
-                          (STATUS_SEVERITY[a.status] || 0)
-                      )[0]
-                      : undefined;
+                    // Find the most critical visit in this slot to drive alert coloring (never mask risk)
+                    const mostUrgentVisit =
+                      slotVisits.length > 0
+                        ? [...slotVisits].sort(
+                          (a, b) =>
+                            (STATUS_SEVERITY[b.status] || 0) -
+                            (STATUS_SEVERITY[a.status] || 0)
+                        )[0]
+                        : undefined;
 
-                  return (
-                    <TouchableOpacity
-                      key={`${slot.label}-${d.dateStr}`}
-                      style={[
-                        styles.gridCell,
-                        isDaySelected && styles.selectedColumnCell,
-                      ]}
-                      activeOpacity={0.7}
-                      onPress={() => {
-                        setSelectedDate(d.dateStr);
-                        if (mostUrgentVisit) {
-                          onSelectVisit(mostUrgentVisit);
-                        }
-                      }}
-                    >
-                      {mostUrgentVisit && (
-                        <View
-                          style={[
-                            styles.visitPillBlock,
-                            {
-                              backgroundColor: getStatusColor(mostUrgentVisit.status).bg,
-                              ...getAccentBorder(getStatusColor(mostUrgentVisit.status).dot, {
-                                accentWidth: 3.5,
-                                baseColor: getStatusColor(mostUrgentVisit.status).border,
-                              }),
-                            },
-                          ]}
-                        >
-                          <View style={styles.pillTopRow}>
-                            <AppText
-                              style={[
-                                styles.visitPillText,
-                                { color: getStatusColor(mostUrgentVisit.status).text },
-                              ]}
-                              numberOfLines={1}
-                            >
-                              {mostUrgentVisit.lob.slice(0, 3)}
-                            </AppText>
+                    return (
+                      <TouchableOpacity
+                        key={`${slot.label}-${d.dateStr}`}
+                        style={[
+                          styles.gridCell,
+                          isDaySelected && styles.selectedColumnCell,
+                        ]}
+                        activeOpacity={0.7}
+                        onPress={() => {
+                          setSelectedDate(d.dateStr);
+                          if (mostUrgentVisit) {
+                            onSelectVisit(mostUrgentVisit);
+                          }
+                        }}
+                      >
+                        {mostUrgentVisit && (
+                          <View
+                            style={[
+                              styles.visitPillBlock,
+                              {
+                                backgroundColor: getStatusColor(mostUrgentVisit.status).bg,
+                                ...getAccentBorder(getStatusColor(mostUrgentVisit.status).dot, {
+                                  accentWidth: 3.5,
+                                  baseColor: getStatusColor(mostUrgentVisit.status).border,
+                                }),
+                              },
+                            ]}
+                          >
+                            <View style={styles.pillTopRow}>
+                              <AppText
+                                style={[
+                                  styles.visitPillText,
+                                  { color: getStatusColor(mostUrgentVisit.status).text },
+                                ]}
+                                numberOfLines={1}
+                              >
+                                {mostUrgentVisit.lob
+                                  ? mostUrgentVisit.lob.slice(0, 3)
+                                  : slotVisits.length}
+                              </AppText>
 
-                            {/* Multi-visit count pill */}
+                              {/* Multi-visit count pill */}
+                              {Boolean(mostUrgentVisit.lob) && slotVisits.length > 1 && (
+                                <View style={styles.multiCountBadge}>
+                                  <AppText style={styles.multiCountText}>
+                                    +{slotVisits.length - 1}
+                                  </AppText>
+                                </View>
+                              )}
+                            </View>
+
+                            {/* Multi-status micro dots showing individual statuses */}
                             {slotVisits.length > 1 && (
-                              <View style={styles.multiCountBadge}>
-                                <AppText style={styles.multiCountText}>
-                                  +{slotVisits.length - 1}
-                                </AppText>
+                              <View style={styles.multiStatusDotsRow}>
+                                {slotVisits.slice(0, 3).map((v, i) => (
+                                  <View
+                                    key={v.id || i}
+                                    style={[
+                                      styles.statusMicroDot,
+                                      { backgroundColor: getStatusColor(v.status).dot },
+                                    ]}
+                                  />
+                                ))}
                               </View>
                             )}
                           </View>
-
-                          {/* Multi-status micro dots showing individual statuses */}
-                          {slotVisits.length > 1 && (
-                            <View style={styles.multiStatusDotsRow}>
-                              {slotVisits.slice(0, 3).map((v, i) => (
-                                <View
-                                  key={v.id || i}
-                                  style={[
-                                    styles.statusMicroDot,
-                                    { backgroundColor: getStatusColor(v.status).dot },
-                                  ]}
-                                />
-                              ))}
-                            </View>
-                          )}
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            );
-          })}
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              );
+            })
+          )}
         </View>
 
         {/* ── 3. Status Legend Bar ───────────────────────────────── */}
@@ -623,6 +652,16 @@ const styles = StyleSheet.create({
   timeLabelText: {
     fontSize: FontSizes.s9,
     fontFamily: Fonts.semiBold,
+    color: '#94A3B8',
+  },
+  emptyGridRow: {
+    paddingVertical: Spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyGridText: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.medium,
     color: '#94A3B8',
   },
   gridCell: {

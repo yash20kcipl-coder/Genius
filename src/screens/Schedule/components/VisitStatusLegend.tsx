@@ -17,16 +17,6 @@ export const VisitStatusLegend: React.FC = () => {
       </View>
 
       <View style={scheduleStyles.legendItem}>
-        <View style={[scheduleStyles.legendDot, { backgroundColor: getStatusDotColor('at_risk') }]} />
-        <AppText style={scheduleStyles.legendText}>At Risk</AppText>
-      </View>
-
-      <View style={scheduleStyles.legendItem}>
-        <View style={[scheduleStyles.legendDot, { backgroundColor: getStatusDotColor('overdue') }]} />
-        <AppText style={scheduleStyles.legendText}>Overdue</AppText>
-      </View>
-
-      <View style={scheduleStyles.legendItem}>
         <View style={[scheduleStyles.legendDot, { backgroundColor: getStatusDotColor('upcoming') }]} />
         <AppText style={scheduleStyles.legendText}>Upcoming</AppText>
       </View>

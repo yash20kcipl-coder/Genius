@@ -13,7 +13,7 @@ import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { Radius, Shadow, getAccentBorder, Fonts, FontSizes } from '../../../theme';
 import { DashboardTaskAlertsData, DashboardPendingAssignmentsData } from '../types';
 
-const SHOW_TASK = true
+const SHOW_TASK = false
 
 // ── 1. COMMAND CENTER HERO: TODAY'S SCHEDULE ─────────────────
 interface TodayScheduleHeroCardProps {

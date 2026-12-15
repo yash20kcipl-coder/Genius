@@ -22,9 +22,15 @@ export const PerformanceSnapshot: React.FC<Props> = ({ data }) => {
     : Math.min(100, Math.round((claimsClosedCurrent / (claimsClosedTotal || 1)) * 100));
 
   const slaPercentage = data?.slaAdherencePercentage;
+  const slaTargetPercentage =
+    typeof data?.slaTargetPercentage === 'number' ? data.slaTargetPercentage : 90;
   const isSlaNA = typeof slaPercentage !== 'number';
   const safeSla = isSlaNA ? 0 : Math.max(0, Math.min(100, slaPercentage));
-  const isTargetMet = !isSlaNA && safeSla >= 90;
+  const isTargetMet =
+    !isSlaNA &&
+    (typeof data?.isSlaAboveTarget === 'boolean'
+      ? data.isSlaAboveTarget
+      : safeSla >= slaTargetPercentage);
 
   const pendingReportsCount = data?.pendingReports;
   const isPendingNA = typeof pendingReportsCount !== 'number';
@@ -127,7 +133,9 @@ export const PerformanceSnapshot: React.FC<Props> = ({ data }) => {
             </AppText>
           </View>
 
-          <AppText style={styles.slaCaption}>SLA target above 90%</AppText>
+          <AppText style={styles.slaCaption}>
+            SLA target above {slaTargetPercentage}%
+          </AppText>
         </View>
       </View>
     </View>

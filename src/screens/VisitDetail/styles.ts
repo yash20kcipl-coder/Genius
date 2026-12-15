@@ -655,6 +655,39 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     color: '#FFFFFF',
   },
+  rejectRequestBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1,
+    borderColor: '#FECDD3',
+    paddingVertical: 14,
+    borderRadius: 12,
+  },
+  rejectRequestBtnText: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.bold,
+    color: '#DC2626',
+  },
+  acceptRequestBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#16A34A',
+    paddingVertical: 14,
+    borderRadius: 12,
+    ...Shadow.button,
+  },
+  acceptRequestBtnText: {
+    fontSize: FontSizes.sm,
+    fontFamily: Fonts.bold,
+    color: '#FFFFFF',
+  },
 
   // Modal Sheet: Status Selector
   modalOverlay: {

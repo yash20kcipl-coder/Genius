@@ -34,7 +34,13 @@ import { AssignmentStatus, RootStackParamList } from '../../types';
 import { LOBType, VisitItem, VisitStatus } from '../../types/schedule';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { fetchSurveyDetailsAction, setInProgressAction } from '../../store/actions/assignment';
+import {
+  acceptAssignmentAction,
+  fetchSurveyDetailsAction,
+  rejectAssignmentAction,
+  setInProgressAction,
+} from '../../store/actions/assignment';
+import RejectReasonModal from '../../components/common/RejectReasonModal';
 
 type Props =
   | NativeStackScreenProps<RootStackParamList, 'ScheduleVisitDetail'>
@@ -72,7 +78,7 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
       grNo: source?.grNo || '',
       lossType: source?.type || '',
       date: source?.rawSurveyDate || '',
-      activeStatus: visitDetail?.status,
+      activeStatus: source?.status,
       lob: (source?.type || '') as LOBType,
       claimId: String(source?.claimId ?? ''),
       lossLocation: {
@@ -82,7 +88,7 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
         latitude: 0,
         longitude: 0,
       },
-      activeSurveyId: visitDetail?.surveyId,
+      activeSurveyId: source?.surveyId,
       description: source?.description || '',
       insuredName: source?.insuredName || '',
       contactName: source?.contactName || '',
@@ -92,13 +98,15 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
       rawStartDateTime: source?.rawStartDateTime,
       insuredAddress: source?.insuredAddress || '',
       status: source?.status === 'completed' ? 'completed' : 'on_time',
-      isCompleted: visitDetail?.status === 'completed' || Boolean(visitDetail?.surveyEndDateTime),
-      resolvedStatus: visitDetail?.status === 'completed' || Boolean(visitDetail?.surveyEndDateTime) ? "completed" : (liveAssignment?.status ?? visitDetail?.status)
+      isCompleted: source?.status === 'completed' || Boolean(source?.surveyEndDateTime),
+      resolvedStatus: source?.status === 'completed' || Boolean(source?.surveyEndDateTime) ? 'completed' : source?.status
     }), [source]);
 
   const rawSurveys = liveAssignment?.surveys ?? visitDetail?.surveys;
 
   const [detailsLoading, setDetailsLoading] = useState(Boolean(visit.id));
+  const [rejectModalVisible, setRejectModalVisible] = useState(false);
+  const [requestActionLoading, setRequestActionLoading] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<VisitStatus>(visit.status || 'on_time');
   const [surveyStatus, setSurveyStatus] = useState<AssignmentStatus>(visit.resolvedStatus || 'accepted');
   const { elapsedSeconds, stopTimer } = useInspectionTimer(surveyStatus, visit?.rawStartDateTime);
@@ -137,19 +145,64 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
   }, [visit.id, dispatch]);
 
   const handleStartInspection = async () => {
-    if (visit.activeSurveyId) {
-      await dispatch(setInProgressAction(visit.id, visit.activeSurveyId, setActiveTab, setSurveyStatus));
-    }
-  }
+    await dispatch(
+      setInProgressAction(
+        visit.id,
+        selectedSurveyId || visit.activeSurveyId,
+        setActiveTab,
+        setSurveyStatus
+      )
+    );
+  };
 
   const handleUploadReport = () => {
-    navigation.navigate('CaptureMediaMock', { grNo: visit.grNo, visitId: visit.id });
+    navigation.navigate('CaptureMedia', { grNo: visit.grNo, visitId: visit.id });
   }
 
   const handleComplete = useCallback(() => {
     stopTimer();
-    navigation.navigate('CaptureMediaMock', { grNo: visit.grNo, visitId: visit.id });
+    navigation.navigate('CaptureMedia', { grNo: visit.grNo, visitId: visit.id });
   }, [navigation, stopTimer, visit.grNo, visit.id]);
+
+  const handleAcceptRequest = useCallback(async () => {
+    const userId = (globalThis as any).userId;
+    const requestId = Number(liveAssignment?.id || visit.id);
+    if (!userId || !requestId) return;
+
+    setRequestActionLoading(true);
+    try {
+      const success = await dispatch(acceptAssignmentAction(userId, requestId));
+      if (success) {
+        setSurveyStatus('accepted');
+        showToast('Assignment accepted');
+      }
+    } finally {
+      setRequestActionLoading(false);
+    }
+  }, [dispatch, liveAssignment?.id, visit.id]);
+
+  const handleRejectSubmit = useCallback(
+    async (reason: string) => {
+      const userId = (globalThis as any).userId;
+      const requestId = Number(liveAssignment?.id || visit.id);
+      if (!userId || !requestId) return;
+
+      setRejectModalVisible(false);
+      setRequestActionLoading(true);
+      try {
+        const success = await dispatch(
+          rejectAssignmentAction(userId, requestId, reason)
+        );
+        if (success) {
+          setSurveyStatus('rejected');
+          goBack();
+        }
+      } finally {
+        setRequestActionLoading(false);
+      }
+    },
+    [dispatch, liveAssignment?.id, visit.id]
+  );
 
 
   const handleTabScroll = useAnimatedScrollHandler({
@@ -197,11 +250,14 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
               currentStatus={currentStatus}
               surveyStatus={surveyStatus}
               elapsedSeconds={elapsedSeconds}
+              actionLoading={requestActionLoading}
+              onAccept={handleAcceptRequest}
+              onReject={() => setRejectModalVisible(true)}
               onStartSurvey={handleStartInspection}
               onComplete={handleComplete}
               onUploadReport={handleUploadReport}
               onScroll={handleTabScroll as any}
-              topInsetOffset={topInsetOffset + 5}
+              topInsetOffset={topInsetOffset + 15}
             />
           );
         case 'survey':
@@ -211,13 +267,16 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
               rawSurveys={rawSurveys}
               surveyStatus={surveyStatus}
               onComplete={handleComplete}
+              onAccept={handleAcceptRequest}
               elapsedSeconds={elapsedSeconds}
               onScroll={handleTabScroll as any}
               onUploadReport={handleUploadReport}
-              topInsetOffset={topInsetOffset + 5}
+              topInsetOffset={topInsetOffset + 15}
               selectedSurveyId={selectedSurveyId}
               onStartSurvey={handleStartInspection}
               activeSurveyId={visit?.activeSurveyId}
+              actionLoading={requestActionLoading}
+              onReject={() => setRejectModalVisible(true)}
               claimId={visitDetail?.claimId ?? visit.claimId}
               onSelectSurvey={(id) => {
                 setSelectedSurveyId(id);
@@ -230,9 +289,9 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
             <JourneySection
               visitId={visit.id || ''}
               onScroll={handleTabScroll as any}
-              topInsetOffset={topInsetOffset + 5}
-              isClaimActive={surveyStatus !== 'completed'}
+              topInsetOffset={topInsetOffset + 15}
               surveyId={selectedSurveyId || visit?.activeSurveyId}
+              isClaimActive={surveyStatus !== 'completed' && surveyStatus !== 'rejected'}
             />
           );
         default:
@@ -249,6 +308,8 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
       selectedSurveyId,
       topInsetOffset,
       handleTabScroll,
+      requestActionLoading,
+      handleAcceptRequest,
       handleStartInspection,
       handleComplete,
       handleUploadReport,
@@ -330,6 +391,12 @@ export const VisitDetailScreen = ({ navigation, route }: Props) => {
           </View>
         </>
       )}
+
+      <RejectReasonModal
+        visible={rejectModalVisible}
+        onClose={() => setRejectModalVisible(false)}
+        onSubmit={handleRejectSubmit}
+      />
     </SafeView>
   );
 };

@@ -312,7 +312,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
   };
 
   const handleUploadReport = () => {
-    navigation.navigate('CaptureMediaMock', { grNo: routeGrNo });
+    navigation.navigate('CaptureMedia', { grNo: routeGrNo });
   };
 
   // VideoSDK Permissions & Join Call
@@ -867,7 +867,7 @@ export default function SurveyorDetailMockScreen({ navigation, route }: Props) {
         }}
         onSecondaryActionPress={() => {
           setCompleteModalVisible(false);
-          navigation.navigate('CaptureMediaMock', { grNo: routeGrNo });
+          navigation.navigate('CaptureMedia', { grNo: routeGrNo });
         }}
         onClose={() => setCompleteModalVisible(false)}
       />

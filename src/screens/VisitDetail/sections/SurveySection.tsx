@@ -32,6 +32,9 @@ interface Props {
   activeSurveyId?: number;
   selectedSurveyId: number;
   topInsetOffset?: number;
+  actionLoading?: boolean;
+  onAccept?: () => void;
+  onReject?: () => void;
   onSelectSurvey: (surveyId: number) => void;
   onStartSurvey: () => void;
   onComplete: () => void;
@@ -48,6 +51,9 @@ export const SurveySection: React.FC<Props> = ({
   activeSurveyId,
   selectedSurveyId,
   topInsetOffset = 0,
+  actionLoading,
+  onAccept,
+  onReject,
   onSelectSurvey,
   onStartSurvey,
   onComplete,
@@ -222,8 +228,11 @@ export const SurveySection: React.FC<Props> = ({
       </Animated.ScrollView>
 
       <BottomActionDock
+        onAccept={onAccept}
+        onReject={onReject}
         onComplete={onComplete}
         surveyStatus={surveyStatus}
+        actionLoading={actionLoading}
         onStartSurvey={onStartSurvey}
         elapsedSeconds={elapsedSeconds}
         onUploadReport={onUploadReport}

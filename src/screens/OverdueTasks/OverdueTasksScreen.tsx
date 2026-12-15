@@ -4,7 +4,6 @@ import {
 } from 'react-native';
 import dayjs from 'dayjs';
 import {
-  fetchProjectSettingsAction,
   fetchSurveyRequestsAction,
 } from '../../store/actions/assignment';
 import { overdueStyles } from './styles';
@@ -60,7 +59,6 @@ export const OverdueTasksScreen: React.FC<Props> = ({ navigation }) => {
 
     setLoading(true);
     try {
-      await dispatch(fetchProjectSettingsAction((globalThis as any).userId));
       const pendingId = statusEnumMap['Appoinment Sent'] || 1;
       const completedId = statusEnumMap.Completed || 2;
       const inProgressId = statusEnumMap.InProgress || 3;

@@ -6,7 +6,6 @@ import {
   ScheduleSyncState,
 } from '../../types/schedule';
 import {
-  getInitialMockVisits,
   INITIAL_AVAILABILITY,
   INITIAL_SYNC_STATE,
 } from '../../screens/Schedule/mockData';
@@ -33,9 +32,9 @@ export interface ScheduleState {
 
 const initialState: ScheduleState = {
   loading: false,
+  visits: [],
   currentView: 'week',
   syncState: INITIAL_SYNC_STATE,
-  visits: getInitialMockVisits(),
   availability: INITIAL_AVAILABILITY,
   selectedDate: dayjs().format('YYYY-MM-DD'),
 };

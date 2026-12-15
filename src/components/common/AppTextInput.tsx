@@ -9,9 +9,9 @@ import {
   ViewStyle,
 } from 'react-native';
 import React, { useState } from 'react';
-import { Colors, Fonts, FontSizes } from '../../theme';
 import { AppText, FontWeight } from './AppText';
 import { X, Search } from 'lucide-react-native';
+import { Colors, Fonts, FontSizes } from '../../theme';
 import CountryPicker, { CountryCode, Country } from '@vricosti/react-native-country-picker-modal';
 
 const getFlagEmoji = (cca2: string) => {
